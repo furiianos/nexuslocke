@@ -1,35 +1,25 @@
-
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
-  Shield,
-  Heart,
   Skull,
   AlertTriangle,
   Trophy,
   RotateCcw,
-  Check,
   X,
-  Flame,
   Package,
   Sparkles,
-  ChevronRight,
   Sword,
   Dices,
   Layers,
-  CheckCircle2,
   Award,
   History,
   Users,
   BookOpen,
-  Undo2,
   Copy,
   Download,
   Upload,
-  Archive,
   Star,
   Search,
-  Target,
-  Trash2
+  Target
 } from 'lucide-react';
 
 // ==========================================
@@ -115,6 +105,7 @@ const ALL_CHAMPIONS = [
   { id: 'Leona', name: 'Leona', role: 'Support', icon: '☀️' },
   { id: 'Lillia', name: 'Lillia', role: 'Fighter', icon: '🦌' },
   { id: 'Lissandra', name: 'Lissandra', role: 'Mage', icon: '🧊' },
+  { id: 'Locke', name: 'Locke', role: 'Assassin', icon: '🗡️' },
   { id: 'Lucian', name: 'Lucian', role: 'Marksman', icon: '🔫' },
   { id: 'Lulu', name: 'Lulu', role: 'Support', icon: '🦋' },
   { id: 'Lux', name: 'Lux', role: 'Mage', icon: '💡' },
@@ -203,7 +194,9 @@ const ALL_CHAMPIONS = [
   { id: 'Yasuo', name: 'Yasuo', role: 'Fighter', icon: '🌪️' },
   { id: 'Yone', name: 'Yone', role: 'Fighter', icon: '⚔️' },
   { id: 'Yorick', name: 'Yorick', role: 'Fighter', icon: '🪦' },
+  { id: 'Yunara', name: 'Yunara', role: 'Marksman', icon: '🏹' },
   { id: 'Yuumi', name: 'Yuumi', role: 'Support', icon: '🐱' },
+  { id: 'Zaahen', name: 'Zaahen', role: 'Fighter', icon: '⚔️' },
   { id: 'Zac', name: 'Zac', role: 'Tank', icon: '🧪' },
   { id: 'Zed', name: 'Zed', role: 'Assassin', icon: '🥷' },
   { id: 'Zeri', name: 'Zeri', role: 'Marksman', icon: '⚡' },
@@ -868,7 +861,6 @@ function GameFormTab({
         </div>
       )}
 
-      {/* 1. CHOIX DU CHAMPION JOUÉ (ICÔNE + NOM) */}
       <div className="space-y-2">
         <label className="text-xs font-bold uppercase text-slate-300">1. Champion Joué dans la Game</label>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
@@ -902,7 +894,6 @@ function GameFormTab({
         </div>
       </div>
 
-      {/* 2. RÉSULTAT DE LA PARTIE */}
       <div className="space-y-2">
         <label className="text-xs font-bold uppercase text-slate-300">2. Résultat de la Partie</label>
         <div className="flex gap-4">
@@ -934,7 +925,6 @@ function GameFormTab({
         </div>
       </div>
 
-      {/* 3. ENNEMIS TUÉS AVEC RECHERCHE */}
       <div className="space-y-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
         <div className="flex justify-between items-center">
           <label className="text-xs font-bold uppercase text-slate-300 flex items-center gap-2">
@@ -996,7 +986,6 @@ function GameFormTab({
         )}
       </div>
 
-      {/* 4. OBJETS & POKÉBALLS */}
       <div className="space-y-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
         <label className="text-xs font-bold uppercase text-slate-300 flex items-center gap-2">
           <Package className="w-4 h-4 text-purple-400" /> 4. Objets &amp; Pokéballs à utiliser
@@ -1143,7 +1132,6 @@ function GameFormTab({
         )}
       </div>
 
-      {/* 5. PROBABILITÉS DE CAPTURE EN DIRECT */}
       {isCaptureEligible && captureOdds.length > 0 && (
         <div className="bg-purple-950/40 border border-purple-500/40 p-4 rounded-2xl space-y-2">
           <label className="text-xs font-bold uppercase text-purple-300 flex items-center gap-2">
@@ -1210,7 +1198,6 @@ function RosterTab({ runState, setRunState, getDisobedienceInfo, registerDexCapt
 
   return (
     <div className="space-y-6">
-      {/* CHEMIN D'ÉVOLUTION DES ROUNDS */}
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
         <div className="flex justify-between items-center mb-3">
           <span className="text-xs font-black uppercase text-purple-300">Évolution des Rounds</span>
@@ -1242,7 +1229,6 @@ function RosterTab({ runState, setRunState, getDisobedienceInfo, registerDexCapt
         </div>
       </div>
 
-      {/* ROSTER ACTIF (MAX 6 VIVANTS) */}
       <div className="space-y-3">
         <div className="flex justify-between items-center">
           <h2 className="text-sm font-black uppercase text-slate-200">
@@ -1293,7 +1279,6 @@ function RosterTab({ runState, setRunState, getDisobedienceInfo, registerDexCapt
         )}
       </div>
 
-      {/* BANC DE RÉSERVE */}
       {bench.length > 0 && (
         <div className="space-y-3">
           <h3 className="text-xs font-black uppercase text-slate-400">Banc de Réserve ({bench.length})</h3>
@@ -1328,7 +1313,6 @@ function RosterTab({ runState, setRunState, getDisobedienceInfo, registerDexCapt
         </div>
       )}
 
-      {/* CIMETIÈRE */}
       {deadRoster.length > 0 && (
         <div className="space-y-2">
           <h3 className="text-xs font-black uppercase text-red-400/80">Champions K.O. ({deadRoster.length})</h3>
@@ -1506,7 +1490,6 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
         </div>
       )}
 
-      {/* ANTOINE / DARK ANTOINE (LÉGENDAIRE) */}
       <div className="p-4 rounded-2xl border border-amber-400 ring-2 ring-amber-400/60 bg-amber-950/35 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <span className="text-3xl">{antoine.badge}</span>
@@ -1523,7 +1506,6 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
         <span className="text-[10px] font-bold text-amber-300/90 shrink-0">{antoine.statusTag}</span>
       </div>
 
-      {/* GRILLE DES OBJETS POSSÉDÉS (QUANTITÉ > 0 UNIQUEMENT) */}
       {ownedItems.length === 0 ? (
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">
           Aucun consommable obtenu pour l&apos;instant. Les objets apparaissent ici dès que tu en obtiens au moins 1.
@@ -1558,9 +1540,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
         </div>
       )}
 
-      {/* ACTIONS INTERACTIVES SUR LES OBJETS */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Rappel */}
         {deadRoster.length > 0 && (inventory.rappel || 0) > 0 && (
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
             <div className="text-xs font-black uppercase text-emerald-300">💚 Utiliser un Rappel</div>
@@ -1579,7 +1559,6 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
           </div>
         )}
 
-        {/* Reroll 1 pour 1 */}
         {(inventory.reroll || 0) > 0 && aliveRoster.length > 0 && (
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
             <div className="text-xs font-black uppercase text-cyan-300">🔂 Reroll 1 pour 1</div>
@@ -1608,7 +1587,6 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
           </div>
         )}
 
-        {/* Échange 2 pour 1 */}
         {(inventory.trade2for1 || 0) > 0 && aliveRoster.length >= 2 && (
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
             <div className="text-xs font-black uppercase text-slate-200">
@@ -1644,7 +1622,6 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
           </div>
         )}
 
-        {/* Fragments de Champion (3 -> 1 parmi 3) */}
         {(inventory.champFragment || 0) >= 3 && (
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
             <div className="text-xs font-black uppercase text-slate-200">
@@ -1675,7 +1652,6 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
           </div>
         )}
 
-        {/* Œuf Prismatique */}
         {(inventory.prismaticEgg || 0) > 0 && (
           <div className="bg-slate-900 border border-purple-500/40 rounded-2xl p-4 space-y-2">
             <div className="text-xs font-black uppercase text-purple-300">
@@ -1707,7 +1683,6 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
           </div>
         )}
 
-        {/* Queue de Neeko */}
         {(inventory.neekoTail || 0) > 0 && (
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
             <div className="text-xs font-black uppercase text-cyan-300">🦊 Queue de Neeko</div>
@@ -1764,7 +1739,7 @@ function DexTab({ dexState }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
         <div>
-          <h2 className="text-base font-black uppercase text-slate-100">Bibliothèque des Champions</h2>
+          <h2 className="text-base font-black uppercase text-slate-100">Bibliothèque des Champions ({ALL_CHAMPIONS.length})</h2>
           <p className="text-xs text-slate-400">
             Bord doré = Capturé • Bord diamant = ACE • Étoile dorée = 5 captures ou plus
           </p>
@@ -2014,7 +1989,7 @@ function RankTab({ rankIndex, lp, isArenaMode }) {
   );
 }
 
-function RulesTab({ getRoundLabel }) {
+function RulesTab() {
   return (
     <div className="max-w-3xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4 text-xs text-slate-300 leading-relaxed">
       <h2 className="text-lg font-black uppercase text-amber-300">Règles de NexusLocke</h2>
@@ -2294,7 +2269,6 @@ export default function App() {
               <Copy className="w-3.5 h-3.5 text-purple-400" /> Récap Discord
             </button>
 
-            {/* SYSTÈME DE SAUVEGARDE PERMANENTE EXPORT / IMPORT JSON */}
             <button
               type="button"
               onClick={() => {
@@ -2334,7 +2308,7 @@ export default function App() {
                     try {
                       const data = JSON.parse(event.target?.result);
                       PLAYER_PROFILES.forEach((name) => {
-                        if (data[`run_${name}`]) saveProfileRunState(name, data[`run_${name}`]);
+                        if (data[`run_${name}`]) saveProfileRunState(name, normalizeRunState(data[`run_${name}`]));
                         if (data[`dex_${name}`]) saveProfileDex(name, data[`dex_${name}`]);
                       });
                       setRunState(loadProfileRunState(activePlayer));
@@ -2551,7 +2525,7 @@ export default function App() {
 
             {activeTab === 'history' && <HistoryTab games={runState.games} getRoundLabel={getRoundLabel} />}
 
-            {activeTab === 'rules' && <RulesTab getRoundLabel={getRoundLabel} />}
+            {activeTab === 'rules' && <RulesTab />}
           </>
         )}
       </main>
