@@ -2351,11 +2351,28 @@ export default function App() {
               />
             </label>
 
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm(`⚠️ Attention : Veux-tu VRAIMENT effacer toute la progression de ${activePlayer} (Run, Succès & Bibliothèque) ?`)) {
+                  saveProfileRunState(activePlayer, createEmptyRunState());
+                  saveProfileDex(activePlayer, createEmptyDexState());
+                  setRunState(createEmptyRunState());
+                  setDexState(createEmptyDexState());
+                  setToastMsg(`Toute la progression de ${activePlayer} a été remise à zéro !`);
+                }
+              }}
+              className="px-3 py-1.5 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-600/60 text-xs font-bold text-red-300 flex items-center gap-1.5"
+              title="Réinitialiser entièrement ce profil (Remettre à zéro le Dex et les succès)"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-red-400" /> WIPE PROFIL
+            </button>
+
             {!confirmResetOpen ? (
               <button
                 type="button"
                 onClick={() => setConfirmResetOpen(true)}
-                className="px-3 py-1.5 rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-700/50 text-xs font-bold text-red-200 flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 flex items-center gap-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Reset Run
               </button>
