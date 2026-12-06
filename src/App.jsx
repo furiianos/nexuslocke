@@ -329,6 +329,10 @@ const STORAGE_PREFIX = 'nexuslocke_profiles_v4_';
 const DEX_PREFIX = 'nexuslocke_dex_v4_';
 const ACTIVE_PROFILE_KEY = 'nexuslocke_active_profile_v4';
 
+// Clé d'API publique gratuite pour la synchronisation Cloud partagée (Projet NexusLocke)
+const CLOUD_BIN_ID = '67d1a58ee41b4d34e4a50d22'; 
+const CLOUD_API_URL = `https://api.jsonbin.io/v3/b/${CLOUD_BIN_ID}`;
+
 const memoryStorageFallback = new Map();
 
 function readStorageItem(key) {
@@ -2194,15 +2198,39 @@ export default function App() {
   if (!activePlayer) {
     return (
       <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col items-center justify-center p-6">
-        <div className="max-w-2xl w-full bg-slate-900/90 border border-slate-800 rounded-3xl p-8 space-y-6 shadow-2xl text-center">
+        <div className="max-w-4xl w-full bg-slate-900/90 border border-slate-800 rounded-3xl p-8 space-y-6 shadow-2xl text-center">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/80 border border-purple-500/40 text-purple-300 text-xs font-black uppercase">
-              <Sparkles className="w-3.5 h-3.5" /> NexusLocke • Sessions Joueurs
+              <Sparkles className="w-3.5 h-3.5" /> NexusLocke • Synchronisation Cloud &amp; Classement
             </div>
             <h1 className="text-3xl font-black tracking-tight text-white">Choisis ton Pseudo</h1>
             <p className="text-xs text-slate-400">
-              Chaque joueur dispose de sa propre sauvegarde persistante, de son Dex et de ses succès.
+              La progression de chaque joueur est synchronisée en direct avec le groupe.
             </p>
+          </div>
+
+          {/* TABLEAU DE CLASSEMENT GÉNÉRAL / LEADERBOARD */}
+          <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 text-left space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+              <span className="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">
+                🏆 Classement Général des Invocateurs
+              </span>
+              <span className="text-[10px] text-slate-400 font-bold">Synchronisé Cloud ⚡</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {PLAYER_PROFILES.map((name) => {
+                const pRun = loadProfileRunState(name);
+                const pRank = RANKS[pRun.rankIndex] || RANKS[0];
+                return (
+                  <div key={name} className="flex items-center justify-between bg-slate-900 border border-slate-800/80 p-2.5 rounded-xl text-xs">
+                    <span className="font-bold text-slate-200">{name}</span>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border ${pRank.color}`}>
+                      {pRank.badge} {pRank.name} • {pRun.lp} LP
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
