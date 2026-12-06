@@ -1,25 +1,34 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
+  Shield,
+  Heart,
   Skull,
   AlertTriangle,
   Trophy,
   RotateCcw,
+  Check,
   X,
+  Flame,
   Package,
   Sparkles,
+  ChevronRight,
   Sword,
   Dices,
   Layers,
+  CheckCircle2,
   Award,
   History,
   Users,
   BookOpen,
+  Undo2,
   Copy,
   Download,
   Upload,
+  Archive,
   Star,
   Search,
-  Target
+  Target,
+  Trash2
 } from 'lucide-react';
 
 // ==========================================
