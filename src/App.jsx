@@ -1,34 +1,16 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
-  Shield,
-  Heart,
-  Skull,
   AlertTriangle,
-  Trophy,
-  RotateCcw,
-  Check,
   X,
-  Flame,
   Package,
-  Sparkles,
   ChevronRight,
-  Sword,
   Dices,
-  Layers,
-  CheckCircle2,
-  Award,
-  History,
-  Users,
-  BookOpen,
-  Undo2,
-  Copy,
-  Download,
-  Upload,
-  Archive,
-  Star,
+  Skull,
   Search,
   Target,
-  Trash2
+  Compass,
+  Check,
+  Palette
 } from 'lucide-react';
 
 // ==========================================
@@ -36,6 +18,191 @@ import {
 // ==========================================
 const DDRAGON_VERSION = '16.23.1';
 const DDRAGON_SQUARE_BASE = `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VERSION}/img/champion`;
+
+const REGION_THEMES = {
+  shadowIsles: {
+    id: 'shadowIsles',
+    name: 'Les Îles Obscures',
+    icon: '👻',
+    pageBg: 'bg-[#040a08]',
+    headerBg: 'bg-[#06110e]',
+    cardBg: 'bg-[#081612]',
+    subCardBg: 'bg-[#050d0b]',
+    border: 'border-emerald-500/40',
+    subBorder: 'border-[#15332b]',
+    accentText: 'text-teal-300',
+    badgeBg: 'bg-[#0d261f] border-emerald-500/50 text-emerald-100',
+    primaryBtn: 'bg-gradient-to-r from-emerald-700 to-teal-600 hover:from-emerald-600 hover:to-teal-500 border border-emerald-400/70 text-white shadow-[0_0_12px_rgba(16,185,129,0.3)]',
+    selectedCard: 'border-emerald-400 bg-[#0d261f] ring-2 ring-emerald-400/50'
+  },
+  demacia: {
+    id: 'demacia',
+    name: 'Demacia',
+    icon: '🛡️',
+    pageBg: 'bg-[#050b1a]',
+    headerBg: 'bg-[#081229]',
+    cardBg: 'bg-[#0b1736]',
+    subCardBg: 'bg-[#060e22]',
+    border: 'border-amber-400/50',
+    subBorder: 'border-blue-900/70',
+    accentText: 'text-amber-300',
+    badgeBg: 'bg-blue-950/90 border-amber-400/60 text-amber-100',
+    primaryBtn: 'bg-gradient-to-r from-blue-700 to-amber-600 hover:from-blue-600 hover:to-amber-500 border border-amber-300/70 text-white shadow-[0_0_12px_rgba(251,191,36,0.3)]',
+    selectedCard: 'border-amber-400 bg-blue-950/90 ring-2 ring-amber-400/50'
+  },
+  noxus: {
+    id: 'noxus',
+    name: 'Noxus',
+    icon: '🪓',
+    pageBg: 'bg-[#0e0406]',
+    headerBg: 'bg-[#17070a]',
+    cardBg: 'bg-[#1f0a0e]',
+    subCardBg: 'bg-[#120508]',
+    border: 'border-red-600/50',
+    subBorder: 'border-red-950',
+    accentText: 'text-red-400',
+    badgeBg: 'bg-red-950/90 border-red-500/60 text-red-100',
+    primaryBtn: 'bg-gradient-to-r from-red-800 to-rose-700 hover:from-red-700 hover:to-rose-600 border border-red-400/70 text-white shadow-[0_0_12px_rgba(220,38,38,0.35)]',
+    selectedCard: 'border-red-500 bg-red-950/90 ring-2 ring-red-500/50'
+  },
+  freljord: {
+    id: 'freljord',
+    name: 'Freljord',
+    icon: '❄️',
+    pageBg: 'bg-[#040c14]',
+    headerBg: 'bg-[#071524]',
+    cardBg: 'bg-[#0a1d30]',
+    subCardBg: 'bg-[#05101c]',
+    border: 'border-cyan-400/50',
+    subBorder: 'border-sky-900/70',
+    accentText: 'text-cyan-300',
+    badgeBg: 'bg-sky-950/90 border-cyan-400/60 text-cyan-100',
+    primaryBtn: 'bg-gradient-to-r from-sky-700 to-cyan-600 hover:from-sky-600 hover:to-cyan-500 border border-cyan-300/70 text-white shadow-[0_0_12px_rgba(34,211,238,0.3)]',
+    selectedCard: 'border-cyan-400 bg-sky-950/90 ring-2 ring-cyan-400/50'
+  },
+  ionia: {
+    id: 'ionia',
+    name: 'Ionia',
+    icon: '🌸',
+    pageBg: 'bg-[#0e0614]',
+    headerBg: 'bg-[#170a21]',
+    cardBg: 'bg-[#200e2e]',
+    subCardBg: 'bg-[#12071b]',
+    border: 'border-pink-400/50',
+    subBorder: 'border-fuchsia-950',
+    accentText: 'text-pink-300',
+    badgeBg: 'bg-fuchsia-950/90 border-pink-400/60 text-pink-100',
+    primaryBtn: 'bg-gradient-to-r from-fuchsia-700 to-pink-600 hover:from-fuchsia-600 hover:to-pink-500 border border-pink-300/70 text-white shadow-[0_0_12px_rgba(244,114,182,0.3)]',
+    selectedCard: 'border-pink-400 bg-fuchsia-950/90 ring-2 ring-pink-400/50'
+  },
+  piltoverZaun: {
+    id: 'piltoverZaun',
+    name: 'Piltover & Zaun',
+    icon: '⚙️',
+    pageBg: 'bg-[#060c12]',
+    headerBg: 'bg-[#0a141e]',
+    cardBg: 'bg-[#0e1c29]',
+    subCardBg: 'bg-[#070f17]',
+    border: 'border-amber-400/50',
+    subBorder: 'border-emerald-900/70',
+    accentText: 'text-lime-300',
+    badgeBg: 'bg-slate-900 border-amber-400/60 text-amber-200',
+    primaryBtn: 'bg-gradient-to-r from-amber-600 to-emerald-600 hover:from-amber-500 hover:to-emerald-500 border border-amber-300/70 text-white shadow-[0_0_12px_rgba(251,191,36,0.3)]',
+    selectedCard: 'border-lime-400 bg-emerald-950/80 ring-2 ring-amber-400/50'
+  },
+  bilgewater: {
+    id: 'bilgewater',
+    name: 'Bilgewater',
+    icon: '🏴‍☠️',
+    pageBg: 'bg-[#0f0905]',
+    headerBg: 'bg-[#180e08]',
+    cardBg: 'bg-[#22140b]',
+    subCardBg: 'bg-[#130b06]',
+    border: 'border-orange-500/50',
+    subBorder: 'border-amber-950',
+    accentText: 'text-amber-400',
+    badgeBg: 'bg-amber-950/90 border-orange-400/60 text-amber-100',
+    primaryBtn: 'bg-gradient-to-r from-orange-700 to-teal-700 hover:from-orange-600 hover:to-teal-600 border border-orange-400/70 text-white shadow-[0_0_12px_rgba(249,115,22,0.3)]',
+    selectedCard: 'border-orange-400 bg-amber-950/90 ring-2 ring-orange-400/50'
+  },
+  shurima: {
+    id: 'shurima',
+    name: 'Shurima',
+    icon: '☀️',
+    pageBg: 'bg-[#100b04]',
+    headerBg: 'bg-[#1a1206]',
+    cardBg: 'bg-[#241908]',
+    subCardBg: 'bg-[#140e05]',
+    border: 'border-yellow-500/50',
+    subBorder: 'border-yellow-950',
+    accentText: 'text-yellow-300',
+    badgeBg: 'bg-yellow-950/90 border-yellow-400/60 text-yellow-100',
+    primaryBtn: 'bg-gradient-to-r from-yellow-700 to-amber-600 hover:from-yellow-600 hover:to-amber-500 border border-yellow-300/70 text-white shadow-[0_0_12px_rgba(234,179,8,0.35)]',
+    selectedCard: 'border-yellow-400 bg-yellow-950/90 ring-2 ring-yellow-400/50'
+  },
+  targon: {
+    id: 'targon',
+    name: 'Targon',
+    icon: '🌠',
+    pageBg: 'bg-[#070614]',
+    headerBg: 'bg-[#0c0a21]',
+    cardBg: 'bg-[#120f30]',
+    subCardBg: 'bg-[#09071a]',
+    border: 'border-indigo-400/50',
+    subBorder: 'border-indigo-950',
+    accentText: 'text-indigo-300',
+    badgeBg: 'bg-indigo-950/90 border-amber-300/60 text-indigo-100',
+    primaryBtn: 'bg-gradient-to-r from-indigo-700 to-purple-600 hover:from-indigo-600 hover:to-purple-500 border border-amber-300/60 text-white shadow-[0_0_12px_rgba(129,140,248,0.35)]',
+    selectedCard: 'border-indigo-400 bg-indigo-950/90 ring-2 ring-amber-300/50'
+  },
+  void: {
+    id: 'void',
+    name: 'Le Néant',
+    icon: '👾',
+    pageBg: 'bg-[#080410]',
+    headerBg: 'bg-[#0f071c]',
+    cardBg: 'bg-[#160b29]',
+    subCardBg: 'bg-[#0b0514]',
+    border: 'border-purple-500/50',
+    subBorder: 'border-purple-950',
+    accentText: 'text-fuchsia-400',
+    badgeBg: 'bg-purple-950/90 border-fuchsia-500/60 text-purple-100',
+    primaryBtn: 'bg-gradient-to-r from-purple-700 to-fuchsia-600 hover:from-purple-600 hover:to-fuchsia-500 border border-fuchsia-400/70 text-white shadow-[0_0_12px_rgba(192,38,211,0.35)]',
+    selectedCard: 'border-fuchsia-400 bg-purple-950/90 ring-2 ring-fuchsia-400/50'
+  },
+  ixtal: {
+    id: 'ixtal',
+    name: 'Ixtal',
+    icon: '🌿',
+    pageBg: 'bg-[#040e07]',
+    headerBg: 'bg-[#07170c]',
+    cardBg: 'bg-[#0b2112]',
+    subCardBg: 'bg-[#051209]',
+    border: 'border-green-500/50',
+    subBorder: 'border-green-950',
+    accentText: 'text-lime-400',
+    badgeBg: 'bg-green-950/90 border-lime-400/60 text-green-100',
+    primaryBtn: 'bg-gradient-to-r from-green-700 to-lime-600 hover:from-green-600 hover:to-lime-500 border border-lime-400/70 text-white shadow-[0_0_12px_rgba(132,204,22,0.3)]',
+    selectedCard: 'border-lime-400 bg-green-950/90 ring-2 ring-lime-400/50'
+  },
+  bandle: {
+    id: 'bandle',
+    name: 'Bandle',
+    icon: '🍄',
+    pageBg: 'bg-[#090717]',
+    headerBg: 'bg-[#110d29]',
+    cardBg: 'bg-[#181338]',
+    subCardBg: 'bg-[#0c091f]',
+    border: 'border-violet-400/50',
+    subBorder: 'border-violet-950',
+    accentText: 'text-amber-300',
+    badgeBg: 'bg-violet-950/90 border-amber-300/60 text-violet-100',
+    primaryBtn: 'bg-gradient-to-r from-violet-600 to-amber-500 hover:from-violet-500 hover:to-amber-400 border border-amber-300/70 text-white shadow-[0_0_12px_rgba(167,139,250,0.35)]',
+    selectedCard: 'border-amber-300 bg-violet-950/90 ring-2 ring-violet-400/50'
+  }
+};
+
+const THEME_STORAGE_KEY = 'nexuslocke_region_theme_v1';
 
 const PLAYER_PROFILES = ['Furiia', 'Latchy', 'Khreya', 'Heydn', 'Toozzii', 'Para', 'Invité'];
 
@@ -114,7 +281,6 @@ const ALL_CHAMPIONS = [
   { id: 'Leona', name: 'Leona', role: 'Support', icon: '☀️' },
   { id: 'Lillia', name: 'Lillia', role: 'Fighter', icon: '🦌' },
   { id: 'Lissandra', name: 'Lissandra', role: 'Mage', icon: '🧊' },
-  { id: 'Locke', name: 'Locke', role: 'Assassin', icon: '🗡️' },
   { id: 'Lucian', name: 'Lucian', role: 'Marksman', icon: '🔫' },
   { id: 'Lulu', name: 'Lulu', role: 'Support', icon: '🦋' },
   { id: 'Lux', name: 'Lux', role: 'Mage', icon: '💡' },
@@ -203,9 +369,7 @@ const ALL_CHAMPIONS = [
   { id: 'Yasuo', name: 'Yasuo', role: 'Fighter', icon: '🌪️' },
   { id: 'Yone', name: 'Yone', role: 'Fighter', icon: '⚔️' },
   { id: 'Yorick', name: 'Yorick', role: 'Fighter', icon: '🪦' },
-  { id: 'Yunara', name: 'Yunara', role: 'Marksman', icon: '🏹' },
   { id: 'Yuumi', name: 'Yuumi', role: 'Support', icon: '🐱' },
-  { id: 'Zaahen', name: 'Zaahen', role: 'Fighter', icon: '⚔️' },
   { id: 'Zac', name: 'Zac', role: 'Tank', icon: '🧪' },
   { id: 'Zed', name: 'Zed', role: 'Assassin', icon: '🥷' },
   { id: 'Zeri', name: 'Zeri', role: 'Marksman', icon: '⚡' },
@@ -234,6 +398,7 @@ const ITEM_META = {
     name: 'Super Ball',
     icon: '🔵🔴',
     category: 'Commun',
+    weight: 35,
     border: 'border-slate-400',
     bg: 'bg-slate-900/60',
     text: 'text-slate-300',
@@ -244,6 +409,7 @@ const ITEM_META = {
     name: 'Fragment de Champion',
     icon: '🧩',
     category: 'Commun',
+    weight: 35,
     border: 'border-slate-400',
     bg: 'bg-slate-900/60',
     text: 'text-slate-300',
@@ -254,6 +420,7 @@ const ITEM_META = {
     name: 'Échange 2 pour 1',
     icon: '🔀',
     category: 'Commun',
+    weight: 35,
     border: 'border-slate-400',
     bg: 'bg-slate-900/60',
     text: 'text-slate-300',
@@ -264,16 +431,18 @@ const ITEM_META = {
     name: "Cape d'Agilité",
     icon: '🧥',
     category: 'Commun',
+    weight: 35,
     border: 'border-slate-400',
     bg: 'bg-slate-900/60',
     text: 'text-slate-300',
-    desc: 'Ajoute un champion non tué de la partie au pool de capture (bloque les Balls).'
+    desc: 'Ajoute 1 champion allié dans le pool de capture (bloque les Balls).'
   },
   aegisOfValor: {
     key: 'aegisOfValor',
     name: 'Égide of Valor',
     icon: '🛡️',
     category: 'Rare',
+    weight: 10,
     border: 'border-cyan-500',
     bg: 'bg-cyan-950/30',
     text: 'text-cyan-300',
@@ -284,6 +453,7 @@ const ITEM_META = {
     name: 'Master Ball',
     icon: '🟣🟣',
     category: 'Rare',
+    weight: 10,
     border: 'border-cyan-500',
     bg: 'bg-cyan-950/30',
     text: 'text-cyan-300',
@@ -294,6 +464,7 @@ const ITEM_META = {
     name: 'Rappel',
     icon: '💚',
     category: 'Rare',
+    weight: 10,
     border: 'border-cyan-500',
     bg: 'bg-cyan-950/30',
     text: 'text-cyan-300',
@@ -304,6 +475,7 @@ const ITEM_META = {
     name: 'Reroll 1 pour 1',
     icon: '🔂',
     category: 'Rare',
+    weight: 10,
     border: 'border-cyan-500',
     bg: 'bg-cyan-950/30',
     text: 'text-cyan-300',
@@ -314,6 +486,7 @@ const ITEM_META = {
     name: 'Queue de Neeko',
     icon: '🦊',
     category: 'Rare',
+    weight: 10,
     border: 'border-cyan-500',
     bg: 'bg-cyan-950/30',
     text: 'text-cyan-300',
@@ -324,23 +497,77 @@ const ITEM_META = {
     name: 'Œuf Prismatique',
     icon: '🥚',
     category: 'Épique',
+    weight: 6,
     border: 'border-purple-500 ring-1 ring-purple-400/50',
     bg: 'bg-purple-950/40',
     text: 'text-purple-300',
-    desc: 'Éclot après 5 rounds : 1 champion au choix parmi 3 + 2 objets aléatoires (hors Œuf).'
+    desc: 'Éclot après 5 rounds : 1 champion aléatoire (sans choix) + 2 objets aléatoires (hors Œuf).'
+  },
+  newStarter: {
+    key: 'newStarter',
+    name: 'Nouveau Starter',
+    icon: '🌟',
+    category: 'Épique',
+    weight: 4,
+    border: 'border-amber-400 ring-1 ring-amber-400/50',
+    bg: 'bg-amber-950/40',
+    text: 'text-amber-300',
+    desc: 'Tire 3 nouveaux starters et te permet d’en choisir 1 pour ton roster.'
   }
 };
 
-const REWARD_POOL_3WINS = ['rappel', 'superBall', 'aegisOfValor', 'reroll', 'champFragment'];
-const RANDOM_ITEM_POOL = ['superBall', 'champFragment', 'trade2for1', 'agilityCloak', 'aegisOfValor', 'masterBall', 'rappel', 'reroll', 'neekoTail'];
+const LORE_EVENTS = [
+  {
+    id: 'black_rose_shrine',
+    title: 'L’Autel Secret de la Rose Noire',
+    loreText:
+      'Dans les catacombes de Noxus, LeBlanc vous propose un pacte mystérieux sous l’œil attentif des miroirs d’illusion.',
+    choiceA: 'Offrir une partie de son énergie (+Risque de perte de LP contre un Objet Épique)',
+    choiceB: 'Refuser les illusions et purifier la magie environnante (+1 Consommable Commun sûr)',
+    resolve: (choice) => {
+      if (choice === 'A') {
+        const rand = Math.random();
+        if (rand > 0.3) {
+          return { item: 'prismaticEgg', lpChange: -10, text: 'Le pacte sombre vous accorde un Œuf Prismatique au prix de 10 LP.' };
+        }
+        return { item: 'newStarter', lpChange: -15, text: 'La Rose Noire prend 15 LP mais vous offre un Nouveau Starter !' };
+      }
+      return { item: 'superBall', lpChange: 0, text: 'Vous choisissez la sagesse et repartez prudemment avec 1 Super Ball.' };
+    }
+  },
+  {
+    id: 'ornn_forge',
+    title: 'La Forge de la Montagne Freljordienne',
+    loreText:
+      'Le Dieu-Forge Ornn frappe son enclume sacrée dans une chaleur étouffante. Il observe votre sac à dos d’un air renfrogné.',
+    choiceA: 'Placer un fragment sur l’enclume pour tenter une forge héroïque',
+    choiceB: 'Demander poliment une bénédiction pour votre équipement',
+    resolve: (choice) => {
+      if (choice === 'A') {
+        return { item: 'aegisOfValor', text: 'Ornn façonne votre fragment et forge une Égide of Valor brillante !' };
+      }
+      return { item: 'trade2for1', text: 'Ornn vous tend un Échange 2 pour 1 sans dire un mot.' };
+    }
+  },
+  {
+    id: 'bard_chimes',
+    title: 'Le Carillon Céleste de Bard',
+    loreText:
+      'Un portail doré s’ouvre dans la jungle. Bard flotte en laissant derrière lui des vibrations harmonieuses et mystiques.',
+    choiceA: 'Tendre la main vers la résonance céleste',
+    choiceB: 'Suivre les Meeps à travers la faille lumineuse',
+    resolve: (choice) => {
+      if (choice === 'A') {
+        return { item: 'rappel', text: 'Les carillons célestes s’animent : vous obtenez 1 Rappel !' };
+      }
+      return { item: 'reroll', text: 'Les Meeps sautillent et vous déposent 1 Reroll 1 pour 1.' };
+    }
+  }
+];
 
-const STORAGE_PREFIX = 'nexuslocke_profiles_v4_';
-const DEX_PREFIX = 'nexuslocke_dex_v4_';
-const ACTIVE_PROFILE_KEY = 'nexuslocke_active_profile_v4';
-
-// Clé d'API publique gratuite pour la synchronisation Cloud partagée (Projet NexusLocke)
-const CLOUD_BIN_ID = '67d1a58ee41b4d34e4a50d22'; 
-const CLOUD_API_URL = `https://api.jsonbin.io/v3/b/${CLOUD_BIN_ID}`;
+const STORAGE_PREFIX = 'nexuslocke_profiles_v7_';
+const DEX_PREFIX = 'nexuslocke_dex_v7_';
+const ACTIVE_PROFILE_KEY = 'nexuslocke_active_profile_v7';
 
 const memoryStorageFallback = new Map();
 
@@ -349,7 +576,7 @@ function readStorageItem(key) {
     const val = window.localStorage.getItem(key);
     if (val !== null) return val;
   } catch {
-    // Ignore storage read errors in restricted sandboxes
+    // Fallback sandbox
   }
   return memoryStorageFallback.get(key) ?? null;
 }
@@ -359,7 +586,7 @@ function writeStorageItem(key, value) {
   try {
     window.localStorage.setItem(key, value);
   } catch {
-    // Ignore storage write errors in restricted sandboxes
+    // Fallback sandbox
   }
 }
 
@@ -379,7 +606,8 @@ function createEmptyRunState() {
       champFragment: 0,
       agilityCloak: 0,
       neekoTail: 0,
-      prismaticEgg: 0
+      prismaticEgg: 0,
+      newStarter: 0
     },
     eggProgress: 0,
     consecutiveLosses: 0,
@@ -436,14 +664,15 @@ function normalizeRunState(raw) {
       champFragment: Math.max(0, safeInt(inv.champFragment, 0)),
       agilityCloak: Math.max(0, safeInt(inv.agilityCloak, 0)),
       neekoTail: Math.max(0, safeInt(inv.neekoTail, 0)),
-      prismaticEgg: Math.max(0, safeInt(inv.prismaticEgg, 0))
+      prismaticEgg: Math.max(0, safeInt(inv.prismaticEgg, 0)),
+      newStarter: Math.max(0, safeInt(inv.newStarter, 0))
     },
     eggProgress: Math.max(0, safeInt(raw.eggProgress, 0)),
     consecutiveLosses: Math.max(0, safeInt(raw.consecutiveLosses, 0)),
     consecutiveWins: Math.max(0, safeInt(raw.consecutiveWins, 0)),
     games: Array.isArray(raw.games) ? raw.games : [],
     rankIndex: Math.min(RANKS.length - 1, Math.max(0, safeInt(raw.rankIndex, 0))),
-    lp: Math.max(0, safeInt(raw.lp, 0))
+    lp: Math.min(100, Math.max(0, safeInt(raw.lp, 0)))
   };
 }
 
@@ -463,7 +692,7 @@ function saveProfileRunState(playerName, runState) {
   try {
     writeStorageItem(`${STORAGE_PREFIX}${playerName}`, JSON.stringify(runState));
   } catch {
-    // Ignore storage write errors
+    // Ignore storage errors
   }
 }
 
@@ -491,7 +720,7 @@ function saveProfileDex(playerName, dexState) {
   try {
     writeStorageItem(`${DEX_PREFIX}${playerName}`, JSON.stringify(dexState));
   } catch {
-    // Ignore storage write errors
+    // Ignore storage errors
   }
 }
 
@@ -504,6 +733,48 @@ function findChampionById(id) {
       icon: '⚔️'
     }
   );
+}
+
+function getDisobedienceRules(aliveCount) {
+  if (aliveCount <= 1) return { maxPlays: Infinity, windowSize: 10, isInfinite: true };
+  if (aliveCount <= 3) return { maxPlays: 5, windowSize: 10, isInfinite: false };
+  if (aliveCount <= 5) return { maxPlays: 4, windowSize: 7, isInfinite: false };
+  return { maxPlays: 3, windowSize: 5, isInfinite: false };
+}
+
+function getChampionStatsFromGames(champId, games) {
+  let wins = 0;
+  let losses = 0;
+  let activeStreak = 0;
+  let streakBroken = false;
+
+  for (const g of games) {
+    if (g.championId === champId) {
+      if (g.isWin) {
+        wins += 1;
+        if (!streakBroken) activeStreak += 1;
+      } else {
+        losses += 1;
+        streakBroken = true;
+      }
+    }
+  }
+
+  return { wins, losses, activeStreak };
+}
+
+function pickWeightedItem(excludeKeys = new Set()) {
+  const items = Object.values(ITEM_META).filter((item) => !excludeKeys.has(item.key));
+  const totalWeight = items.reduce((acc, curr) => acc + curr.weight, 0);
+  let random = Math.random() * totalWeight;
+
+  for (const item of items) {
+    if (random < item.weight) {
+      return item.key;
+    }
+    random -= item.weight;
+  }
+  return items[0]?.key || 'superBall';
 }
 
 function pickRandomDistinct(pool, count, excludeIds = new Set()) {
@@ -582,7 +853,8 @@ function GameFormTab({
   registerDexCapture,
   registerDexMatchResult,
   onFinishGame,
-  deadChampIdsSet
+  deadChampIdsSet,
+  theme
 }) {
   const { roster, inventory, consecutiveLosses, consecutiveWins, games, lp, rankIndex } = runState;
   const aliveChampions = useMemo(() => roster.filter((c) => c.lives > 0), [roster]);
@@ -592,15 +864,25 @@ function GameFormTab({
 
   const [enemySearch, setEnemySearch] = useState('');
   const [killedEnemies, setKilledEnemies] = useState([]);
-
-  const [selectedBall, setSelectedBall] = useState('none');
-  const [superBallTargetId, setSuperBallTargetId] = useState('');
-  const [masterBallTargetId, setMasterBallTargetId] = useState('');
-  const [useAegis, setUseAegis] = useState(false);
-  const [useCloak, setUseCloak] = useState(false);
-  const [stolenAllyChampId, setStolenAllyChampId] = useState('');
-
   const [formError, setFormError] = useState('');
+
+  // ÉTATS D'UTILISATION DES OBJETS & POKÉBALLS
+  const [useAegis, setUseAegis] = useState(false);
+  const [useAgilityCloak, setUseAgilityCloak] = useState(false);
+  const [cloakStolenChampId, setCloakStolenChampId] = useState('');
+  const [selectedBall, setSelectedBall] = useState('none');
+  const [preferredTargetId, setPreferredTargetId] = useState('');
+
+  const ownedChampIdsSet = useMemo(() => {
+    const s = new Set(deadChampIdsSet);
+    roster.forEach((c) => s.add(c.id));
+    (runState.bench || []).forEach((c) => s.add(c.id));
+    return s;
+  }, [deadChampIdsSet, roster, runState.bench]);
+
+  const cloakCandidates = useMemo(() => {
+    return ALL_CHAMPIONS.filter((c) => !ownedChampIdsSet.has(c.id));
+  }, [ownedChampIdsSet]);
 
   useEffect(() => {
     if (!aliveChampions.some((c) => c.id === selectedChampId)) {
@@ -608,13 +890,76 @@ function GameFormTab({
     }
   }, [aliveChampions, selectedChampId]);
 
-  const activeDiso = selectedChampId ? getDisobedienceInfo(selectedChampId) : { isDisobedient: false, count: 0 };
+  useEffect(() => {
+    if (!useAgilityCloak) {
+      setCloakStolenChampId('');
+      return;
+    }
+    if (!cloakCandidates.some((c) => c.id === cloakStolenChampId)) {
+      setCloakStolenChampId(cloakCandidates[0]?.id || '');
+    }
+  }, [useAgilityCloak, cloakCandidates, cloakStolenChampId]);
+
+  useEffect(() => {
+    if (useAgilityCloak && selectedBall !== 'none') {
+      setSelectedBall('none');
+    }
+  }, [useAgilityCloak, selectedBall]);
+
+  const capturePool = useMemo(() => {
+    const base = killedEnemies.filter((id) => !ownedChampIdsSet.has(id));
+    if (
+      useAgilityCloak &&
+      cloakStolenChampId &&
+      !ownedChampIdsSet.has(cloakStolenChampId) &&
+      !base.includes(cloakStolenChampId)
+    ) {
+      return [...base, cloakStolenChampId];
+    }
+    return base;
+  }, [killedEnemies, ownedChampIdsSet, useAgilityCloak, cloakStolenChampId]);
+
+  useEffect(() => {
+    if (capturePool.length === 0) {
+      setPreferredTargetId('');
+    } else if (!capturePool.includes(preferredTargetId)) {
+      setPreferredTargetId(capturePool[0]);
+    }
+  }, [capturePool, preferredTargetId]);
+
+  const activeDiso = selectedChampId ? getDisobedienceInfo(selectedChampId) : { isDisobedient: false, count: 0, windowSize: 10 };
   const isStreakBonusEligible = result === 'win' && consecutiveWins + 1 >= 3;
   const isCaptureEligible = result === 'win' && (nextRoundType === 'capture' || nextRoundType === 'arena_capture');
 
+  const computedCaptureProbas = useMemo(() => {
+    if (capturePool.length === 0) return [];
+    if (selectedBall === 'masterBall' && preferredTargetId) {
+      return capturePool.map((id) => ({
+        id,
+        pct: id === preferredTargetId ? 100 : 0,
+        isTarget: id === preferredTargetId
+      }));
+    }
+    if (selectedBall === 'superBall' && preferredTargetId) {
+      const othersCount = Math.max(0, capturePool.length - 1);
+      const otherShare = othersCount > 0 ? Math.round(40 / othersCount) : 0;
+      return capturePool.map((id) => ({
+        id,
+        pct: id === preferredTargetId ? 60 : otherShare,
+        isTarget: id === preferredTargetId
+      }));
+    }
+    const equalShare = Math.round(100 / capturePool.length);
+    return capturePool.map((id) => ({
+      id,
+      pct: equalShare,
+      isTarget: id === preferredTargetId
+    }));
+  }, [capturePool, selectedBall, preferredTargetId]);
+
   const availableEnemiesForKill = useMemo(() => {
-    return ALL_CHAMPIONS.filter((c) => !killedEnemies.includes(c.id) && !deadChampIdsSet.has(c.id));
-  }, [killedEnemies, deadChampIdsSet]);
+    return ALL_CHAMPIONS.filter((c) => !killedEnemies.includes(c.id) && !ownedChampIdsSet.has(c.id));
+  }, [killedEnemies, ownedChampIdsSet]);
 
   const filteredEnemiesSearch = useMemo(() => {
     const query = enemySearch.trim().toLowerCase();
@@ -624,71 +969,14 @@ function GameFormTab({
       .slice(0, 18);
   }, [availableEnemiesForKill, enemySearch]);
 
-  const allyCandidatePool = useMemo(() => {
-    const excluded = new Set([
-      ...killedEnemies,
-      ...deadChampIdsSet,
-      ...roster.map((r) => r.id)
-    ]);
-    return ALL_CHAMPIONS.filter((c) => !excluded.has(c.id));
-  }, [killedEnemies, deadChampIdsSet, roster]);
-
   const handleAddKilledEnemy = (champId) => {
     if (killedEnemies.length >= 5) return;
-    setKilledEnemies((prev) => {
-      const next = [...prev, champId];
-      if (!superBallTargetId) setSuperBallTargetId(champId);
-      if (!masterBallTargetId) setMasterBallTargetId(champId);
-      return next;
-    });
+    setKilledEnemies((prev) => [...prev, champId]);
   };
 
   const handleRemoveKilledEnemy = (champId) => {
-    setKilledEnemies((prev) => {
-      const next = prev.filter((id) => id !== champId);
-      if (superBallTargetId === champId) setSuperBallTargetId(next[0] || '');
-      if (masterBallTargetId === champId) setMasterBallTargetId(next[0] || '');
-      return next;
-    });
+    setKilledEnemies((prev) => prev.filter((id) => id !== champId));
   };
-
-  const activeCapturePool = useMemo(() => {
-    const combined = useCloak && stolenAllyChampId ? [...killedEnemies, stolenAllyChampId] : [...killedEnemies];
-    return Array.from(new Set(combined)).filter((id) => !deadChampIdsSet.has(id));
-  }, [killedEnemies, stolenAllyChampId, useCloak, deadChampIdsSet]);
-
-  const captureOdds = useMemo(() => {
-    if (!isCaptureEligible || activeCapturePool.length === 0) return [];
-
-    if (selectedBall === 'masterBall' && masterBallTargetId && activeCapturePool.includes(masterBallTargetId)) {
-      return activeCapturePool.map((id) => ({
-        id,
-        name: findChampionById(id).name,
-        icon: findChampionById(id).icon,
-        pct: id === masterBallTargetId ? 100 : 0
-      }));
-    }
-
-    if (selectedBall === 'superBall' && superBallTargetId && activeCapturePool.includes(superBallTargetId)) {
-      const targetWeight = 0.6;
-      const othersCount = activeCapturePool.length - 1;
-      const otherWeight = othersCount > 0 ? 0.4 / othersCount : 0;
-      return activeCapturePool.map((id) => ({
-        id,
-        name: findChampionById(id).name,
-        icon: findChampionById(id).icon,
-        pct: Math.round((id === superBallTargetId ? targetWeight : otherWeight) * 100)
-      }));
-    }
-
-    const equalOdds = Math.round(100 / activeCapturePool.length);
-    return activeCapturePool.map((id) => ({
-      id,
-      name: findChampionById(id).name,
-      icon: findChampionById(id).icon,
-      pct: equalOdds
-    }));
-  }, [activeCapturePool, isCaptureEligible, selectedBall, superBallTargetId, masterBallTargetId]);
 
   const handleSubmitGame = (e) => {
     e.preventDefault();
@@ -701,8 +989,34 @@ function GameFormTab({
 
     if (activeDiso.isDisobedient) {
       setFormError(
-        `IMPOSSIBLE DE VALIDER : ${findChampionById(selectedChampId).name} a atteint ${activeDiso.count}/10 games récentes et désobéit.`
+        `IMPOSSIBLE DE VALIDER : ${findChampionById(selectedChampId).name} a atteint ${activeDiso.count}/${activeDiso.windowSize} games récentes et désobéit.`
       );
+      return;
+    }
+
+    if (useAegis && (inventory.aegisOfValor || 0) <= 0) {
+      setFormError("Tu n'as plus d'Égide of Valor disponible.");
+      return;
+    }
+
+    if (useAgilityCloak) {
+      if ((inventory.agilityCloak || 0) <= 0) {
+        setFormError("Tu n'as plus de Cape d'Agilité disponible.");
+        return;
+      }
+      if (!cloakStolenChampId || ownedChampIdsSet.has(cloakStolenChampId)) {
+        setFormError('Choisis un champion allié valide (ni dans ton roster ni mort) à ajouter au pool.');
+        return;
+      }
+    }
+
+    if (selectedBall === 'superBall' && (inventory.superBall || 0) <= 0) {
+      setFormError("Tu n'as plus de Super Ball disponible.");
+      return;
+    }
+
+    if (selectedBall === 'masterBall' && (inventory.masterBall || 0) <= 0) {
+      setFormError("Tu n'as plus de Master Ball disponible.");
       return;
     }
 
@@ -714,102 +1028,114 @@ function GameFormTab({
     const nextConsecutiveLosses = !isWin ? (consecutiveLosses || 0) + 1 : 0;
 
     const streakBonus = isWin && nextConsecutiveWins >= 3 ? 20 : 0;
-    const baseLpWin = useAegis && (inventory.aegisOfValor || 0) > 0 ? 40 : 20;
+    const baseLpWin = useAegis ? 40 : 20;
 
-    let lpDelta = isWin ? baseLpWin + streakBonus : isArenaRound ? -25 : 0;
-    let nextLp = lp + lpDelta;
+    const lpDelta = isWin ? baseLpWin + streakBonus : isArenaRound ? -20 : 0;
+    let nextLp = Math.min(100, Math.max(0, lp + lpDelta));
     let nextRankIndex = rankIndex;
     let promotedRankName = null;
+
+    const nextInventory = { ...inventory };
+    const gainedItems = [];
+    const usedItems = [];
 
     if (isWin && isArenaRound) {
       nextRankIndex = Math.min(RANKS.length - 1, rankIndex + 1);
       promotedRankName = RANKS[nextRankIndex].name;
       nextLp = 0;
-    } else if (nextLp < 0) {
-      nextLp = 0;
+
+      const promoItem1 = pickWeightedItem();
+      const promoItem2 = pickWeightedItem();
+      nextInventory[promoItem1] = (nextInventory[promoItem1] || 0) + 1;
+      nextInventory[promoItem2] = (nextInventory[promoItem2] || 0) + 1;
+      gainedItems.push(
+        `Récompense Promotion : ${ITEM_META[promoItem1].name} & ${ITEM_META[promoItem2].name}`
+      );
     }
 
-    const nextInventory = { ...inventory };
-    const gainedItems = [];
-    const unlocked3WinRewards = [];
-
-    if (useAegis && isWin && nextInventory.aegisOfValor > 0) {
-      nextInventory.aegisOfValor -= 1;
-    }
-    if (useCloak && isCaptureEligible && nextInventory.agilityCloak > 0) {
-      nextInventory.agilityCloak -= 1;
+    if (useAegis) {
+      nextInventory.aegisOfValor = Math.max(0, (nextInventory.aegisOfValor || 0) - 1);
+      usedItems.push('Égide of Valor');
     }
 
-    let updatedRoster = roster.map((c) => {
+    if (useAgilityCloak && cloakStolenChampId) {
+      nextInventory.agilityCloak = Math.max(0, (nextInventory.agilityCloak || 0) - 1);
+      const stolenMeta = findChampionById(cloakStolenChampId);
+      usedItems.push(`Cape d'Agilité (${stolenMeta.name} ajouté au pool)`);
+    }
+
+    if (selectedBall === 'superBall') {
+      nextInventory.superBall = Math.max(0, (nextInventory.superBall || 0) - 1);
+      usedItems.push('Super Ball');
+    } else if (selectedBall === 'masterBall') {
+      nextInventory.masterBall = Math.max(0, (nextInventory.masterBall || 0) - 1);
+      usedItems.push('Master Ball');
+    }
+
+    const updatedRoster = roster.map((c) => {
       if (c.id !== selectedChampId) return c;
       if (!isWin) {
         return { ...c, lives: 0 };
       }
       const updatedWins = (c.wins || 0) + 1;
       if (updatedWins % 3 === 0) {
-        const rewardKey = REWARD_POOL_3WINS[Math.floor(Math.random() * REWARD_POOL_3WINS.length)];
+        const rewardKey = pickWeightedItem();
         nextInventory[rewardKey] = (nextInventory[rewardKey] || 0) + 1;
-        const meta = ITEM_META[rewardKey];
-        unlocked3WinRewards.push(`${meta.icon} ${meta.name}`);
-        gainedItems.push(`${meta.name} (3 victoires avec ${activeChamp.name})`);
+        gainedItems.push(`${ITEM_META[rewardKey].name} (3 victoires avec ${activeChamp.name})`);
       }
       return { ...c, wins: updatedWins };
     });
 
-    let arenaBonusChamp = null;
-    if (isWin && isArenaRound) {
-      const ownedIds = new Set([
-        ...updatedRoster.map((c) => c.id),
-        ...runState.bench.map((c) => c.id),
-        ...deadChampIdsSet
-      ]);
-      const [randomArenaChamp] = pickRandomDistinct(ALL_CHAMPIONS, 1, ownedIds);
-      if (randomArenaChamp) {
-        arenaBonusChamp = randomArenaChamp;
-        updatedRoster = [...updatedRoster, { id: randomArenaChamp.id, lives: 1, wins: 0, captured: true }];
-        registerDexCapture(randomArenaChamp.id);
-        gainedItems.push(`Champion aléatoire : ${randomArenaChamp.name} (Arène)`);
-      }
-
-      const [randomArenaItemKey] = pickRandomDistinct(RANDOM_ITEM_POOL, 1);
-      if (randomArenaItemKey) {
-        nextInventory[randomArenaItemKey] = (nextInventory[randomArenaItemKey] || 0) + 1;
-        gainedItems.push(`Objet aléatoire : ${ITEM_META[randomArenaItemKey].name} (Arène)`);
-      }
-    }
-
-    const isAce = killedEnemies.length === 5;
-    if (isAce) {
+    if (killedEnemies.length === 5 && isWin) {
       nextInventory.masterBall += 1;
-      gainedItems.push('Master Ball (ACE - 5 éliminations)');
-      registerDexCapture(selectedChampId, true, isWin);
+      gainedItems.push('Master Ball (Équipe ennemie éliminée en Victoire)');
+      registerDexCapture(selectedChampId, true);
     } else {
       registerDexMatchResult(selectedChampId, isWin);
     }
 
+    // CAPTURE : Actif en round capture OU si une Ball / Cape est utilisée en round standard victorieux
+    const isBallOrCloakUsed = selectedBall !== 'none' || useAgilityCloak;
+    const canAttemptCapture = isWin && (isCaptureEligible || isBallOrCloakUsed);
+
     let capturedChamp = null;
-    if (isCaptureEligible && activeCapturePool.length > 0) {
-      let pickedId = null;
+    if (canAttemptCapture && capturePool.length > 0) {
+      const validPool = capturePool.filter((id) => !ownedChampIdsSet.has(id));
+      if (validPool.length > 0) {
+        let pickedId = null;
+        const targetCandidate = validPool.includes(preferredTargetId) ? preferredTargetId : validPool[0];
 
-      if (!useCloak && selectedBall === 'masterBall' && nextInventory.masterBall > 0 && masterBallTargetId && activeCapturePool.includes(masterBallTargetId)) {
-        nextInventory.masterBall -= 1;
-        pickedId = masterBallTargetId;
-      } else if (!useCloak && selectedBall === 'superBall' && nextInventory.superBall > 0 && superBallTargetId && activeCapturePool.includes(superBallTargetId)) {
-        nextInventory.superBall -= 1;
-        if (Math.random() < 0.6) {
-          pickedId = superBallTargetId;
+        if (!useAgilityCloak && selectedBall === 'masterBall') {
+          pickedId = targetCandidate;
+        } else if (!useAgilityCloak && selectedBall === 'superBall') {
+          if (Math.random() < 0.6) {
+            pickedId = targetCandidate;
+          } else {
+            const others = validPool.filter((id) => id !== targetCandidate);
+            pickedId = others.length > 0 ? others[Math.floor(Math.random() * others.length)] : targetCandidate;
+          }
         } else {
-          const others = activeCapturePool.filter((id) => id !== superBallTargetId);
-          pickedId = others.length > 0 ? others[Math.floor(Math.random() * others.length)] : superBallTargetId;
+          pickedId = validPool[Math.floor(Math.random() * validPool.length)];
         }
-      } else {
-        pickedId = activeCapturePool[Math.floor(Math.random() * activeCapturePool.length)];
-      }
 
-      if (pickedId) {
-        capturedChamp = findChampionById(pickedId);
-        updatedRoster = [...updatedRoster, { id: pickedId, lives: 1, wins: 0, captured: true }];
-        registerDexCapture(pickedId);
+        if (pickedId) {
+          capturedChamp = findChampionById(pickedId);
+          registerDexCapture(pickedId);
+        }
+      }
+    }
+
+    let promoBonusChamp = null;
+    if (isWin && isArenaRound) {
+      const promoExcludeIds = new Set(ownedChampIdsSet);
+      if (capturedChamp) {
+        promoExcludeIds.add(capturedChamp.id);
+      }
+      const [freePromoChamp] = pickRandomDistinct(ALL_CHAMPIONS, 1, promoExcludeIds);
+      if (freePromoChamp) {
+        promoBonusChamp = freePromoChamp;
+        gainedItems.push(`Champion offert (Promotion ${promotedRankName}) : ${freePromoChamp.name}`);
+        registerDexCapture(freePromoChamp.id);
       }
     }
 
@@ -817,9 +1143,6 @@ function GameFormTab({
       nextInventory.trade2for1 += 1;
       gainedItems.push('Échange 2 pour 1 (Bonus tous les 5 rounds)');
     }
-
-    const nextEggProgress =
-      (nextInventory.prismaticEgg || 0) > 0 ? Math.min(5, (runState.eggProgress || 0) + 1) : runState.eggProgress || 0;
 
     const summary = {
       gameNumber: nextGameNumber,
@@ -832,37 +1155,52 @@ function GameFormTab({
       streakBonus,
       promotedRankName,
       capturedChamp,
-      arenaBonusChamp,
+      promoBonusChamp,
       gainedItems,
-      unlocked3WinRewards
+      usedItems
     };
 
-    setRunState((prev) => ({
-      ...prev,
-      roster: updatedRoster,
-      inventory: nextInventory,
-      eggProgress: nextEggProgress,
-      consecutiveWins: nextConsecutiveWins,
-      consecutiveLosses: nextConsecutiveLosses,
-      games: [summary, ...games],
-      lp: nextLp,
-      rankIndex: nextRankIndex
-    }));
+    setRunState((prev) => {
+      const nextEggProgress = (prev.inventory.prismaticEgg || 0) > 0 ? (prev.eggProgress || 0) + 1 : prev.eggProgress;
+
+      let finalRoster = [...updatedRoster];
+
+      // CORRECTION : Intégration systématique du champion capturé
+      if (capturedChamp && !finalRoster.some((c) => c.id === capturedChamp.id) && finalRoster.length < 6) {
+        finalRoster.push({ id: capturedChamp.id, lives: 1, wins: 0, captured: true });
+      }
+
+      // Intégration du champion offert en promotion si présent et place disponible
+      if (promoBonusChamp && !finalRoster.some((c) => c.id === promoBonusChamp.id) && finalRoster.length < 6) {
+        finalRoster.push({ id: promoBonusChamp.id, lives: 1, wins: 0, captured: true });
+      }
+
+      return {
+        ...prev,
+        roster: finalRoster,
+        inventory: nextInventory,
+        eggProgress: nextEggProgress,
+        consecutiveWins: nextConsecutiveWins,
+        consecutiveLosses: nextConsecutiveLosses,
+        games: [summary, ...games],
+        lp: nextLp,
+        rankIndex: nextRankIndex
+      };
+    });
 
     setKilledEnemies([]);
-    setSelectedBall('none');
     setUseAegis(false);
-    setUseCloak(false);
-    setStolenAllyChampId('');
-
-    onFinishGame(summary);
+    setUseAgilityCloak(false);
+    setCloakStolenChampId('');
+    setSelectedBall('none');
+    onFinishGame(summary, capturedChamp, promoBonusChamp);
   };
 
   return (
-    <form onSubmit={handleSubmitGame} className="max-w-3xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-6">
-      <div className="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3">
+    <form onSubmit={handleSubmitGame} className={`max-w-3xl mx-auto ${theme.cardBg} border ${theme.border} rounded-3xl p-6 space-y-6 transition-colors`}>
+      <div className={`flex flex-wrap justify-between items-center gap-2 border-b ${theme.subBorder} pb-3`}>
         <h2 className="text-lg font-black text-slate-100 uppercase">Valider Game #{nextGameNumber}</h2>
-        <span className="text-xs font-bold text-amber-400 bg-amber-950/60 border border-amber-500/40 px-3 py-1 rounded-xl">
+        <span className={`text-xs font-bold border px-3 py-1 rounded-xl ${theme.badgeBg}`}>
           {getRoundLabel(nextRoundType)}
         </span>
       </div>
@@ -874,8 +1212,9 @@ function GameFormTab({
         </div>
       )}
 
+      {/* 1. CHAMPION JOUÉ */}
       <div className="space-y-2">
-        <label className="text-xs font-bold uppercase text-slate-300">1. Champion Joué dans la Game</label>
+        <label className={`text-xs font-bold uppercase ${theme.accentText}`}>1. Champion Joué dans la Game</label>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
           {aliveChampions.map((c) => {
             const meta = findChampionById(c.id);
@@ -886,20 +1225,17 @@ function GameFormTab({
               <button
                 key={c.id}
                 type="button"
-                onClick={() => {
-                  setSelectedChampId(c.id);
-                  setFormError('');
-                }}
+                onClick={() => setSelectedChampId(c.id)}
                 className={`p-2 rounded-2xl border text-center flex flex-col items-center gap-1.5 transition-all ${
                   isSelected
-                    ? 'border-purple-400 bg-purple-950/80 ring-2 ring-purple-500/50'
-                    : 'border-slate-800 bg-slate-950 hover:border-slate-700'
+                    ? theme.selectedCard
+                    : `${theme.subCardBg} ${theme.subBorder} hover:border-white/40`
                 }`}
               >
                 <ChampionPortrait champion={meta} sizeClass="w-10 h-10" textClass="text-xl" />
                 <span className="text-[11px] font-bold truncate w-full text-slate-100">{meta.name}</span>
-                <span className={`text-[9px] font-bold ${diso.isDisobedient ? 'text-red-400 font-black' : 'text-slate-400'}`}>
-                  {diso.isDisobedient ? 'DÉSOBÉIT (5/10)' : `${diso.count}/10 récentes`}
+                <span className={`text-[9px] font-bold ${diso.isDisobedient ? 'text-red-400 font-black' : theme.accentText}`}>
+                  {diso.isDisobedient ? 'DÉSOBÉIT' : `${diso.count}/${diso.windowSize} réc.`}
                 </span>
               </button>
             );
@@ -907,30 +1243,28 @@ function GameFormTab({
         </div>
       </div>
 
+      {/* 2. RÉSULTAT */}
       <div className="space-y-2">
-        <label className="text-xs font-bold uppercase text-slate-300">2. Résultat de la Partie</label>
+        <label className={`text-xs font-bold uppercase ${theme.accentText}`}>2. Résultat de la Partie</label>
         <div className="flex gap-4">
           <button
             type="button"
             onClick={() => setResult('win')}
             className={`flex-1 py-3.5 rounded-2xl font-black text-xs uppercase border transition-all ${
               result === 'win'
-                ? 'bg-emerald-950/80 border-emerald-400 text-emerald-300 shadow-lg'
-                : 'bg-slate-950 border-slate-800 text-slate-400'
+                ? 'bg-emerald-950/80 border-emerald-400 text-emerald-300'
+                : `${theme.subCardBg} ${theme.subBorder} text-slate-400`
             }`}
           >
-            Victoire {isStreakBonusEligible ? '(+20 LP Bonus Série !)' : ''}
+            Victoire {isStreakBonusEligible ? '(+20 LP Bonus)' : ''}
           </button>
           <button
             type="button"
-            onClick={() => {
-              setResult('loss');
-              setUseAegis(false);
-            }}
+            onClick={() => setResult('loss')}
             className={`flex-1 py-3.5 rounded-2xl font-black text-xs uppercase border transition-all ${
               result === 'loss'
-                ? 'bg-red-950/80 border-red-400 text-red-300 shadow-lg'
-                : 'bg-slate-950 border-slate-800 text-slate-400'
+                ? 'bg-red-950/80 border-red-400 text-red-300'
+                : `${theme.subCardBg} ${theme.subBorder} text-slate-400`
             }`}
           >
             Défaite
@@ -938,25 +1272,26 @@ function GameFormTab({
         </div>
       </div>
 
-      <div className="space-y-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+      {/* 3. ENNEMIS TUÉS */}
+      <div className={`space-y-3 ${theme.subCardBg} p-4 rounded-2xl border ${theme.subBorder}`}>
         <div className="flex justify-between items-center">
           <label className="text-xs font-bold uppercase text-slate-300 flex items-center gap-2">
-            <Skull className="w-4 h-4 text-red-400" /> 3. Ennemis Tués dans la Game ({killedEnemies.length}/5)
+            <Skull className="w-4 h-4 text-red-400" /> 3. Ennemis Tués ({killedEnemies.length}/5)
           </label>
           {killedEnemies.length === 5 && (
-            <span className="text-[10px] font-black text-cyan-300 bg-cyan-950 border border-cyan-500/40 px-2.5 py-0.5 rounded-full">
-              👑 ACE RÉALISÉ ! (+1 Master Ball)
+            <span className={`text-[10px] font-black border px-2.5 py-0.5 rounded-full ${theme.badgeBg}`}>
+              👑 5 ENNEMIS TUÉS (Master Ball en Victoire)
             </span>
           )}
         </div>
 
         {killedEnemies.length > 0 && (
           <div className="flex flex-wrap gap-2 pt-1">
-            {killedEnemies.map((id) => {
+            {killedEnemies.map((id, idx) => {
               const meta = findChampionById(id);
               return (
                 <span
-                  key={id}
+                  key={`${id}-${idx}`}
                   className="bg-red-950/70 border border-red-800/60 text-red-200 text-xs px-2.5 py-1 rounded-xl flex items-center gap-1.5 font-bold"
                 >
                   {meta.icon} {meta.name}
@@ -975,10 +1310,10 @@ function GameFormTab({
               <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-3" />
               <input
                 type="text"
-                placeholder="Rechercher un champion tué (nom ou rôle)..."
+                placeholder="Rechercher un champion tué..."
                 value={enemySearch}
                 onChange={(e) => setEnemySearch(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-purple-500"
+                className={`w-full ${theme.cardBg} border ${theme.subBorder} rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200`}
               />
             </div>
 
@@ -988,7 +1323,7 @@ function GameFormTab({
                   key={champ.id}
                   type="button"
                   onClick={() => handleAddKilledEnemy(champ.id)}
-                  className="bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-purple-500 text-slate-300 text-xs px-2.5 py-1 rounded-xl flex items-center gap-1.5"
+                  className={`${theme.cardBg} hover:opacity-80 border ${theme.subBorder} text-slate-300 text-xs px-2.5 py-1 rounded-xl flex items-center gap-1.5`}
                 >
                   <ChampionPortrait champion={champ} sizeClass="w-5 h-5" textClass="text-xs" />
                   <span>{champ.name}</span>
@@ -999,176 +1334,199 @@ function GameFormTab({
         )}
       </div>
 
-      <div className="space-y-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+      {/* 4. OBJETS & POKÉBALLS À UTILISER */}
+      <div className={`space-y-3 ${theme.subCardBg} p-4 rounded-2xl border ${theme.subBorder}`}>
         <label className="text-xs font-bold uppercase text-slate-300 flex items-center gap-2">
-          <Package className="w-4 h-4 text-purple-400" /> 4. Objets &amp; Pokéballs à utiliser
+          <Package className={`w-4 h-4 ${theme.accentText}`} /> 4. Objets &amp; Pokéballs à utiliser
         </label>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          {result === 'win' && (
-            <div
-              className={`p-3 rounded-xl border flex items-center justify-between ${
-                useAegis ? 'border-cyan-500 bg-cyan-950/40' : 'border-slate-800 bg-slate-900'
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <button
+            type="button"
+            disabled={(inventory.aegisOfValor || 0) <= 0}
+            onClick={() => setUseAegis((v) => !v)}
+            className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
+              useAegis
+                ? theme.selectedCard
+                : (inventory.aegisOfValor || 0) > 0
+                ? `${theme.cardBg} ${theme.subBorder} text-slate-200 hover:border-white/40`
+                : 'border-white/5 bg-black/20 text-slate-600 cursor-not-allowed'
+            }`}
+          >
+            <div>
+              <div className="font-bold">🛡️ Égide of Valor ({inventory.aegisOfValor || 0})</div>
+              <div className="text-[10px] text-slate-400">Double les LP de base (+40 LP)</div>
+            </div>
+            <span
+              className={`w-4 h-4 rounded border flex items-center justify-center ${
+                useAegis ? `${theme.primaryBtn}` : 'border-slate-600'
               }`}
             >
-              <div>
-                <span className="font-bold text-cyan-300 block">🛡️ Égide of Valor ({inventory.aegisOfValor || 0})</span>
-                <span className="text-[10px] text-slate-400">Double les LP de base (+40 LP)</span>
-              </div>
-              <input
-                type="checkbox"
-                disabled={(inventory.aegisOfValor || 0) <= 0}
-                checked={useAegis}
-                onChange={(e) => setUseAegis(e.target.checked)}
-                className="w-4 h-4 accent-cyan-500"
-              />
-            </div>
-          )}
+              {useAegis && <Check className="w-3 h-3 stroke-[3]" />}
+            </span>
+          </button>
 
-          {isCaptureEligible && (
-            <div
-              className={`p-3 rounded-xl border flex items-center justify-between ${
-                useCloak ? 'border-amber-500 bg-amber-950/40' : 'border-slate-800 bg-slate-900'
+          <button
+            type="button"
+            disabled={(inventory.agilityCloak || 0) <= 0}
+            onClick={() => setUseAgilityCloak((v) => !v)}
+            className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
+              useAgilityCloak
+                ? theme.selectedCard
+                : (inventory.agilityCloak || 0) > 0
+                ? `${theme.cardBg} ${theme.subBorder} text-slate-200 hover:border-white/40`
+                : 'border-white/5 bg-black/20 text-slate-600 cursor-not-allowed'
+            }`}
+          >
+            <div>
+              <div className="font-bold">🧥 Cape d&apos;Agilité ({inventory.agilityCloak || 0})</div>
+              <div className="text-[10px] text-slate-400">Ajoute 1 champion allié dans le pool de capture (bloque les Balls)</div>
+            </div>
+            <span
+              className={`w-4 h-4 rounded border flex items-center justify-center ${
+                useAgilityCloak ? `${theme.primaryBtn}` : 'border-slate-600'
               }`}
             >
-              <div>
-                <span className="font-bold text-amber-300 block">🧥 Cape d&apos;Agilité ({inventory.agilityCloak || 0})</span>
-                <span className="text-[10px] text-slate-400">Vole 1 champion allié dans le pool (bloque les Balls)</span>
-              </div>
-              <input
-                type="checkbox"
-                disabled={(inventory.agilityCloak || 0) <= 0}
-                checked={useCloak}
-                onChange={(e) => {
-                  setUseCloak(e.target.checked);
-                  if (e.target.checked) setSelectedBall('none');
-                }}
-                className="w-4 h-4 accent-amber-500"
-              />
-            </div>
-          )}
+              {useAgilityCloak && <Check className="w-3 h-3 stroke-[3]" />}
+            </span>
+          </button>
         </div>
 
-        {useCloak && isCaptureEligible && (
-          <div className="pt-1 flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-amber-300 font-bold">Champion volé à un allié :</span>
+        {useAgilityCloak && (
+          <div className={`${theme.cardBg} border ${theme.border} rounded-xl p-3 space-y-2`}>
+            <div className={`text-[11px] font-black uppercase ${theme.accentText}`}>
+              Champion allié à ajouter au pool de capture :
+            </div>
             <select
-              value={stolenAllyChampId}
-              onChange={(e) => setStolenAllyChampId(e.target.value)}
-              className="bg-slate-900 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-slate-100"
+              value={cloakStolenChampId}
+              onChange={(e) => setCloakStolenChampId(e.target.value)}
+              className={`w-full ${theme.subCardBg} border ${theme.border} rounded-xl px-3 py-2 text-xs text-slate-100 font-bold`}
             >
-              <option value="">Choisir un champion...</option>
-              {allyCandidatePool.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({c.role})
+              {cloakCandidates.map((c) => (
+                <option key={c.id} value={c.id} className="bg-slate-900">
+                  {c.icon} {c.name} ({c.role})
                 </option>
               ))}
             </select>
           </div>
         )}
 
-        {isCaptureEligible && !useCloak && activeCapturePool.length > 0 && (
-          <div className="space-y-2 border-t border-slate-900 pt-3">
-            <span className="text-[11px] font-bold text-slate-400 uppercase">Pokéball en Round Capture :</span>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => setSelectedBall('none')}
-                className={`py-2 rounded-xl text-xs font-bold border ${
-                  selectedBall === 'none'
-                    ? 'border-purple-400 bg-purple-950/60 text-purple-300'
-                    : 'border-slate-800 bg-slate-900 text-slate-400'
-                }`}
-              >
-                Aucune Ball
-              </button>
-              <button
-                type="button"
-                disabled={(inventory.superBall || 0) <= 0}
-                onClick={() => setSelectedBall('superBall')}
-                className={`py-2 rounded-xl text-xs font-bold border ${
-                  selectedBall === 'superBall'
-                    ? 'border-blue-400 bg-blue-950/60 text-blue-300'
-                    : 'border-slate-800 bg-slate-900 text-slate-400 disabled:opacity-40'
-                }`}
-              >
-                🔵🔴 Super Ball ({inventory.superBall || 0})
-              </button>
-              <button
-                type="button"
-                disabled={(inventory.masterBall || 0) <= 0}
-                onClick={() => setSelectedBall('masterBall')}
-                className={`py-2 rounded-xl text-xs font-bold border ${
-                  selectedBall === 'masterBall'
-                    ? 'border-purple-400 bg-purple-950/60 text-purple-300'
-                    : 'border-slate-800 bg-slate-900 text-slate-400 disabled:opacity-40'
-                }`}
-              >
-                🟣🟣 Master Ball ({inventory.masterBall || 0})
-              </button>
+        <div className="space-y-2 pt-1">
+          <div className={`text-[11px] font-bold uppercase ${theme.accentText}`}>Pokéball en Round Capture :</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setSelectedBall('none')}
+              className={`py-2.5 px-3 rounded-xl font-black border transition-all ${
+                selectedBall === 'none'
+                  ? theme.selectedCard
+                  : `${theme.cardBg} ${theme.subBorder} text-slate-400`
+              }`}
+            >
+              Aucune Ball
+            </button>
+
+            <button
+              type="button"
+              disabled={(inventory.superBall || 0) <= 0 || useAgilityCloak}
+              onClick={() => setSelectedBall('superBall')}
+              className={`py-2.5 px-3 rounded-xl font-black border transition-all ${
+                selectedBall === 'superBall'
+                  ? theme.selectedCard
+                  : (inventory.superBall || 0) > 0 && !useAgilityCloak
+                  ? `${theme.cardBg} ${theme.subBorder} text-slate-200 hover:border-white/40`
+                  : 'border-white/5 bg-black/20 text-slate-600 cursor-not-allowed'
+              }`}
+            >
+              🔵🔴 Super Ball ({inventory.superBall || 0})
+            </button>
+
+            <button
+              type="button"
+              disabled={(inventory.masterBall || 0) <= 0 || useAgilityCloak}
+              onClick={() => setSelectedBall('masterBall')}
+              className={`py-2.5 px-3 rounded-xl font-black border transition-all ${
+                selectedBall === 'masterBall'
+                  ? theme.selectedCard
+                  : (inventory.masterBall || 0) > 0 && !useAgilityCloak
+                  ? `${theme.cardBg} ${theme.subBorder} text-slate-200 hover:border-white/40`
+                  : 'border-white/5 bg-black/20 text-slate-600 cursor-not-allowed'
+              }`}
+            >
+              🟣🟣 Master Ball ({inventory.masterBall || 0})
+            </button>
+          </div>
+        </div>
+
+        {!useAgilityCloak && selectedBall !== 'none' && capturePool.length > 0 && (
+          <div className={`${theme.cardBg} border ${theme.subBorder} rounded-xl p-3 space-y-2`}>
+            <div className="text-[11px] font-bold uppercase text-slate-300">
+              Cible prioritaire ({selectedBall === 'masterBall' ? '100% garantie' : '60% de chance'}) :
             </div>
-
-            {selectedBall === 'superBall' && (
-              <div className="flex items-center gap-2 pt-1">
-                <span className="text-xs text-slate-300">Cible Super Ball (60%) :</span>
-                <select
-                  value={superBallTargetId}
-                  onChange={(e) => setSuperBallTargetId(e.target.value)}
-                  className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1 text-xs text-slate-200"
-                >
-                  {activeCapturePool.map((id) => (
-                    <option key={id} value={id}>
-                      {findChampionById(id).name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {selectedBall === 'masterBall' && (
-              <div className="flex items-center gap-2 pt-1">
-                <span className="text-xs text-slate-300">Cible Master Ball (100%) :</span>
-                <select
-                  value={masterBallTargetId}
-                  onChange={(e) => setMasterBallTargetId(e.target.value)}
-                  className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1 text-xs text-slate-200"
-                >
-                  {activeCapturePool.map((id) => (
-                    <option key={id} value={id}>
-                      {findChampionById(id).name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
+            <div className="flex flex-wrap gap-1.5">
+              {capturePool.map((id) => {
+                const meta = findChampionById(id);
+                const active = id === preferredTargetId;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setPreferredTargetId(id)}
+                    className={`px-2.5 py-1 rounded-xl border text-xs font-bold flex items-center gap-1 ${
+                      active
+                        ? theme.selectedCard
+                        : `${theme.subCardBg} ${theme.subBorder} text-slate-400 hover:text-slate-200`
+                    }`}
+                  >
+                    <span>{meta.icon}</span>
+                    <span>{meta.name}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
 
-      {isCaptureEligible && captureOdds.length > 0 && (
-        <div className="bg-purple-950/40 border border-purple-500/40 p-4 rounded-2xl space-y-2">
-          <label className="text-xs font-bold uppercase text-purple-300 flex items-center gap-2">
-            <Target className="w-4 h-4 text-purple-400" /> Probabilités de Capture :
-          </label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {captureOdds.map((item) => (
-              <div
-                key={item.id}
-                className="bg-slate-950 border border-slate-800 p-2.5 rounded-xl flex items-center justify-between text-xs"
-              >
-                <span className="font-bold text-slate-200">
-                  {item.icon} {item.name}
-                </span>
-                <span className="font-black text-amber-400">{item.pct}%</span>
-              </div>
-            ))}
+      {/* PROBABILITÉS DE CAPTURE PAR CHAMPION */}
+      {capturePool.length > 0 && (
+        <div className={`${theme.subCardBg} border ${theme.border} p-4 rounded-2xl space-y-3 shadow-inner`}>
+          <div className="flex justify-between items-center text-xs">
+            <span className={`font-black uppercase ${theme.accentText} flex items-center gap-1.5`}>
+              <Target className={`w-4 h-4 ${theme.accentText}`} /> Probabilités de Capture
+            </span>
+            <span className={`text-[11px] ${theme.accentText} font-bold`}>
+              {isCaptureEligible ? 'Actif en Victoire' : 'Round sans capture'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {computedCaptureProbas.map((entry) => {
+              const meta = findChampionById(entry.id);
+              return (
+                <div
+                  key={entry.id}
+                  className={`px-3 py-2 rounded-xl border flex items-center justify-between text-xs font-bold ${
+                    entry.isTarget && selectedBall !== 'none'
+                      ? theme.selectedCard
+                      : `${theme.cardBg} ${theme.subBorder} text-slate-200`
+                  }`}
+                >
+                  <span className="truncate flex items-center gap-1.5">
+                    <span>{meta.icon}</span>
+                    <span>{meta.name}</span>
+                  </span>
+                  <span className={`font-black ${theme.accentText} ml-2`}>{entry.pct}%</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
 
       <button
         type="submit"
-        className="w-full py-4 bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase rounded-2xl shadow-xl transition-all"
+        className={`w-full py-4 ${theme.primaryBtn} font-black text-xs uppercase tracking-wider rounded-2xl transition-all`}
       >
         Valider et résoudre le match
       </button>
@@ -1177,64 +1535,94 @@ function GameFormTab({
 }
 
 // ==========================================
-// ONGLET ROSTER & TIMELINE
+// ONGLET ROSTER (TIMELINE + CARTES CHAMPIONS)
 // ==========================================
-function RosterTab({ runState, setRunState, getDisobedienceInfo, registerDexCapture }) {
-  const { roster, bench, games } = runState;
-  const aliveRoster = roster.filter((c) => c.lives > 0);
-  const deadRoster = roster.filter((c) => c.lives <= 0);
-  const currentRound = games.length + 1;
+function RosterTab({ runState, getDisobedienceInfo, theme }) {
+  const { roster, games } = runState;
+  const aliveChampions = roster.filter((c) => c.lives > 0);
+  const deadChampions = roster.filter((c) => c.lives <= 0);
+  const nextGameNumber = games.length + 1;
 
-  const moveToBench = (champId) => {
-    const target = roster.find((c) => c.id === champId && c.lives > 0);
-    if (!target) return;
-    setRunState((prev) => ({
-      ...prev,
-      roster: prev.roster.filter((c) => c.id !== champId),
-      bench: [...prev.bench, { ...target, lives: Math.max(1, target.lives) }]
-    }));
-  };
-
-  const promoteFromBench = (champId) => {
-    const aliveCount = roster.filter((c) => c.lives > 0).length;
-    if (aliveCount >= 6) return;
-    const target = bench.find((c) => c.id === champId);
-    if (!target) return;
-    setRunState((prev) => ({
-      ...prev,
-      bench: prev.bench.filter((c) => c.id !== champId),
-      roster: [...prev.roster, { ...target, lives: Math.max(1, target.lives) }],
-      eggProgress: prev.eggProgress
-    }));
-    registerDexCapture(champId);
-  };
+  const upcomingRounds = useMemo(() => {
+    const list = [];
+    for (let r = nextGameNumber; r < nextGameNumber + 10; r++) {
+      const isLore = r >= 5 && r % 10 === 5;
+      const isRival = r >= 10 && r % 10 === 0;
+      const isCap = r === 1 || r === 2 || r % 3 === 0;
+      list.push({ roundNum: r, isLore, isRival, isCap });
+    }
+    return list;
+  }, [nextGameNumber]);
 
   return (
     <div className="space-y-6">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <div className="flex justify-between items-center mb-3">
-          <span className="text-xs font-black uppercase text-purple-300">Évolution des Rounds</span>
-          <span className="text-xs font-bold text-slate-400">Round actuel : #{currentRound}</span>
+      <div className={`${theme.cardBg} border ${theme.border} rounded-3xl p-5 space-y-3`}>
+        <div className="flex justify-between items-center text-xs">
+          <span className="font-black text-slate-200 uppercase tracking-wider">Évolution des Rounds à Venir</span>
+          <span className="text-slate-400">Round Actuel : #{nextGameNumber}</span>
         </div>
-        <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-          {Array.from({ length: 10 }, (_, idx) => {
-            const rNum = currentRound + idx;
-            const isCapture = rNum === 1 || rNum === 2 || rNum % 3 === 0;
-            const isMilestone5 = rNum % 5 === 0;
+        <div className="flex gap-2 overflow-x-auto pb-2">
+          {upcomingRounds.map((rd) => (
+            <div
+              key={rd.roundNum}
+              className={`p-3 rounded-2xl border text-center min-w-[85px] shrink-0 flex flex-col justify-between ${
+                rd.roundNum === nextGameNumber
+                  ? theme.selectedCard
+                  : `${theme.subCardBg} ${theme.subBorder}`
+              }`}
+            >
+              <div className="text-[10px] font-black text-slate-400">R#{rd.roundNum}</div>
+              <div className="my-1.5 flex flex-col items-center gap-1">
+                {rd.isLore && <span className="text-xs">📜</span>}
+                {rd.isRival && <span className="text-xs">⚔️</span>}
+                {rd.isCap && <span className={`text-[10px] font-bold ${theme.accentText}`}>🎯 Cap</span>}
+                {!rd.isLore && !rd.isRival && !rd.isCap && <span className="text-xs text-slate-500">⚔️</span>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider">
+          Roster Actif ({aliveChampions.length}/6 Vivants)
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {aliveChampions.map((c) => {
+            const meta = findChampionById(c.id);
+            const stats = getChampionStatsFromGames(c.id, games);
+            const diso = getDisobedienceInfo(c.id);
+
             return (
               <div
-                key={rNum}
-                className={`p-2 rounded-xl border text-center text-[10px] font-bold ${
-                  idx === 0
-                    ? 'border-amber-400 bg-amber-950/50 text-amber-200'
-                    : isCapture
-                    ? 'border-purple-500/50 bg-purple-950/30 text-purple-300'
-                    : 'border-slate-800 bg-slate-950 text-slate-400'
+                key={c.id}
+                className={`p-4 rounded-3xl border ${theme.cardBg} flex flex-col justify-between space-y-3 ${
+                  diso.isDisobedient ? 'border-red-500/70 ring-1 ring-red-500/40' : theme.border
                 }`}
               >
-                <div>R#{rNum}</div>
-                <div className="text-[9px] mt-0.5">
-                  {isCapture ? '🎯 Cap' : '⚔️'} {isMilestone5 ? '🔀' : ''}
+                <div className="flex items-center gap-3">
+                  <ChampionPortrait champion={meta} sizeClass="w-12 h-12" textClass="text-2xl" />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-black text-sm text-white truncate">{meta.name}</div>
+                    <div className="text-[10px] text-slate-400 font-bold uppercase">{meta.role}</div>
+                  </div>
+                </div>
+
+                <div className={`${theme.subCardBg} p-2.5 rounded-2xl border ${theme.subBorder} text-[11px] space-y-1`}>
+                  <div className="flex justify-between text-slate-300">
+                    <span>Victoires :</span>
+                    <span className="font-bold text-emerald-400">{c.wins || 0}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-300">
+                    <span>Série en cours :</span>
+                    <span className={`font-bold ${theme.accentText}`}>{stats.activeStreak}V</span>
+                  </div>
+                  <div className="flex justify-between text-slate-400">
+                    <span>Parties récentes :</span>
+                    <span className={diso.isDisobedient ? 'text-red-400 font-black' : 'text-slate-300'}>
+                      {diso.isInfinite ? 'Illimité (Solo)' : `${diso.count}/${diso.windowSize}`}
+                    </span>
+                  </div>
                 </div>
               </div>
             );
@@ -1242,104 +1630,20 @@ function RosterTab({ runState, setRunState, getDisobedienceInfo, registerDexCapt
         </div>
       </div>
 
-      <div className="space-y-3">
-        <div className="flex justify-between items-center">
-          <h2 className="text-sm font-black uppercase text-slate-200">
-            Roster Actif ({aliveRoster.length}/6 vivants)
-          </h2>
-        </div>
-
-        {aliveRoster.length === 0 ? (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">
-            Aucun champion vivant dans le roster actif.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {aliveRoster.map((c) => {
-              const meta = findChampionById(c.id);
-              const diso = getDisobedienceInfo(c.id);
-              const winCycle = (c.wins || 0) % 3;
-
-              return (
-                <div
-                  key={c.id}
-                  className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <ChampionPortrait champion={meta} sizeClass="w-12 h-12" textClass="text-2xl" />
-                    <div className="min-w-0">
-                      <div className="font-black text-sm text-slate-100 truncate">{meta.name}</div>
-                      <div className="text-[11px] text-slate-400">{meta.role}</div>
-                      <div className="flex flex-wrap gap-1.5 mt-1 text-[10px] font-bold">
-                        <span className="text-emerald-400">{winCycle}/3 victoires</span>
-                        <span className={diso.isDisobedient ? 'text-red-400' : 'text-slate-400'}>
-                          • {diso.count}/10 récentes
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => moveToBench(c.id)}
-                    className="px-2.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300 shrink-0"
-                  >
-                    Banc
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {bench.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-xs font-black uppercase text-slate-400">Banc de Réserve ({bench.length})</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {bench.map((c) => {
-              const meta = findChampionById(c.id);
-              const canPromote = aliveRoster.length < 6;
-              return (
-                <div
-                  key={c.id}
-                  className="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <ChampionPortrait champion={meta} sizeClass="w-10 h-10" textClass="text-lg" />
-                    <div className="truncate">
-                      <div className="text-xs font-bold text-slate-200 truncate">{meta.name}</div>
-                      <div className="text-[10px] text-slate-400">{meta.role}</div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={!canPromote}
-                    onClick={() => promoteFromBench(c.id)}
-                    className="px-2.5 py-1.5 rounded-xl bg-purple-950/70 border border-purple-500/40 text-[10px] font-bold text-purple-200 disabled:opacity-40"
-                  >
-                    Activer
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {deadRoster.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="text-xs font-black uppercase text-red-400/80">Champions K.O. ({deadRoster.length})</h3>
+      {deadChampions.length > 0 && (
+        <div className="space-y-2 pt-2">
+          <h4 className="text-xs font-black text-red-400 uppercase tracking-wider">Champions K.O. ({deadChampions.length})</h4>
           <div className="flex flex-wrap gap-2">
-            {deadRoster.map((c) => {
+            {deadChampions.map((c) => {
               const meta = findChampionById(c.id);
               return (
-                <div
+                <span
                   key={c.id}
-                  className="bg-red-950/25 border border-red-900/50 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs text-red-200/80"
+                  className="bg-red-950/40 border border-red-900/60 text-red-300 text-xs px-3 py-1.5 rounded-2xl flex items-center gap-2 font-bold"
                 >
-                  <span>💀</span>
-                  <span>{meta.name}</span>
-                </div>
+                  <Skull className="w-3.5 h-3.5 text-red-400" />
+                  {meta.icon} {meta.name}
+                </span>
               );
             })}
           </div>
@@ -1350,24 +1654,29 @@ function RosterTab({ runState, setRunState, getDisobedienceInfo, registerDexCapt
 }
 
 // ==========================================
-// ONGLET INVENTAIRE & CONSOMMABLES
+// ONGLET INVENTAIRE
 // ==========================================
-function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCapture }) {
+function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCapture, onTriggerSwapModal, theme }) {
   const { inventory, consecutiveLosses, isRunActive, roster, bench, eggProgress } = runState;
   const antoine = getAntoineBackpackStatus(consecutiveLosses, isRunActive);
 
-  const [rerollTargetId, setRerollTargetId] = useState('');
-  const [tradeSelection, setTradeSelection] = useState([]);
-  const [fragmentChoicePool, setFragmentChoicePool] = useState([]);
-  const [eggChoicePool, setEggChoicePool] = useState([]);
-  const [neekoChampId, setNeekoChampId] = useState('');
+  const [starterChoicePool, setStarterChoicePool] = useState([]);
   const [actionMsg, setActionMsg] = useState('');
 
-  const aliveRoster = roster.filter((c) => c.lives > 0);
+  // États pour les modals/modes d'utilisation des objets depuis le sac
+  const [activeModal, setActiveModal] = useState(null); // 'rappel' | 'reroll' | 'trade2for1' | 'champFragment' | 'neekoTail' | 'pandoraBox'
+  const [selectedTargetA, setSelectedTargetA] = useState('');
+  const [selectedTargetB, setSelectedTargetB] = useState('');
+  const [neekoSelectedChampId, setNeekoSelectedChampId] = useState('');
+  const [fragmentChoices, setFragmentChoices] = useState([]);
+
   const ownedItems = useMemo(
     () => Object.values(ITEM_META).filter((item) => (inventory[item.key] || 0) > 0),
     [inventory]
   );
+
+  const aliveChampions = useMemo(() => roster.filter((c) => c.lives > 0), [roster]);
+  const deadChampions = useMemo(() => roster.filter((c) => c.lives <= 0), [roster]);
 
   const excludedPoolIds = useMemo(() => {
     const set = new Set(deadChampIdsSet);
@@ -1376,85 +1685,164 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
     return set;
   }, [deadChampIdsSet, roster, bench]);
 
-  const handleUseRappel = (deadId) => {
-    if ((inventory.rappel || 0) <= 0) return;
+  const neekoCandidates = useMemo(() => {
+    return ALL_CHAMPIONS.filter((c) => !excludedPoolIds.has(c.id));
+  }, [excludedPoolIds]);
+
+  // Handler de Queue de Neeko
+  const handleUseNeekoTail = (champId) => {
+    if ((inventory.neekoTail || 0) <= 0 || !champId) return;
+    const targetChamp = findChampionById(champId);
+
+    if (aliveChampions.length >= 6) {
+      onTriggerSwapModal(targetChamp, '🦊 Queue de Neeko');
+      setActiveModal(null);
+      return;
+    }
+
     setRunState((prev) => ({
       ...prev,
-      inventory: { ...prev.inventory, rappel: Math.max(0, prev.inventory.rappel - 1) },
-      roster: prev.roster.map((c) => (c.id === deadId ? { ...c, lives: 1 } : c))
+      inventory: { ...prev.inventory, neekoTail: Math.max(0, (prev.inventory.neekoTail || 0) - 1) },
+      roster: prev.roster.some((c) => c.id === targetChamp.id)
+        ? prev.roster
+        : [...prev.roster, { id: targetChamp.id, lives: 1, wins: 0, captured: true }]
     }));
-    setActionMsg(`💚 Rappel utilisé : ${findChampionById(deadId).name} est de retour dans le roster !`);
+
+    registerDexCapture(targetChamp.id);
+    setActionMsg(`🦊 Queue de Neeko activée : ${targetChamp.name} rejoint ton roster !`);
+    setActiveModal(null);
   };
 
-  const handleUseReroll = () => {
-    if ((inventory.reroll || 0) <= 0 || !rerollTargetId) return;
-    const [replacement] = pickRandomDistinct(ALL_CHAMPIONS, 1, excludedPoolIds);
-    if (!replacement) return;
+  // Handler de Boîte de Pandore
+  const handleUsePandoraBox = () => {
+    if ((inventory.pandoraBox || 0) <= 0 || aliveChampions.length === 0) return;
+    const replacementPool = pickRandomDistinct(ALL_CHAMPIONS, aliveChampions.length, excludedPoolIds);
+
+    setRunState((prev) => {
+      let replacementIndex = 0;
+      const nextRoster = prev.roster.map((c) => {
+        if (c.lives <= 0) return c;
+        const newChamp = replacementPool[replacementIndex++] || c;
+        return { ...c, id: newChamp.id, wins: 0 };
+      });
+
+      return {
+        ...prev,
+        inventory: { ...prev.inventory, pandoraBox: Math.max(0, (prev.inventory.pandoraBox || 0) - 1) },
+        roster: nextRoster
+      };
+    });
+
+    replacementPool.forEach((c) => registerDexCapture(c.id));
+    setActionMsg(`📦 Boîte de Pandore activée : Tous les champions vivants du roster ont été rerollés !`);
+    setActiveModal(null);
+  };
+
+  // Handler de Rappel
+  const handleUseRappel = (deadChampId) => {
+    if ((inventory.rappel || 0) <= 0 || !deadChampId) return;
+
+    if (aliveChampions.length >= 6) {
+      const champ = findChampionById(deadChampId);
+      onTriggerSwapModal(champ, '💚 Rappel (Résurrection)');
+      setActiveModal(null);
+      return;
+    }
 
     setRunState((prev) => ({
       ...prev,
-      inventory: { ...prev.inventory, reroll: Math.max(0, prev.inventory.reroll - 1) },
+      inventory: { ...prev.inventory, rappel: Math.max(0, (prev.inventory.rappel || 0) - 1) },
+      roster: prev.roster.map((c) => (c.id === deadChampId ? { ...c, lives: 1 } : c))
+    }));
+
+    const meta = findChampionById(deadChampId);
+    setActionMsg(`💚 Rappel utilisé : ${meta.name} revient à la vie avec 1 vie !`);
+    setActiveModal(null);
+  };
+
+  // Handler de Reroll 1 pour 1
+  const handleUseReroll = (targetChampId) => {
+    if ((inventory.reroll || 0) <= 0 || !targetChampId) return;
+    const [randomChamp] = pickRandomDistinct(ALL_CHAMPIONS, 1, excludedPoolIds);
+    if (!randomChamp) return;
+
+    setRunState((prev) => ({
+      ...prev,
+      inventory: { ...prev.inventory, reroll: Math.max(0, (prev.inventory.reroll || 0) - 1) },
       roster: prev.roster.map((c) =>
-        c.id === rerollTargetId ? { id: replacement.id, lives: 1, wins: 0, captured: true } : c
+        c.id === targetChampId ? { id: randomChamp.id, lives: 1, wins: 0, captured: true } : c
       )
     }));
-    registerDexCapture(replacement.id);
-    setRerollTargetId('');
-    setActionMsg(`🔂 Reroll 1 pour 1 : ${replacement.name} rejoint ton roster !`);
+
+    registerDexCapture(randomChamp.id);
+    const oldMeta = findChampionById(targetChampId);
+    setActionMsg(`𔂂 Reroll utilisé : ${oldMeta.name} a été remplacé par ${randomChamp.name} !`);
+    setActiveModal(null);
   };
 
-  const toggleTradeChamp = (champId) => {
-    setTradeSelection((prev) => {
-      if (prev.includes(champId)) return prev.filter((id) => id !== champId);
-      if (prev.length >= 2) return prev;
-      return [...prev, champId];
-    });
-  };
+  // Handler d'Échange 2 pour 1
+  const handleUseTrade2for1 = (champIdA, champIdB) => {
+    if ((inventory.trade2for1 || 0) <= 0 || !champIdA || !champIdB || champIdA === champIdB) return;
+    const [randomChamp] = pickRandomDistinct(ALL_CHAMPIONS, 1, excludedPoolIds);
+    if (!randomChamp) return;
 
-  const handleConfirmTrade2for1 = () => {
-    if ((inventory.trade2for1 || 0) <= 0 || tradeSelection.length !== 2) return;
-    const [replacement] = pickRandomDistinct(ALL_CHAMPIONS, 1, excludedPoolIds);
-    if (!replacement) return;
-
-    const sacSet = new Set(tradeSelection);
     setRunState((prev) => ({
       ...prev,
-      inventory: { ...prev.inventory, trade2for1: Math.max(0, prev.inventory.trade2for1 - 1) },
-      roster: [
-        ...prev.roster.filter((c) => !sacSet.has(c.id)),
-        { id: replacement.id, lives: 1, wins: 0, captured: true }
-      ]
+      inventory: { ...prev.inventory, trade2for1: Math.max(0, (prev.inventory.trade2for1 || 0) - 1) },
+      roster: prev.roster
+        .filter((c) => c.id !== champIdA && c.id !== champIdB)
+        .concat({ id: randomChamp.id, lives: 1, wins: 0, captured: true })
     }));
-    registerDexCapture(replacement.id);
-    setTradeSelection([]);
-    setActionMsg(`🔀 Échange 2 pour 1 réussi : ${replacement.name} invoqué !`);
+
+    registerDexCapture(randomChamp.id);
+    const metaA = findChampionById(champIdA);
+    const metaB = findChampionById(champIdB);
+    setActionMsg(`𔁀 Échange 2 pour 1 : ${metaA.name} et ${metaB.name} sacrifiés pour obtenir ${randomChamp.name} !`);
+    setActiveModal(null);
   };
 
-  const handleOpenFragmentChoice = () => {
+  // Handler de Fragments de Champion (3 fragments)
+  const handleRevealFragments = () => {
     if ((inventory.champFragment || 0) < 3) return;
-    const options = pickRandomDistinct(ALL_CHAMPIONS, 3, excludedPoolIds);
-    setFragmentChoicePool(options);
+    const choices = pickRandomDistinct(ALL_CHAMPIONS, 3, excludedPoolIds);
+    setFragmentChoices(choices);
   };
 
-  const handlePickFragmentChampion = (champ) => {
+  const handlePickFragmentChamp = (champ) => {
+    if (aliveChampions.length >= 6) {
+      onTriggerSwapModal(champ, '🧩 Fragments de Champion');
+      setFragmentChoices([]);
+      setActiveModal(null);
+      return;
+    }
+
     setRunState((prev) => ({
       ...prev,
-      inventory: { ...prev.inventory, champFragment: Math.max(0, prev.inventory.champFragment - 3) },
-      roster: [...prev.roster, { id: champ.id, lives: 1, wins: 0, captured: true }]
+      inventory: { ...prev.inventory, champFragment: Math.max(0, (prev.inventory.champFragment || 0) - 3) },
+      roster: prev.roster.some((c) => c.id === champ.id)
+        ? prev.roster
+        : [...prev.roster, { id: champ.id, lives: 1, wins: 0, captured: true }]
     }));
+
     registerDexCapture(champ.id);
-    setFragmentChoicePool([]);
-    setActionMsg(`🧩 3 Fragments consommés : ${champ.name} ajouté !`);
+    setFragmentChoices([]);
+    setActiveModal(null);
+    setActionMsg(`🧩 3 Fragments assemblés : ${champ.name} rejoint ton roster !`);
   };
 
-  const handleHatchEggChoice = () => {
+  const handleHatchPrismaticEgg = () => {
     if ((inventory.prismaticEgg || 0) <= 0 || eggProgress < 5) return;
-    const options = pickRandomDistinct(ALL_CHAMPIONS, 3, excludedPoolIds);
-    setEggChoicePool(options);
-  };
+    const [randomChamp] = pickRandomDistinct(ALL_CHAMPIONS, 1, excludedPoolIds);
+    const bonusItems = [
+      pickWeightedItem(new Set(['prismaticEgg'])),
+      pickWeightedItem(new Set(['prismaticEgg']))
+    ];
 
-  const handlePickEggChampion = (champ) => {
-    const bonusItems = pickRandomDistinct(RANDOM_ITEM_POOL, 2);
+    if (randomChamp && aliveChampions.length >= 6) {
+      onTriggerSwapModal(randomChamp, '🥚 Œuf Prismatique', bonusItems);
+      return;
+    }
+
     setRunState((prev) => {
       const nextInv = {
         ...prev.inventory,
@@ -1463,34 +1851,51 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
       bonusItems.forEach((key) => {
         nextInv[key] = (nextInv[key] || 0) + 1;
       });
+      const nextRoster =
+        randomChamp && !prev.roster.some((c) => c.id === randomChamp.id)
+          ? [...prev.roster, { id: randomChamp.id, lives: 1, wins: 0, captured: true }]
+          : prev.roster;
+
       return {
         ...prev,
         eggProgress: 0,
         inventory: nextInv,
-        roster: [...prev.roster, { id: champ.id, lives: 1, wins: 0, captured: true }]
+        roster: nextRoster
       };
     });
-    registerDexCapture(champ.id);
-    setEggChoicePool([]);
+
+    if (randomChamp) registerDexCapture(randomChamp.id);
     setActionMsg(
-      `🥚 Œuf Prismatique éclos : ${champ.name} + ${bonusItems.map((k) => ITEM_META[k].name).join(' & ')} !`
+      `🥚 Œuf Prismatique éclos : ${randomChamp ? randomChamp.name : 'Aucun champion dispo'} + ${bonusItems
+        .map((k) => ITEM_META[k].name)
+        .join(' & ')} !`
     );
   };
 
-  const handleUseNeekoTail = () => {
-    if ((inventory.neekoTail || 0) <= 0 || !neekoChampId) return;
-    const target = findChampionById(neekoChampId);
-    setRunState((prev) => ({
-      ...prev,
-      inventory: { ...prev.inventory, neekoTail: Math.max(0, prev.inventory.neekoTail - 1) },
-      roster: [...prev.roster, { id: target.id, lives: 1, wins: 0, captured: true }]
-    }));
-    registerDexCapture(target.id);
-    setNeekoChampId('');
-    setActionMsg(`🦊 Queue de Neeko : ${target.name} ajouté à ton roster !`);
+  const handleUseNewStarter = () => {
+    if ((inventory.newStarter || 0) <= 0) return;
+    const choices = pickRandomDistinct(ALL_CHAMPIONS, 3, excludedPoolIds);
+    setStarterChoicePool(choices);
   };
 
-  const deadRoster = roster.filter((c) => c.lives <= 0);
+  const handlePickNewStarter = (champ) => {
+    if (aliveChampions.length >= 6) {
+      onTriggerSwapModal(champ, '🌟 Nouveau Starter');
+      setStarterChoicePool([]);
+      return;
+    }
+
+    setRunState((prev) => ({
+      ...prev,
+      inventory: { ...prev.inventory, newStarter: Math.max(0, prev.inventory.newStarter - 1) },
+      roster: prev.roster.some((c) => c.id === champ.id)
+        ? prev.roster
+        : [...prev.roster, { id: champ.id, lives: 1, wins: 0, captured: true }]
+    }));
+    registerDexCapture(champ.id);
+    setStarterChoicePool([]);
+    setActionMsg(`🌟 Nouveau Starter activé : ${champ.name} rejoint le roster !`);
+  };
 
   return (
     <div className="space-y-6">
@@ -1516,504 +1921,637 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
             <p className="text-xs text-slate-300 mt-0.5">{antoine.description}</p>
           </div>
         </div>
-        <span className="text-[10px] font-bold text-amber-300/90 shrink-0">{antoine.statusTag}</span>
       </div>
 
-      {ownedItems.length === 0 ? (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">
-          Aucun consommable obtenu pour l&apos;instant. Les objets apparaissent ici dès que tu en obtiens au moins 1.
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {ownedItems.map((item) => {
-            const qty = inventory[item.key] || 0;
-            return (
-              <div
-                key={item.key}
-                className={`p-4 rounded-2xl border ${item.border} ${item.bg} flex flex-col justify-between gap-2`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-2xl">{item.icon}</span>
-                    <div>
-                      <div className={`font-black text-sm ${item.text}`}>{item.name}</div>
-                      <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
-                        {item.category}
-                      </span>
-                    </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {ownedItems.map((item) => {
+          const qty = inventory[item.key] || 0;
+          let canUse = false;
+          if (item.key === 'rappel') canUse = deadChampions.length > 0;
+          if (item.key === 'reroll') canUse = aliveChampions.length > 0;
+          if (item.key === 'trade2for1') canUse = aliveChampions.length >= 2;
+          if (item.key === 'champFragment') canUse = qty >= 3;
+          if (item.key === 'neekoTail') canUse = qty >= 1;
+          if (item.key === 'pandoraBox') canUse = qty >= 1 && aliveChampions.length > 0;
+
+          return (
+            <div
+              key={item.key}
+              className={`p-4 rounded-2xl border ${item.border} ${item.bg} flex flex-col justify-between gap-3`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-2xl">{item.icon}</span>
+                  <div>
+                    <div className={`font-black text-sm ${item.text}`}>{item.name}</div>
+                    <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+                      {item.category}
+                    </span>
                   </div>
-                  <span className="text-lg font-black text-white bg-slate-950/80 px-2.5 py-0.5 rounded-xl border border-slate-800">
-                    x{qty}
-                  </span>
                 </div>
-                <p className="text-xs text-slate-300/90 leading-relaxed">{item.desc}</p>
+                <span className="text-lg font-black text-white bg-slate-950/80 px-2.5 py-0.5 rounded-xl border border-slate-800">
+                  x{qty}
+                </span>
               </div>
-            );
-          })}
+              <p className="text-xs text-slate-300/90 leading-relaxed">{item.desc}</p>
+
+              {canUse && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedTargetA('');
+                    setSelectedTargetB('');
+                    setNeekoSelectedChampId(neekoCandidates[0]?.id || '');
+                    setFragmentChoices([]);
+                    setActiveModal(item.key);
+                  }}
+                  className={`w-full mt-1 py-2 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase transition-all`}
+                >
+                  Utiliser depuis le sac
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* MODAL UTILISATION QUEUE DE NEEKO */}
+      {activeModal === 'neekoTail' && (
+        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
+          <div className={`flex justify-between items-center text-xs font-black uppercase ${theme.accentText}`}>
+            <span>🦊 Queue de Neeko — Choisis le champion à récupérer</span>
+            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="space-y-3">
+            <select
+              value={neekoSelectedChampId}
+              onChange={(e) => setNeekoSelectedChampId(e.target.value)}
+              className={`w-full ${theme.subCardBg} border ${theme.subBorder} rounded-xl p-2.5 text-xs text-slate-100 font-bold`}
+            >
+              {neekoCandidates.map((c) => (
+                <option key={c.id} value={c.id} className="bg-slate-900">
+                  {c.icon} {c.name} ({c.role})
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={!neekoSelectedChampId}
+              onClick={() => handleUseNeekoTail(neekoSelectedChampId)}
+              className={`w-full py-2.5 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase disabled:opacity-40`}
+            >
+              Ajouter ce champion au Roster
+            </button>
+          </div>
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {deadRoster.length > 0 && (inventory.rappel || 0) > 0 && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
-            <div className="text-xs font-black uppercase text-emerald-300">💚 Utiliser un Rappel</div>
-            <div className="flex flex-wrap gap-2">
-              {deadRoster.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => handleUseRappel(c.id)}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-500/40 text-xs font-bold text-emerald-200"
-                >
-                  Ressusciter {findChampionById(c.id).name}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {(inventory.reroll || 0) > 0 && aliveRoster.length > 0 && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
-            <div className="text-xs font-black uppercase text-cyan-300">🔂 Reroll 1 pour 1</div>
-            <div className="flex gap-2">
-              <select
-                value={rerollTargetId}
-                onChange={(e) => setRerollTargetId(e.target.value)}
-                className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200"
-              >
-                <option value="">Champion à reroll...</option>
-                {aliveRoster.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {findChampionById(c.id).name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                disabled={!rerollTargetId}
-                onClick={handleUseReroll}
-                className="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black disabled:opacity-40"
-              >
-                Échanger
-              </button>
-            </div>
-          </div>
-        )}
-
-        {(inventory.trade2for1 || 0) > 0 && aliveRoster.length >= 2 && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
-            <div className="text-xs font-black uppercase text-slate-200">
-              🔀 Échange 2 pour 1 ({tradeSelection.length}/2 sélectionnés)
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {aliveRoster.map((c) => {
-                const picked = tradeSelection.includes(c.id);
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => toggleTradeChamp(c.id)}
-                    className={`px-2.5 py-1 rounded-xl text-xs font-bold border ${
-                      picked
-                        ? 'border-amber-400 bg-amber-950/60 text-amber-200'
-                        : 'border-slate-800 bg-slate-950 text-slate-400'
-                    }`}
-                  >
-                    {findChampionById(c.id).name}
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              type="button"
-              disabled={tradeSelection.length !== 2}
-              onClick={handleConfirmTrade2for1}
-              className="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-black disabled:opacity-40"
-            >
-              Sacrifier 2 pour 1 aléatoire
+      {/* MODAL UTILISATION BOÎTE DE PANDORE */}
+      {activeModal === 'pandoraBox' && (
+        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
+          <div className={`flex justify-between items-center text-xs font-black uppercase ${theme.accentText}`}>
+            <span>📦 Boîte de Pandore</span>
+            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
+              <X className="w-4 h-4" />
             </button>
           </div>
-        )}
-
-        {(inventory.champFragment || 0) >= 3 && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
-            <div className="text-xs font-black uppercase text-slate-200">
-              🧩 Fusionner 3 Fragments ({inventory.champFragment} dispo)
-            </div>
-            {fragmentChoicePool.length === 0 ? (
-              <button
-                type="button"
-                onClick={handleOpenFragmentChoice}
-                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white"
-              >
-                Révéler 3 champions
-              </button>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {fragmentChoicePool.map((champ) => (
-                  <button
-                    key={champ.id}
-                    type="button"
-                    onClick={() => handlePickFragmentChampion(champ)}
-                    className="px-3 py-1.5 rounded-xl bg-purple-950 border border-purple-400 text-xs font-bold text-purple-200"
-                  >
-                    {champ.icon} {champ.name}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {(inventory.prismaticEgg || 0) > 0 && (
-          <div className="bg-slate-900 border border-purple-500/40 rounded-2xl p-4 space-y-2">
-            <div className="text-xs font-black uppercase text-purple-300">
-              🥚 Œuf Prismatique ({eggProgress}/5 rounds)
-            </div>
-            {eggProgress >= 5 && eggChoicePool.length === 0 && (
-              <button
-                type="button"
-                onClick={handleHatchEggChoice}
-                className="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-black"
-              >
-                Faire éclore l&apos;Œuf
-              </button>
-            )}
-            {eggChoicePool.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {eggChoicePool.map((champ) => (
-                  <button
-                    key={champ.id}
-                    type="button"
-                    onClick={() => handlePickEggChampion(champ)}
-                    className="px-3 py-1.5 rounded-xl bg-purple-950 border border-amber-400 text-xs font-bold text-amber-200"
-                  >
-                    {champ.icon} {champ.name}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {(inventory.neekoTail || 0) > 0 && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
-            <div className="text-xs font-black uppercase text-cyan-300">🦊 Queue de Neeko</div>
-            <div className="flex gap-2">
-              <select
-                value={neekoChampId}
-                onChange={(e) => setNeekoChampId(e.target.value)}
-                className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200"
-              >
-                <option value="">Champion d&apos;un allié...</option>
-                {ALL_CHAMPIONS.filter((c) => !excludedPoolIds.has(c.id)).map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                disabled={!neekoChampId}
-                onClick={handleUseNeekoTail}
-                className="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black disabled:opacity-40"
-              >
-                Copier
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ==========================================
-// ONGLET BIBLIOTHÈQUE / INVOCATEUR DEX
-// ==========================================
-function DexTab({ dexState }) {
-  const [search, setSearch] = useState('');
-  const [selectedChampId, setSelectedChampId] = useState(null);
-
-  const filteredChamps = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return ALL_CHAMPIONS;
-    return ALL_CHAMPIONS.filter((c) => c.name.toLowerCase().includes(q) || c.role.toLowerCase().includes(q));
-  }, [search]);
-
-  const selectedEntry = selectedChampId
-    ? {
-        meta: findChampionById(selectedChampId),
-        data: dexState.champions[selectedChampId] || { captures: 0, aceCount: 0, wins: 0, losses: 0 }
-      }
-    : null;
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
-        <div>
-          <h2 className="text-base font-black uppercase text-slate-100">Bibliothèque des Champions ({ALL_CHAMPIONS.length})</h2>
-          <p className="text-xs text-slate-400">
-            Bord doré = Capturé • Bord diamant = ACE • Étoile dorée = 5 captures ou plus
+          <p className="text-xs text-slate-300">
+            Attention : Cela va relancer tous tes champions vivants du roster ({aliveChampions.length}) contre d&apos;autres champions aléatoires.
           </p>
-        </div>
-        <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
-          <input
-            type="text"
-            placeholder="Filtrer un champion..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200"
-          />
-        </div>
-      </div>
-
-      {selectedEntry && (
-        <div className="bg-slate-900 border border-purple-500/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <ChampionPortrait champion={selectedEntry.meta} sizeClass="w-12 h-12" textClass="text-2xl" />
-            <div>
-              <div className="font-black text-base text-white">{selectedEntry.meta.name}</div>
-              <div className="text-xs text-slate-400">{selectedEntry.meta.role}</div>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-4 text-xs font-bold">
-            <div>
-              Captures : <span className="text-amber-400">{selectedEntry.data.captures || 0}</span>
-            </div>
-            <div>
-              ACEs : <span className="text-cyan-400">{selectedEntry.data.aceCount || 0}</span>
-            </div>
-            <div>
-              Rounds : <span className="text-emerald-400">{selectedEntry.data.wins || 0}V</span> /{' '}
-              <span className="text-red-400">{selectedEntry.data.losses || 0}D</span>
-            </div>
-          </div>
           <button
             type="button"
-            onClick={() => setSelectedChampId(null)}
-            className="text-xs text-slate-400 hover:text-white"
+            onClick={handleUsePandoraBox}
+            className={`w-full py-2.5 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase`}
           >
-            Fermer
+            Confirmer le Reroll Complet
           </button>
         </div>
       )}
 
-      <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2">
-        {filteredChamps.map((champ) => {
-          const entry = dexState.champions[champ.id] || { captures: 0, aceCount: 0, wins: 0, losses: 0 };
-          const hasAce = (entry.aceCount || 0) > 0;
-          const hasCapture = (entry.captures || 0) > 0;
-          const hasStar = (entry.captures || 0) >= 5;
-
-          const borderStyle = hasAce
-            ? 'border-cyan-400 ring-2 ring-cyan-400/50 bg-cyan-950/25'
-            : hasCapture
-            ? 'border-amber-400 bg-amber-950/20'
-            : 'border-slate-800 bg-slate-900/50 opacity-55 grayscale';
-
-          return (
-            <button
-              key={champ.id}
-              type="button"
-              onClick={() => setSelectedChampId(champ.id)}
-              className={`p-2 rounded-2xl border flex flex-col items-center gap-1 relative transition-all hover:opacity-100 hover:grayscale-0 ${borderStyle}`}
-            >
-              {hasStar && (
-                <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400 absolute top-1.5 right-1.5" />
-              )}
-              <ChampionPortrait champion={champ} sizeClass="w-10 h-10" textClass="text-lg" />
-              <span className="text-[10px] font-bold text-slate-200 truncate w-full text-center">
-                {champ.name}
-              </span>
+      {/* MODAL UTILISATION RAPPEL */}
+      {activeModal === 'rappel' && (
+        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
+          <div className={`flex justify-between items-center text-xs font-black uppercase ${theme.accentText}`}>
+            <span>💚 Choisis le champion K.O. à ressusciter</span>
+            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
+              <X className="w-4 h-4" />
             </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-// ==========================================
-// ONGLET SUCCÈS COMPLET
-// ==========================================
-function AchievementsTab({ dexState }) {
-  const capturedCount = Object.values(dexState.champions).filter((c) => (c.captures || 0) > 0).length;
-  const aceCount = Object.values(dexState.champions).filter((c) => (c.aceCount || 0) > 0).length;
-  const totalRuns = dexState.stats?.totalRuns || 0;
-  const totalWins = dexState.stats?.totalWins || 0;
-  const maxRound = dexState.stats?.maxRoundReached || 0;
-
-  const milestones = [
-    { title: '10 Champions Capturés', desc: 'Capturer 10 champions différents', current: capturedCount, target: 10 },
-    { title: '25 Champions Capturés', desc: 'Capturer 25 champions différents', current: capturedCount, target: 25 },
-    { title: '50 Champions Capturés', desc: 'Capturer 50 champions différents', current: capturedCount, target: 50 },
-    { title: '100 Champions Capturés', desc: 'Capturer 100 champions différents', current: capturedCount, target: 100 },
-    { title: '151 Champions Capturés', desc: 'Capturer 151 champions différents', current: capturedCount, target: 151 },
-    { title: 'Tous les Champions Capturés', desc: 'Capturer l’intégralité des champions', current: capturedCount, target: ALL_CHAMPIONS.length },
-
-    { title: '5 Champions ACE', desc: 'Réaliser l’ACE avec 5 champions différents', current: aceCount, target: 5 },
-    { title: '10 Champions ACE', desc: 'Réaliser l’ACE avec 10 champions différents', current: aceCount, target: 10 },
-    { title: '15 Champions ACE', desc: 'Réaliser l’ACE avec 15 champions différents', current: aceCount, target: 15 },
-    { title: '25 Champions ACE', desc: 'Réaliser l’ACE avec 25 champions différents', current: aceCount, target: 25 },
-    { title: '35 Champions ACE', desc: 'Réaliser l’ACE avec 35 champions différents', current: aceCount, target: 35 },
-    { title: '50 Champions ACE', desc: 'Réaliser l’ACE avec 50 champions différents', current: aceCount, target: 50 },
-    { title: '75 Champions ACE', desc: 'Réaliser l’ACE avec 75 champions différents', current: aceCount, target: 75 },
-    { title: '100 Champions ACE', desc: 'Réaliser l’ACE avec 100 champions différents', current: aceCount, target: 100 },
-    { title: '125 Champions ACE', desc: 'Réaliser l’ACE avec 125 champions différents', current: aceCount, target: 125 },
-    { title: '151 Champions ACE', desc: 'Réaliser l’ACE avec 151 champions différents', current: aceCount, target: 151 },
-
-    { title: '5 Runs Réalisées', desc: 'Compléter ou lancer 5 runs', current: totalRuns, target: 5 },
-    { title: '10 Runs Réalisées', desc: 'Compléter ou lancer 10 runs', current: totalRuns, target: 10 },
-    { title: '15 Runs Réalisées', desc: 'Compléter ou lancer 15 runs', current: totalRuns, target: 15 },
-    { title: '20 Runs Réalisées', desc: 'Compléter ou lancer 20 runs', current: totalRuns, target: 20 },
-    { title: '30 Runs Réalisées', desc: 'Compléter ou lancer 30 runs', current: totalRuns, target: 30 },
-    { title: '40 Runs Réalisées', desc: 'Compléter ou lancer 40 runs', current: totalRuns, target: 40 },
-    { title: '50 Runs Réalisées', desc: 'Compléter ou lancer 50 runs', current: totalRuns, target: 50 },
-
-    { title: '5 Rounds Gagnés', desc: 'Remporter 5 parties', current: totalWins, target: 5 },
-    { title: '10 Rounds Gagnés', desc: 'Remporter 10 parties', current: totalWins, target: 10 },
-    { title: '15 Rounds Gagnés', desc: 'Remporter 15 parties', current: totalWins, target: 15 },
-    { title: '25 Rounds Gagnés', desc: 'Remporter 25 parties', current: totalWins, target: 25 },
-    { title: '35 Rounds Gagnés', desc: 'Remporter 35 parties', current: totalWins, target: 35 },
-    { title: '50 Rounds Gagnés', desc: 'Remporter 50 parties', current: totalWins, target: 50 },
-    { title: '75 Rounds Gagnés', desc: 'Remporter 75 parties', current: totalWins, target: 75 },
-    { title: '100 Rounds Gagnés', desc: 'Remporter 100 parties', current: totalWins, target: 100 },
-
-    { title: 'Round 5 Atteint', desc: 'Aller jusqu’au round 5 dans une run', current: maxRound, target: 5 },
-    { title: 'Round 10 Atteint', desc: 'Aller jusqu’au round 10 dans une run', current: maxRound, target: 10 },
-    { title: 'Round 15 Atteint', desc: 'Aller jusqu’au round 15 dans une run', current: maxRound, target: 15 },
-    { title: 'Round 20 Atteint', desc: 'Aller jusqu’au round 20 dans une run', current: maxRound, target: 20 },
-    { title: 'Round 25 Atteint', desc: 'Aller jusqu’au round 25 dans une run', current: maxRound, target: 25 },
-    { title: 'Round 30 Atteint', desc: 'Aller jusqu’au round 30 dans une run', current: maxRound, target: 30 }
-  ];
-
-  const unlockedCount = milestones.filter((m) => m.current >= m.target).length;
-  const pct = Math.round((unlockedCount / milestones.length) * 100);
-
-  return (
-    <div className="space-y-6">
-      <div className="bg-slate-900 border border-purple-500/40 rounded-3xl p-6 space-y-3">
-        <div className="flex justify-between items-center">
-          <h2 className="text-lg font-black uppercase text-purple-300">Complétude des Succès</h2>
-          <span className="text-xl font-black text-amber-400">
-            {pct}% ({unlockedCount}/{milestones.length})
-          </span>
-        </div>
-        <div className="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-          <div
-            className="h-full bg-gradient-to-r from-purple-500 via-indigo-500 to-amber-400 transition-all duration-300"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {milestones.map((m, idx) => {
-          const done = m.current >= m.target;
-          return (
-            <div
-              key={idx}
-              className={`p-4 rounded-2xl border flex items-center justify-between gap-3 ${
-                done
-                  ? 'border-amber-400/70 bg-amber-950/25'
-                  : 'border-slate-800 bg-slate-900/60 opacity-75'
-              }`}
-            >
-              <div className="space-y-0.5">
-                <div className="text-xs font-black text-slate-100">{m.title}</div>
-                <div className="text-[11px] text-slate-400">{m.desc}</div>
-                <div className="text-[11px] font-bold text-amber-400 pt-1">
-                  {Math.min(m.current, m.target)} / {m.target}
-                </div>
-              </div>
-              <span className="text-2xl">{done ? '🏆' : '🔒'}</span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-// ==========================================
-// ONGLETS HISTORIQUE, RANG & RÈGLES
-// ==========================================
-function HistoryTab({ games, getRoundLabel }) {
-  return (
-    <div className="space-y-3">
-      <h2 className="text-base font-black uppercase text-slate-100">Historique des Parties</h2>
-      {games.length === 0 ? (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">
-          Aucune partie enregistrée sur cette run.
-        </div>
-      ) : (
-        games.map((g) => (
-          <div
-            key={g.gameNumber}
-            className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3 text-xs"
-          >
-            <div>
-              <div className="font-black text-amber-400">
-                Game #{g.gameNumber} — {g.championIcon} {g.championName}
-              </div>
-              <div className="text-[11px] text-slate-400">{getRoundLabel(g.roundType)}</div>
-              {g.capturedChamp && (
-                <div className="text-[11px] text-emerald-300 font-bold mt-0.5">
-                  Capturé : {g.capturedChamp.name}
-                </div>
-              )}
-            </div>
-            <div className="text-right">
-              <div className={`font-black text-sm ${g.isWin ? 'text-emerald-400' : 'text-red-400'}`}>
-                {g.lpDelta > 0 ? `+${g.lpDelta} LP` : `${g.lpDelta} LP`}
-              </div>
-              {g.streakBonus > 0 && (
-                <div className="text-[10px] text-amber-300 font-bold">🔥 Série +{g.streakBonus} LP</div>
-              )}
-            </div>
           </div>
-        ))
+          <div className="flex flex-wrap gap-2">
+            {deadChampions.map((c) => {
+              const meta = findChampionById(c.id);
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => handleUseRappel(c.id)}
+                  className={`px-3 py-2 rounded-xl ${theme.subCardBg} border border-red-500/40 text-xs font-bold text-red-200 hover:border-white/50`}
+                >
+                  {meta.icon} {meta.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* MODAL UTILISATION REROLL */}
+      {activeModal === 'reroll' && (
+        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
+          <div className={`flex justify-between items-center text-xs font-black uppercase ${theme.accentText}`}>
+            <span>𔂂 Choisis le champion à remplacer</span>
+            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {aliveChampions.map((c) => {
+              const meta = findChampionById(c.id);
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => handleUseReroll(c.id)}
+                  className={`px-3 py-2 rounded-xl ${theme.subCardBg} border ${theme.subBorder} text-xs font-bold text-slate-200 hover:border-white/50`}
+                >
+                  {meta.icon} {meta.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* MODAL UTILISATION ÉCHANGE 2 POUR 1 */}
+      {activeModal === 'trade2for1' && (
+        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
+          <div className="flex justify-between items-center text-xs font-black uppercase text-slate-200">
+            <span>𔁀 Sélectionne 2 champions à sacrifier</span>
+            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <select
+              value={selectedTargetA}
+              onChange={(e) => setSelectedTargetA(e.target.value)}
+              className={`${theme.subCardBg} border ${theme.subBorder} rounded-xl p-2 text-slate-200 font-bold`}
+            >
+              <option value="" className="bg-slate-900">Champion 1</option>
+              {aliveChampions.map((c) => (
+                <option key={c.id} value={c.id} className="bg-slate-900">
+                  {findChampionById(c.id).name}
+                </option>
+              ))}
+            </select>
+            <select
+              value={selectedTargetB}
+              onChange={(e) => setSelectedTargetB(e.target.value)}
+              className={`${theme.subCardBg} border ${theme.subBorder} rounded-xl p-2 text-slate-200 font-bold`}
+            >
+              <option value="" className="bg-slate-900">Champion 2</option>
+              {aliveChampions
+                .filter((c) => c.id !== selectedTargetA)
+                .map((c) => (
+                  <option key={c.id} value={c.id} className="bg-slate-900">
+                    {findChampionById(c.id).name}
+                  </option>
+                ))}
+            </select>
+          </div>
+          <button
+            type="button"
+            disabled={!selectedTargetA || !selectedTargetB || selectedTargetA === selectedTargetB}
+            onClick={() => handleUseTrade2for1(selectedTargetA, selectedTargetB)}
+            className={`w-full py-2.5 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase disabled:opacity-40`}
+          >
+            Valider l&apos;Échange 2 pour 1
+          </button>
+        </div>
+      )}
+
+      {/* MODAL UTILISATION FRAGMENTS DE CHAMPION */}
+      {activeModal === 'champFragment' && (
+        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
+          <div className="flex justify-between items-center text-xs font-black uppercase text-slate-200">
+            <span>🧩 Assemblage de 3 Fragments de Champion</span>
+            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          {fragmentChoices.length === 0 ? (
+            <button
+              type="button"
+              onClick={handleRevealFragments}
+              className={`w-full py-2.5 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase`}
+            >
+              Consommer 3 fragments &amp; Tirer 3 champions
+            </button>
+          ) : (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {fragmentChoices.map((champ) => (
+                <button
+                  key={champ.id}
+                  type="button"
+                  onClick={() => handlePickFragmentChamp(champ)}
+                  className={`px-3 py-2 rounded-xl border text-xs font-bold ${theme.selectedCard}`}
+                >
+                  {champ.icon} {champ.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {(inventory.prismaticEgg || 0) > 0 && (
+        <div className={`${theme.cardBg} border ${theme.border} rounded-2xl p-4 flex items-center justify-between gap-3`}>
+          <div className={`text-xs font-bold ${theme.accentText}`}>
+            🥚 Œuf Prismatique ({eggProgress}/5 rounds) — Éclosion : 1 champion aléatoire + 2 objets
+          </div>
+          <button
+            type="button"
+            disabled={eggProgress < 5}
+            onClick={handleHatchPrismaticEgg}
+            className={`px-4 py-2 rounded-xl text-xs font-black uppercase ${
+              eggProgress >= 5
+                ? theme.primaryBtn
+                : 'bg-black/30 text-slate-500 cursor-not-allowed'
+            }`}
+          >
+            Faire éclore
+          </button>
+        </div>
+      )}
+
+      {(inventory.newStarter || 0) > 0 && (
+        <div className={`${theme.cardBg} border ${theme.border} rounded-2xl p-4 space-y-3`}>
+          <div className={`text-xs font-black uppercase ${theme.accentText}`}>🌟 Nouveau Starter Épique</div>
+          {starterChoicePool.length === 0 ? (
+            <button
+              type="button"
+              onClick={handleUseNewStarter}
+              className={`px-4 py-2 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase`}
+            >
+              Révéler 3 Starters
+            </button>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {starterChoicePool.map((champ) => (
+                <button
+                  key={champ.id}
+                  type="button"
+                  onClick={() => handlePickNewStarter(champ)}
+                  className={`px-3 py-2 rounded-xl border text-xs font-bold ${theme.selectedCard}`}
+                >
+                  {champ.icon} {champ.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
 }
 
-function RankTab({ rankIndex, lp, isArenaMode }) {
-  const rank = RANKS[rankIndex] || RANKS[0];
+// ==========================================
+// ONGLET BIBLIOTHÈQUE / DEX
+// ==========================================
+function DexTab({ dexState, theme }) {
+  const [search, setSearch] = useState('');
+  const capturedMap = dexState?.champions || {};
+
+  const filteredChamps = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return ALL_CHAMPIONS.filter((c) => c.name.toLowerCase().includes(q) || c.role.toLowerCase().includes(q));
+  }, [search]);
+
+  const totalCaptured = useMemo(
+    () => Object.values(capturedMap).filter((data) => (data.captures || 0) > 0).length,
+    [capturedMap]
+  );
+
   return (
-    <div className="max-w-xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center space-y-4">
-      <div className="text-5xl">{rank.badge}</div>
-      <h2 className="text-2xl font-black uppercase text-amber-300">{rank.name}</h2>
-      <div className="text-lg font-bold text-slate-100">{lp} / 100 LP</div>
-      <div className="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-        <div
-          className="h-full bg-gradient-to-r from-purple-500 to-amber-400"
-          style={{ width: `${Math.min(100, Math.max(0, lp))}%` }}
+    <div className="space-y-4">
+      <div className={`${theme.cardBg} border ${theme.border} rounded-3xl p-5 flex flex-wrap justify-between items-center gap-4`}>
+        <div>
+          <h2 className="text-lg font-black text-white uppercase">Invocateur Dex</h2>
+          <p className="text-xs text-slate-400">Progression globale de capture de votre profil.</p>
+        </div>
+        <div className="text-right">
+          <div className={`text-2xl font-black ${theme.accentText}`}>
+            {totalCaptured} / {ALL_CHAMPIONS.length}
+          </div>
+          <div className="text-[10px] font-bold text-slate-500 uppercase">Champions Capturés</div>
+        </div>
+      </div>
+
+      <div className="relative">
+        <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
+        <input
+          type="text"
+          placeholder="Rechercher un champion dans la bibliothèque..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className={`w-full ${theme.cardBg} border ${theme.border} rounded-2xl pl-10 pr-4 py-2.5 text-xs text-slate-200`}
         />
       </div>
-      {isArenaMode && (
-        <div className="bg-amber-950/70 border border-amber-500/50 rounded-2xl p-3 text-xs font-bold text-amber-200">
-          🔥 Round d&apos;Arène actif : Victoire = Promotion, Défaite = -25 LP.
-        </div>
-      )}
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+        {filteredChamps.map((champ) => {
+          const data = capturedMap[champ.id] || { captures: 0 };
+          const isCaptured = (data.captures || 0) > 0;
+
+          return (
+            <div
+              key={champ.id}
+              className={`p-3 rounded-2xl border text-center flex flex-col items-center gap-2 ${
+                isCaptured ? `${theme.cardBg} ${theme.border} text-slate-100` : `${theme.subCardBg} ${theme.subBorder} opacity-40`
+              }`}
+            >
+              <ChampionPortrait champion={champ} sizeClass="w-10 h-10" textClass="text-xl" />
+              <div className="min-w-0 w-full">
+                <div className="text-xs font-bold truncate">{champ.name}</div>
+                <div className="text-[9px] text-slate-400 font-medium">{champ.role}</div>
+              </div>
+              {isCaptured && (
+                <span className={`text-[9px] font-black px-2 py-0.5 rounded-full border ${theme.badgeBg}`}>
+                  x{data.captures}
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
-function RulesTab() {
+// ==========================================
+// ONGLET SUCCÈS
+// ==========================================
+function AchievementsTab({ runState, dexState, theme }) {
+  const { games, rankIndex, roster, consecutiveWins } = runState;
+  const capturedCount = Object.values(dexState?.champions || {}).filter((d) => (d.captures || 0) > 0).length;
+  const totalWins = games.filter((g) => g.isWin).length;
+  const maxStreak = games.reduce((best, g) => {
+    if (!g.isWin) return best;
+    return Math.max(best, g.streakBonus > 0 ? 3 : 1);
+  }, consecutiveWins || 0);
+
+  const achievementsList = [
+    {
+      id: 'first_win',
+      name: 'Premier Sang',
+      desc: 'Gagne ta première partie en NexusLocke',
+      icon: '🗡️',
+      current: totalWins,
+      target: 1,
+      unlocked: totalWins >= 1
+    },
+    {
+      id: 'veteran_10_wins',
+      name: 'Vétéran des Arènes',
+      desc: 'Remporte 10 victoires au cours de ta run',
+      icon: '🏅',
+      current: totalWins,
+      target: 10,
+      unlocked: totalWins >= 10
+    },
+    {
+      id: 'streak_3',
+      name: 'Sur la Vague',
+      desc: 'Réalise une série de 3 victoires consécutives',
+      icon: '🔥',
+      current: maxStreak,
+      target: 3,
+      unlocked: maxStreak >= 3
+    },
+    {
+      id: 'team_ace',
+      name: 'Cinq d’un coup',
+      desc: 'Élimine les 5 ennemis dans une même game et remporte la partie',
+      icon: '👑',
+      current: games.some((g) => g.gainedItems?.some((i) => i.includes('Master Ball'))) ? 1 : 0,
+      target: 1,
+      unlocked: games.some((g) => g.gainedItems?.some((i) => i.includes('Master Ball')))
+    },
+    {
+      id: 'full_roster_6',
+      name: 'Équipe Complète',
+      desc: 'Atteins 6 champions vivants dans ton roster',
+      icon: '⚔️',
+      current: roster.filter((c) => c.lives > 0).length,
+      target: 6,
+      unlocked: roster.filter((c) => c.lives > 0).length >= 6
+    },
+    {
+      id: 'dex_10',
+      name: 'Collectionneur',
+      desc: 'Capture au moins 10 champions dans la bibliothèque',
+      icon: '📚',
+      current: capturedCount,
+      target: 10,
+      unlocked: capturedCount >= 10
+    },
+    {
+      id: 'rank_silver',
+      name: 'Ascension',
+      desc: 'Atteins le rang Argent ou supérieur',
+      icon: '🥈',
+      current: rankIndex,
+      target: 2,
+      unlocked: rankIndex >= 2
+    }
+  ];
+
+  const unlockedTotal = achievementsList.filter((a) => a.unlocked).length;
+
   return (
-    <div className="max-w-3xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4 text-xs text-slate-300 leading-relaxed">
-      <h2 className="text-lg font-black uppercase text-amber-300">Règles de NexusLocke</h2>
-      <ul className="list-disc pl-5 space-y-2">
-        <li><strong>Mort définitive :</strong> un champion perdu en défaite passe à 0 vie et ne peut plus être capturé (sauf résurrection via Rappel).</li>
-        <li><strong>Désobéissance :</strong> un champion joué 5 fois ou plus sur les 10 dernières parties est bloqué pour la validation.</li>
-        <li><strong>Rounds Capture &amp; Arène :</strong> captures sur les games 1, 2 puis toutes les 3 games (cumulables avec l’Arène à 100 LP).</li>
-        <li><strong>LP &amp; Série :</strong> +20 LP par victoire (+40 LP avec Égide of Valor), +20 LP bonus dès la 3e victoire consécutive, 0 LP en défaite normale, -25 LP en défaite d’Arène.</li>
-        <li><strong>Super Ball &amp; Master Ball :</strong> Super Ball = 60% sur la cible choisie ; Master Ball = 100% (offerte sur un ACE de 5 kills).</li>
-        <li><strong>Tous les 5 rounds :</strong> gain d’un consommable Échange 2 pour 1. Antoine reste en permanence dans le sac.</li>
-      </ul>
+    <div className="max-w-3xl mx-auto space-y-4">
+      <div className={`${theme.cardBg} border ${theme.border} rounded-3xl p-5 flex flex-wrap justify-between items-center gap-4`}>
+        <div>
+          <h2 className="text-lg font-black text-white uppercase">Succès d&apos;Invocateur</h2>
+          <p className="text-xs text-slate-400">Suis tes accomplissements et ta progression sur la run et le Dex.</p>
+        </div>
+        <div className="text-right">
+          <div className={`text-2xl font-black ${theme.accentText}`}>
+            {unlockedTotal} / {achievementsList.length}
+          </div>
+          <div className="text-[10px] font-bold text-slate-500 uppercase">Succès Débloqués</div>
+        </div>
+      </div>
+
+      <div className="space-y-2.5">
+        {achievementsList.map((ach) => {
+          const pct = Math.min(100, Math.round((Math.min(ach.current, ach.target) / ach.target) * 100));
+          return (
+            <div
+              key={ach.id}
+              className={`p-4 rounded-2xl border space-y-2.5 transition-all ${
+                ach.unlocked
+                  ? theme.selectedCard
+                  : `${theme.cardBg} ${theme.subBorder} text-slate-300`
+              }`}
+            >
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">{ach.icon}</span>
+                  <div>
+                    <div className="font-black text-xs uppercase text-white">{ach.name}</div>
+                    <div className="text-xs text-slate-400">{ach.desc}</div>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <span
+                    className={`text-xs font-black px-3 py-1 rounded-xl uppercase ${
+                      ach.unlocked
+                        ? theme.badgeBg
+                        : `${theme.subCardBg} text-slate-400 border ${theme.subBorder}`
+                    }`}
+                  >
+                    {ach.unlocked ? 'Débloqué' : `${Math.min(ach.current, ach.target)}/${ach.target}`}
+                  </span>
+                </div>
+              </div>
+
+              <div className={`w-full ${theme.subCardBg} rounded-full h-1.5 border ${theme.subBorder} overflow-hidden`}>
+                <div
+                  className={`h-full transition-all ${ach.unlocked ? 'bg-amber-400' : 'bg-white/40'}`}
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ==========================================
+// ONGLET RANG & ARÈNE
+// ==========================================
+function RankTab({ runState, theme }) {
+  const { rankIndex, lp } = runState;
+  const currentRank = RANKS[rankIndex] || RANKS[0];
+
+  return (
+    <div className={`max-w-2xl mx-auto ${theme.cardBg} border ${theme.border} rounded-3xl p-6 space-y-6 text-center`}>
+      <div className="space-y-2">
+        <span className="text-5xl">{currentRank.badge}</span>
+        <h2 className="text-2xl font-black text-white uppercase">{currentRank.name}</h2>
+        <div className="text-xs font-bold text-slate-400">Progression Actuelle : {lp} / 100 LP</div>
+      </div>
+
+      <div className={`w-full ${theme.subCardBg} rounded-full h-3 border ${theme.subBorder} overflow-hidden`}>
+        <div className="bg-gradient-to-r from-amber-400 to-emerald-400 h-full transition-all" style={{ width: `${lp}%` }} />
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2">
+        {RANKS.map((rk, idx) => (
+          <div
+            key={rk.name}
+            className={`p-2.5 rounded-2xl border text-center ${
+              idx === rankIndex ? theme.selectedCard : `${theme.subCardBg} ${theme.subBorder} text-slate-500`
+            }`}
+          >
+            <div className="text-lg">{rk.badge}</div>
+            <div className="text-[10px] font-bold truncate">{rk.name}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ==========================================
+// ONGLET HISTORIQUE
+// ==========================================
+function HistoryTab({ games, theme }) {
+  if (!games || games.length === 0) {
+    return (
+      <div className={`${theme.cardBg} border ${theme.border} rounded-3xl p-8 text-center text-xs text-slate-400 font-bold`}>
+        Aucun match enregistré pour le moment.
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-2.5">
+      {games.map((g, idx) => (
+        <div
+          key={idx}
+          className={`p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-3 ${
+            g.isWin ? 'bg-emerald-950/20 border-emerald-500/40' : 'bg-red-950/20 border-red-500/40'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-xl">{g.championIcon}</span>
+            <div>
+              <div className="font-black text-xs text-white">
+                Game #{g.gameNumber} — {g.championName}
+              </div>
+              <div className="text-[10px] font-bold text-slate-400">{g.roundType}</div>
+            </div>
+          </div>
+
+          <div className="text-right">
+            <div className={`font-black text-xs ${g.isWin ? 'text-emerald-400' : 'text-red-400'}`}>
+              {g.isWin ? 'VICTOIRE' : 'DÉFAITE'}
+            </div>
+            <div className="text-[10px] text-slate-400 font-bold">
+              {g.lpDelta >= 0 ? `+${g.lpDelta} LP` : `${g.lpDelta} LP`}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ==========================================
+// ONGLET RÈGLES COMPLET
+// ==========================================
+function RulesTab({ theme }) {
+  return (
+    <div className={`max-w-4xl mx-auto ${theme.cardBg} border ${theme.border} rounded-3xl p-6 space-y-6 text-xs text-slate-300 leading-relaxed`}>
+      <div className={`border-b ${theme.subBorder} pb-3`}>
+        <h2 className={`text-xl font-black uppercase ${theme.accentText}`}>Règles Officielles — NexusLocke</h2>
+        <p className="text-slate-400 mt-1">Guide complet du jeu, taux de drop des objets et mécaniques des rounds.</p>
+      </div>
+
+      <div className="space-y-3">
+        <h3 className={`text-sm font-black uppercase ${theme.accentText}`}>Règles de Base du NexusLocke</h3>
+        <ul className="list-disc pl-5 space-y-1 text-slate-300">
+          <li><strong>Mort définitive :</strong> un champion perdu en défaite passe à 0 vie et ne peut plus être joué (sauf résurrection via Rappel).</li>
+          <li><strong>Cap du Roster (6 Max) :</strong> Ton roster ne peut jamais dépasser 6 champions vivants. Si tu en captures un 7ème, une fenêtre d’échange s’ouvre.</li>
+          <li><strong>Désobéissance Dynamique :</strong> Selon la taille de ton roster (1 solo = illimité, 2-3 = 5/10, 4-5 = 4/7, 6 = 3/5 games récentes max).</li>
+          <li><strong>Rounds Capture &amp; Arène :</strong> Captures aux games 1, 2 puis toutes les 3 games. À 100 LP, le round devient une Épreuve d’Arène.</li>
+          <li><strong>LP &amp; Pénalités :</strong> +20 LP en victoire (+20 bonus dès la 3e victoire de suite). Cap à 100 LP. Défaite en Arène = retour à 80 LP.</li>
+          <li><strong>Master Ball :</strong> Offerte sur une victoire en ayant éliminé les 5 champions ennemis distincts dans la partie.</li>
+        </ul>
+      </div>
+
+      <div className={`border-t ${theme.subBorder} pt-4 space-y-2`}>
+        <h3 className={`text-sm font-black uppercase ${theme.accentText}`}>Taux de Drop des Objets (70% / 25% / 5%)</h3>
+        <ul className="list-disc pl-5 space-y-1">
+          <li><strong>Objets Communs (70% total) :</strong> Super Ball, Fragment de Champion, Échange 2 pour 1, Cape d’Agilité.</li>
+          <li><strong>Objets Rares (25% total — 5% exact chacun) :</strong> Égide of Valor, Master Ball, Rappel, Reroll 1 pour 1, Queue de Neeko.</li>
+          <li><strong>Objets Épiques (5% total) :</strong> Œuf Prismatique (3%) et Nouveau Starter (2%).</li>
+        </ul>
+      </div>
+
+      <div className={`border-t ${theme.subBorder} pt-4 space-y-2`}>
+        <h3 className={`text-sm font-black uppercase ${theme.accentText}`}>Rounds Spéciaux (Lore &amp; Rivals)</h3>
+        <ul className="list-disc pl-5 space-y-1">
+          <li><strong>Événements Lore (#5, #15, #25...) :</strong> Choix narratifs à 2 options offrant consommables ou bonus.</li>
+          <li><strong>Rounds Rival (#10, #20, #30...) :</strong> Duel 1v1 avec un ami présent tiré au sort. Ton champion survit même en cas de défaite.</li>
+        </ul>
+      </div>
     </div>
   );
 }
@@ -2027,23 +2565,37 @@ export default function App() {
     return PLAYER_PROFILES.includes(saved) ? saved : null;
   });
 
+  const [themeKey, setThemeKey] = useState(() => {
+    const savedTheme = readStorageItem(THEME_STORAGE_KEY);
+    return REGION_THEMES[savedTheme] ? savedTheme : 'shadowIsles';
+  });
+
+  const theme = REGION_THEMES[themeKey] || REGION_THEMES.shadowIsles;
+
+  useEffect(() => {
+    writeStorageItem(THEME_STORAGE_KEY, themeKey);
+  }, [themeKey]);
+
   const [runState, setRunState] = useState(() => loadProfileRunState(activePlayer));
   const [dexState, setDexState] = useState(() => loadProfileDex(activePlayer));
   const [activeTab, setActiveTab] = useState('game');
 
   const [modalSummary, setModalSummary] = useState(null);
-  const [runEndRecap, setRunEndRecap] = useState(null);
-  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
-  const [toastMsg, setToastMsg] = useState('');
+  const [pendingSwap, setPendingSwap] = useState(null);
+
+  const [postMatchLoreEvent, setPostMatchLoreEvent] = useState(null);
+  const [postMatchRivalOpen, setPostMatchRivalOpen] = useState(false);
+
+  const [rivalPresentPlayers, setRivalPresentPlayers] = useState(() => PLAYER_PROFILES.filter((p) => p !== activePlayer));
+  const [rivalRolledPlayer, setRivalRolledPlayer] = useState('');
+  const [rivalOutcomeMsg, setRivalOutcomeMsg] = useState('');
 
   useEffect(() => {
     if (!activePlayer) return;
     writeStorageItem(ACTIVE_PROFILE_KEY, activePlayer);
     setRunState(loadProfileRunState(activePlayer));
     setDexState(loadProfileDex(activePlayer));
-    setConfirmResetOpen(false);
-    setModalSummary(null);
-    setRunEndRecap(null);
+    setRivalPresentPlayers(PLAYER_PROFILES.filter((p) => p !== activePlayer));
   }, [activePlayer]);
 
   useEffect(() => {
@@ -2056,18 +2608,16 @@ export default function App() {
     saveProfileDex(activePlayer, dexState);
   }, [activePlayer, dexState]);
 
-  const registerDexCapture = useCallback((champId, isAce = false, winFlag = null) => {
+  const registerDexCapture = useCallback((champId, isAce = false) => {
     setDexState((prev) => {
-      const current = prev.champions[champId] || { captures: 0, aceCount: 0, wins: 0, losses: 0 };
+      const current = prev.champions[champId] || { captures: 0, aceCount: 0 };
       return {
         ...prev,
         champions: {
           ...prev.champions,
           [champId]: {
             captures: (current.captures || 0) + 1,
-            aceCount: (current.aceCount || 0) + (isAce ? 1 : 0),
-            wins: (current.wins || 0) + (winFlag === true ? 1 : 0),
-            losses: (current.losses || 0) + (winFlag === false ? 1 : 0)
+            aceCount: (current.aceCount || 0) + (isAce ? 1 : 0)
           }
         }
       };
@@ -2075,56 +2625,33 @@ export default function App() {
   }, []);
 
   const registerDexMatchResult = useCallback((champId, isWin) => {
-    setDexState((prev) => {
-      const current = prev.champions[champId] || { captures: 0, aceCount: 0, wins: 0, losses: 0 };
-      const nextRound = prev.stats.maxRoundReached;
-      return {
-        ...prev,
-        champions: {
-          ...prev.champions,
-          [champId]: {
-            ...current,
-            wins: (current.wins || 0) + (isWin ? 1 : 0),
-            losses: (current.losses || 0) + (!isWin ? 1 : 0)
-          }
-        },
-        stats: {
-          ...prev.stats,
-          totalWins: (prev.stats.totalWins || 0) + (isWin ? 1 : 0),
-          maxRoundReached: nextRound
-        }
-      };
-    });
+    setDexState((prev) => ({
+      ...prev,
+      stats: {
+        ...prev.stats,
+        totalWins: (prev.stats?.totalWins || 0) + (isWin ? 1 : 0)
+      }
+    }));
   }, []);
-
-  useEffect(() => {
-    const currentRound = runState.games.length + 1;
-    setDexState((prev) => {
-      if ((prev.stats?.maxRoundReached || 0) >= currentRound) return prev;
-      return {
-        ...prev,
-        stats: {
-          ...prev.stats,
-          maxRoundReached: currentRound
-        }
-      };
-    });
-  }, [runState.games.length]);
 
   const deadChampIdsSet = useMemo(() => {
     return new Set(runState.roster.filter((c) => c.lives <= 0).map((c) => c.id));
   }, [runState.roster]);
 
-  const aliveChampionsCount = useMemo(
-    () => runState.roster.filter((c) => c.lives > 0).length,
-    [runState.roster]
-  );
-
   const nextGameNumber = runState.games.length + 1;
   const isArenaMode = runState.lp >= 100;
+  const isLoreRound = nextGameNumber >= 5 && nextGameNumber % 10 === 5;
+  const isRivalRound = nextGameNumber >= 10 && nextGameNumber % 10 === 0;
   const isCaptureRound = nextGameNumber === 1 || nextGameNumber === 2 || nextGameNumber % 3 === 0;
+
   const nextRoundType =
-    isArenaMode && isCaptureRound ? 'arena_capture' : isArenaMode ? 'arena' : isCaptureRound ? 'capture' : 'normal';
+    isArenaMode && isCaptureRound
+      ? 'arena_capture'
+      : isArenaMode
+      ? 'arena'
+      : isCaptureRound
+      ? 'capture'
+      : 'normal';
 
   const getRoundLabel = useCallback((roundType) => {
     if (roundType === 'arena_capture') return '🔥👑 Round Arène + Capture';
@@ -2135,20 +2662,24 @@ export default function App() {
 
   const getDisobedienceInfo = useCallback(
     (champId) => {
-      const recentGames = runState.games.slice(0, 10);
-      const count = recentGames.filter((g) => g.championId === champId).length;
-      return { count, isDisobedient: count >= 5 };
-    },
-    [runState.games]
-  );
+      const aliveCount = runState.roster.filter((c) => c.lives > 0).length;
+      const rules = getDisobedienceRules(aliveCount);
+      if (rules.isInfinite) {
+        return { count: 0, maxPlays: Infinity, windowSize: 10, isDisobedient: false, isInfinite: true };
+      }
 
-  const handleDrawStarters = () => {
-    const drawn = pickRandomDistinct(ALL_CHAMPIONS, 3, deadChampIdsSet);
-    setRunState((prev) => ({
-      ...prev,
-      starterPool: drawn.map((c) => c.id)
-    }));
-  };
+      const recentGames = runState.games.slice(0, rules.windowSize);
+      const count = recentGames.filter((g) => g.championId === champId).length;
+      return {
+        count,
+        maxPlays: rules.maxPlays,
+        windowSize: rules.windowSize,
+        isDisobedient: count >= rules.maxPlays,
+        isInfinite: false
+      };
+    },
+    [runState.roster, runState.games]
+  );
 
   const handleSelectStarter = (champId) => {
     setRunState((prev) => ({
@@ -2164,377 +2695,275 @@ export default function App() {
       lp: 0
     }));
     registerDexCapture(champId);
-    setActiveTab('game');
   };
 
-  const executeResetRun = () => {
-    const recap = {
-      player: activePlayer,
-      gamesPlayed: runState.games.length,
-      rankName: RANKS[runState.rankIndex]?.name || 'Fer',
-      lp: runState.lp,
-      deadCount: deadChampIdsSet.size
-    };
-    setDexState((prev) => ({
-      ...prev,
-      stats: {
-        ...prev.stats,
-        totalRuns: (prev.stats?.totalRuns || 0) + 1
+  const handleFinishGame = (summary, capturedChamp, promoBonusChamp = null) => {
+    setModalSummary(summary);
+
+    const aliveCount = runState.roster.filter((c) => c.lives > 0).length;
+
+    if (capturedChamp && aliveCount >= 6) {
+      setPendingSwap({
+        incomingChamp: capturedChamp,
+        sourceLabel: '🎯 Capture de Round'
+      });
+    } else if (promoBonusChamp && aliveCount >= 6) {
+      setPendingSwap({
+        incomingChamp: promoBonusChamp,
+        sourceLabel: `👑 Champion Offert (Promotion ${summary.promotedRankName || 'Rang Superior'})`
+      });
+    }
+
+    if (isLoreRound) {
+      const ev = LORE_EVENTS[Math.floor(Math.random() * LORE_EVENTS.length)] || LORE_EVENTS[0];
+      setPostMatchLoreEvent(ev);
+    }
+
+    if (isRivalRound) {
+      setPostMatchRivalOpen(true);
+    }
+  };
+
+  const handleConfirmRosterSwap = (replacedChampId) => {
+    if (!pendingSwap) return;
+
+    setRunState((prev) => {
+      const alreadyInRoster = prev.roster.some((c) => c.id === pendingSwap.incomingChamp.id);
+      const nextRoster = alreadyInRoster
+        ? prev.roster
+        : prev.roster
+            .filter((c) => c.id !== replacedChampId)
+            .concat({ id: pendingSwap.incomingChamp.id, lives: 1, wins: 0, captured: true });
+
+      const nextInv = { ...prev.inventory };
+      if (pendingSwap.bonusItems) {
+        pendingSwap.bonusItems.forEach((k) => {
+          nextInv[k] = (nextInv[k] || 0) + 1;
+        });
       }
-    }));
-    setRunEndRecap(recap);
-    setRunState(createEmptyRunState());
-    setConfirmResetOpen(false);
-    setToastMsg('Run réinitialisée et enregistrée dans tes statistiques.');
+
+      return {
+        ...prev,
+        roster: nextRoster,
+        inventory: nextInv
+      };
+    });
+
+    registerDexCapture(pendingSwap.incomingChamp.id);
+    setPendingSwap(null);
   };
 
-  const handleCopyDiscordRecap = () => {
-    const rank = RANKS[runState.rankIndex] || RANKS[0];
-    const aliveNames =
-      runState.roster
-        .filter((c) => c.lives > 0)
-        .map((c) => findChampionById(c.id).name)
-        .join(', ') || 'Aucun';
-    const text = `**NexusLocke — ${activePlayer}**\nRang : ${rank.badge} ${rank.name} (${runState.lp} LP)\nGames : ${runState.games.length} | Roster vivant : ${aliveNames} | K.O. : ${deadChampIdsSet.size}`;
-    try {
-      navigator.clipboard?.writeText(text);
-      setToastMsg('Récapitulatif Discord copié dans le presse-papiers !');
-    } catch {
-      setToastMsg(text);
+  const handleRollRivalInPopup = () => {
+    const candidates = rivalPresentPlayers.filter((p) => p !== activePlayer);
+    if (candidates.length === 0) return;
+    const picked = candidates[Math.floor(Math.random() * candidates.length)];
+    setRivalRolledPlayer(picked);
+  };
+
+  const handleResolveRivalMatch = (isWin) => {
+    if (isWin) {
+      const bonusItemKey = pickWeightedItem();
+      setRunState((prev) => ({
+        ...prev,
+        inventory: {
+          ...prev.inventory,
+          [bonusItemKey]: (prev.inventory[bonusItemKey] || 0) + 1
+        }
+      }));
+      setRivalOutcomeMsg(`🏆 Victoire contre ${rivalRolledPlayer} ! Vous gagnez : ${ITEM_META[bonusItemKey].name}`);
+    } else {
+      setRivalOutcomeMsg(`⚔️ Défaite contre ${rivalRolledPlayer}. Votre champion survit sans subir de blessure !`);
     }
   };
 
   if (!activePlayer) {
     return (
-      <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col items-center justify-center p-6">
-        <div className="max-w-4xl w-full bg-slate-900/90 border border-slate-800 rounded-3xl p-8 space-y-6 shadow-2xl text-center">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/80 border border-purple-500/40 text-purple-300 text-xs font-black uppercase">
-              <Sparkles className="w-3.5 h-3.5" /> NexusLocke • Synchronisation Cloud &amp; Classement
-            </div>
-            <h1 className="text-3xl font-black tracking-tight text-white">Choisis ton Pseudo</h1>
-            <p className="text-xs text-slate-400">
-              La progression de chaque joueur est synchronisée en direct avec le groupe.
-            </p>
-          </div>
-
-          {/* TABLEAU DE CLASSEMENT GÉNÉRAL / LEADERBOARD */}
-          <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 text-left space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-              <span className="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">
-                🏆 Classement Général des Invocateurs
-              </span>
-              <span className="text-[10px] text-slate-400 font-bold">Synchronisé Cloud ⚡</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {PLAYER_PROFILES.map((name) => {
-                const pRun = loadProfileRunState(name);
-                const pRank = RANKS[pRun.rankIndex] || RANKS[0];
-                return (
-                  <div key={name} className="flex items-center justify-between bg-slate-900 border border-slate-800/80 p-2.5 rounded-xl text-xs">
-                    <span className="font-bold text-slate-200">{name}</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border ${pRank.color}`}>
-                      {pRank.badge} {pRank.name} • {pRun.lp} LP
-                    </span>
-                  </div>
-                );
-              })}
+      <div className={`min-h-screen ${theme.pageBg} text-slate-100 flex flex-col items-center justify-center p-6 transition-colors`}>
+        <div className={`max-w-xl w-full ${theme.cardBg} border ${theme.border} rounded-3xl p-8 space-y-6 text-center shadow-2xl`}>
+          <div className="flex justify-end">
+            <div className="flex items-center gap-1.5 bg-black/30 border border-white/10 rounded-xl px-2.5 py-1">
+              <Palette className={`w-3.5 h-3.5 ${theme.accentText}`} />
+              <select
+                value={themeKey}
+                onChange={(e) => setThemeKey(e.target.value)}
+                aria-label="Choisir la région"
+                className="bg-transparent text-xs font-bold text-slate-100 focus:outline-none cursor-pointer"
+              >
+                {Object.values(REGION_THEMES).map((t) => (
+                  <option key={t.id} value={t.id} className="bg-slate-900 text-slate-100">
+                    {t.icon} {t.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {PLAYER_PROFILES.map((name) => {
-              const savedRun = loadProfileRunState(name);
-              const savedRank = RANKS[savedRun.rankIndex] || RANKS[0];
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  onClick={() => setActivePlayer(name)}
-                  className="p-4 rounded-2xl bg-slate-950 hover:bg-slate-800/90 border border-slate-800 hover:border-purple-500 transition-all text-left space-y-1"
-                >
-                  <div className="font-black text-sm text-white">{name}</div>
-                  <div className="text-[11px] text-amber-300 font-bold">
-                    {savedRank.badge} {savedRank.name} • {savedRun.lp} LP
-                  </div>
-                  <div className="text-[10px] text-slate-400">
-                    {savedRun.isRunActive ? `Run en cours (${savedRun.games.length} games)` : 'Prêt à démarrer'}
-                  </div>
-                </button>
-              );
-            })}
+          <div className="space-y-2">
+            <div className={`text-[10px] font-black uppercase tracking-[0.25em] ${theme.accentText}`}>
+              {theme.icon} Région : {theme.name}
+            </div>
+            <h1 className="text-3xl font-black text-white tracking-wide">NexusLocke</h1>
+            <p className="text-xs text-slate-400">Choisis ton profil d’Invocateur pour charger ta session.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {PLAYER_PROFILES.map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => setActivePlayer(name)}
+                className={`p-4 ${theme.subCardBg} hover:opacity-90 border ${theme.subBorder} hover:border-white/40 rounded-2xl font-black text-sm text-white transition-all flex items-center justify-between`}
+              >
+                <span>{name}</span>
+                <ChevronRight className={`w-4 h-4 ${theme.accentText}`} />
+              </button>
+            ))}
           </div>
         </div>
       </div>
     );
   }
 
-  const currentRank = RANKS[runState.rankIndex] || RANKS[0];
-  const noLivingChampionsLeft = runState.isRunActive && aliveChampionsCount === 0;
-
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col">
-      <header className="sticky top-0 z-30 bg-[#090d16]/95 backdrop-blur border-b border-slate-800/80 px-4 py-3">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+    <div className={`min-h-screen ${theme.pageBg} text-slate-100 flex flex-col transition-colors`}>
+      <header className={`${theme.headerBg} border-b ${theme.border} p-4 shadow-md`}>
+        <div className="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setActivePlayer(null)}
-              className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-black text-purple-300"
+              className={`text-xs font-bold ${theme.accentText} hover:underline`}
             >
-              ← {activePlayer}
+              ← Profil ({activePlayer})
             </button>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-black text-base tracking-tight text-white">NexusLocke</span>
-                <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${currentRank.color}`}>
-                  {currentRank.badge} {currentRank.name} • {runState.lp} LP
-                </span>
-              </div>
-              <div className="text-[11px] text-slate-400">
-                Game #{nextGameNumber} • {getRoundLabel(nextRoundType)}
-              </div>
-            </div>
+            <span className={`text-xs font-black border px-3 py-1 rounded-xl ${theme.badgeBg}`}>
+              {RANKS[runState.rankIndex]?.badge} {RANKS[runState.rankIndex]?.name} • {runState.lp} LP
+            </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleCopyDiscordRecap}
-              className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 flex items-center gap-1.5"
-            >
-              <Copy className="w-3.5 h-3.5 text-purple-400" /> Récap Discord
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                const allData = {};
-                PLAYER_PROFILES.forEach((name) => {
-                  allData[`run_${name}`] = loadProfileRunState(name);
-                  allData[`dex_${name}`] = loadProfileDex(name);
-                });
-                const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `nexuslocke_backup_${new Date().toISOString().slice(0, 10)}.json`;
-                a.click();
-                setToastMsg('Sauvegarde complète téléchargée (.json) !');
-              }}
-              className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 flex items-center gap-1.5"
-              title="Télécharger un fichier de sauvegarde"
-            >
-              <Download className="w-3.5 h-3.5 text-emerald-400" /> Export Save
-            </button>
-
-            <label
-              className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
-              title="Restaurer un fichier de sauvegarde"
-            >
-              <Upload className="w-3.5 h-3.5 text-cyan-400" /> Import Save
-              <input
-                type="file"
-                accept=".json"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-                  const reader = new FileReader();
-                  reader.onload = (event) => {
-                    try {
-                      const data = JSON.parse(event.target?.result);
-                      PLAYER_PROFILES.forEach((name) => {
-                        if (data[`run_${name}`]) saveProfileRunState(name, normalizeRunState(data[`run_${name}`]));
-                        if (data[`dex_${name}`]) saveProfileDex(name, data[`dex_${name}`]);
-                      });
-                      setRunState(loadProfileRunState(activePlayer));
-                      setDexState(loadProfileDex(activePlayer));
-                      setToastMsg('Toutes les sauvegardes ont été restaurées avec succès !');
-                    } catch {
-                      setToastMsg('Erreur lors de la lecture du fichier de sauvegarde.');
-                    }
-                  };
-                  reader.readAsText(file);
-                }}
-              />
-            </label>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (window.confirm(`⚠️ Attention : Veux-tu VRAIMENT effacer toute la progression de ${activePlayer} (Run, Succès & Bibliothèque) ?`)) {
-                  saveProfileRunState(activePlayer, createEmptyRunState());
-                  saveProfileDex(activePlayer, createEmptyDexState());
-                  setRunState(createEmptyRunState());
-                  setDexState(createEmptyDexState());
-                  setToastMsg(`Toute la progression de ${activePlayer} a été remise à zéro !`);
-                }
-              }}
-              className="px-3 py-1.5 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-600/60 text-xs font-bold text-red-300 flex items-center gap-1.5"
-              title="Réinitialiser entièrement ce profil (Remettre à zéro le Dex et les succès)"
-            >
-              <Trash2 className="w-3.5 h-3.5 text-red-400" /> WIPE PROFIL
-            </button>
-
-            {!confirmResetOpen ? (
-              <button
-                type="button"
-                onClick={() => setConfirmResetOpen(true)}
-                className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 flex items-center gap-1.5"
+          <div className="flex items-center gap-3">
+            <div className={`flex items-center gap-1.5 ${theme.subCardBg} border ${theme.border} rounded-xl px-2.5 py-1`}>
+              <Palette className={`w-3.5 h-3.5 ${theme.accentText}`} />
+              <select
+                value={themeKey}
+                onChange={(e) => setThemeKey(e.target.value)}
+                aria-label="Changer de thème régional"
+                className="bg-transparent text-xs font-bold text-slate-100 focus:outline-none cursor-pointer"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Reset Run
-              </button>
-            ) : (
-              <div className="flex items-center gap-1.5 bg-red-950 border border-red-500/60 px-2.5 py-1 rounded-xl">
-                <button
-                  type="button"
-                  onClick={executeResetRun}
-                  className="text-xs font-black text-red-200 hover:text-white"
-                >
-                  Confirmer Reset
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmResetOpen(false)}
-                  className="text-xs font-bold text-slate-400 hover:text-white px-1"
-                >
-                  Annuler
-                </button>
-              </div>
-            )}
+                {Object.values(REGION_THEMES).map((t) => (
+                  <option key={t.id} value={t.id} className="bg-slate-900 text-slate-100">
+                    {t.icon} {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <span className={`font-black ${theme.accentText} text-xs uppercase tracking-wider`}>
+              Game #{nextGameNumber} • {getRoundLabel(nextRoundType)}
+            </span>
           </div>
         </div>
       </header>
 
-      {toastMsg && (
-        <div className="max-w-6xl w-full mx-auto px-4 pt-3">
-          <div className="bg-purple-950/80 border border-purple-500/50 text-purple-100 text-xs font-bold px-4 py-2.5 rounded-2xl flex items-center justify-between">
-            <span>{toastMsg}</span>
-            <button type="button" onClick={() => setToastMsg('')}>
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {runEndRecap && !runState.isRunActive && (
-        <div className="max-w-2xl w-full mx-auto px-4 pt-6">
-          <div className="bg-slate-900 border border-amber-400/50 rounded-3xl p-6 text-center space-y-3">
-            <div className="text-3xl">🏁</div>
-            <h2 className="text-lg font-black uppercase text-amber-300">Récapitulatif de la Run</h2>
-            <p className="text-xs text-slate-300">
-              Joueur : <strong>{runEndRecap.player}</strong> • Rang final : <strong>{runEndRecap.rankName}</strong> ({runEndRecap.lp} LP) • Parties jouées : <strong>{runEndRecap.gamesPlayed}</strong> • Champions K.O. : <strong>{runEndRecap.deadCount}</strong>
-            </p>
-            <button
-              type="button"
-              onClick={() => setRunEndRecap(null)}
-              className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-black uppercase"
-            >
-              Lancer une nouvelle run
-            </button>
-          </div>
-        </div>
-      )}
-
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+      <main className="flex-1 max-w-6xl w-full mx-auto p-4 space-y-6">
         {!runState.isRunActive ? (
-          <div className="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-6">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-black text-white">Tirage du Starter — {activePlayer}</h2>
-              <p className="text-xs text-slate-400">
-                Tire 3 champions aléatoires puis choisis ton starter pour débuter la run (le sac démarre vide, hors Antoine).
-              </p>
+          <div className={`max-w-2xl mx-auto ${theme.cardBg} border ${theme.border} p-8 rounded-3xl text-center space-y-6`}>
+            <div className="space-y-1">
+              <h2 className="text-xl font-black text-white uppercase">Choisis ton Starter Héroïque</h2>
+              <p className="text-xs text-slate-400">Ce champion sera le premier membre actif de ton Roster.</p>
             </div>
-
-            {runState.starterPool.length === 0 ? (
-              <button
-                type="button"
-                onClick={handleDrawStarters}
-                className="px-6 py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-black uppercase inline-flex items-center gap-2 shadow-lg"
-              >
-                <Dices className="w-4 h-4" /> Tirer 3 Starters
-              </button>
-            ) : (
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {runState.starterPool.map((id) => {
-                    const champ = findChampionById(id);
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => handleSelectStarter(id)}
-                        className="p-4 rounded-2xl bg-slate-950 hover:bg-purple-950/50 border border-slate-800 hover:border-purple-400 flex flex-col items-center gap-2 transition-all"
-                      >
-                        <ChampionPortrait champion={champ} sizeClass="w-14 h-14" textClass="text-2xl" />
-                        <span className="font-black text-sm text-white">{champ.name}</span>
-                        <span className="text-[11px] text-slate-400">{champ.role}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {pickRandomDistinct(ALL_CHAMPIONS, 3).map((c) => (
                 <button
+                  key={c.id}
                   type="button"
-                  onClick={handleDrawStarters}
-                  className="text-xs font-bold text-slate-400 hover:text-white underline"
+                  onClick={() => handleSelectStarter(c.id)}
+                  className={`p-5 ${theme.subCardBg} border ${theme.subBorder} hover:border-white/50 rounded-3xl text-center flex flex-col items-center gap-3 transition-all`}
                 >
-                  Relancer le tirage
+                  <ChampionPortrait champion={c} sizeClass="w-16 h-16" textClass="text-3xl" />
+                  <div>
+                    <div className="font-black text-sm text-white">{c.name}</div>
+                    <div className={`text-[10px] font-bold ${theme.accentText} uppercase`}>{c.role}</div>
+                  </div>
                 </button>
-              </div>
-            )}
+              ))}
+            </div>
           </div>
         ) : (
           <>
-            <nav className="flex flex-wrap gap-2 bg-slate-900/70 border border-slate-800 p-2 rounded-2xl">
-              {[
-                { id: 'game', label: 'Saisir une game', icon: Sword },
-                { id: 'roster', label: 'Roster', icon: Users },
-                { id: 'inventory', label: 'Inventaire', icon: Package },
-                { id: 'dex', label: 'Bibliothèque', icon: BookOpen },
-                { id: 'achievements', label: 'Succès', icon: Trophy },
-                { id: 'rank', label: 'Rang & Arène', icon: Award },
-                { id: 'history', label: 'Historique', icon: History },
-                { id: 'rules', label: 'Règles', icon: Layers }
-              ].map((tab) => {
-                const Icon = tab.icon;
-                const active = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all ${
-                      active
-                        ? 'bg-purple-600 text-white shadow'
-                        : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
+            <nav className={`flex flex-wrap gap-2 ${theme.cardBg} p-2 rounded-2xl border ${theme.border} text-xs font-bold`}>
+              <button
+                type="button"
+                onClick={() => setActiveTab('game')}
+                className={`px-4 py-2 rounded-xl transition-all ${
+                  activeTab === 'game' ? theme.primaryBtn : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Saisir une game
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('roster')}
+                className={`px-4 py-2 rounded-xl transition-all ${
+                  activeTab === 'roster' ? theme.primaryBtn : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Roster
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('inventory')}
+                className={`px-4 py-2 rounded-xl transition-all ${
+                  activeTab === 'inventory' ? theme.primaryBtn : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Inventaire
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('dex')}
+                className={`px-4 py-2 rounded-xl transition-all ${
+                  activeTab === 'dex' ? theme.primaryBtn : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Bibliothèque
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('achievements')}
+                className={`px-4 py-2 rounded-xl transition-all ${
+                  activeTab === 'achievements' ? theme.primaryBtn : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Succès
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('rank')}
+                className={`px-4 py-2 rounded-xl transition-all ${
+                  activeTab === 'rank' ? theme.primaryBtn : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Rang &amp; Arène
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('history')}
+                className={`px-4 py-2 rounded-xl transition-all ${
+                  activeTab === 'history' ? theme.primaryBtn : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Historique
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('rules')}
+                className={`px-4 py-2 rounded-xl transition-all ${
+                  activeTab === 'rules' ? theme.primaryBtn : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Règles
+              </button>
             </nav>
-
-            {noLivingChampionsLeft && (
-              <div className="bg-red-950/80 border border-red-500/60 rounded-3xl p-6 text-center space-y-3">
-                <div className="text-3xl">💀</div>
-                <h2 className="text-lg font-black uppercase text-red-200">
-                  Plus aucun champion vivant disponible !
-                </h2>
-                <p className="text-xs text-red-300/90">
-                  Tous tes champions actifs sont K.O. Tu peux réinitialiser la run pour repartir sur un nouveau tirage.
-                </p>
-                <button
-                  type="button"
-                  onClick={executeResetRun}
-                  className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black uppercase"
-                >
-                  Reset la run
-                </button>
-              </div>
-            )}
 
             {activeTab === 'game' && (
               <GameFormTab
@@ -2546,19 +2975,13 @@ export default function App() {
                 getDisobedienceInfo={getDisobedienceInfo}
                 registerDexCapture={registerDexCapture}
                 registerDexMatchResult={registerDexMatchResult}
-                onFinishGame={(summary) => setModalSummary(summary)}
+                onFinishGame={handleFinishGame}
                 deadChampIdsSet={deadChampIdsSet}
+                theme={theme}
               />
             )}
 
-            {activeTab === 'roster' && (
-              <RosterTab
-                runState={runState}
-                setRunState={setRunState}
-                getDisobedienceInfo={getDisobedienceInfo}
-                registerDexCapture={registerDexCapture}
-              />
-            )}
+            {activeTab === 'roster' && <RosterTab runState={runState} getDisobedienceInfo={getDisobedienceInfo} theme={theme} />}
 
             {activeTab === 'inventory' && (
               <InventoryTab
@@ -2566,91 +2989,305 @@ export default function App() {
                 setRunState={setRunState}
                 deadChampIdsSet={deadChampIdsSet}
                 registerDexCapture={registerDexCapture}
+                onTriggerSwapModal={(champ, source, bonus) =>
+                  setPendingSwap({ incomingChamp: champ, sourceLabel: source, bonusItems: bonus })
+                }
+                theme={theme}
               />
             )}
 
-            {activeTab === 'dex' && <DexTab dexState={dexState} />}
-
-            {activeTab === 'achievements' && <AchievementsTab dexState={dexState} />}
-
-            {activeTab === 'rank' && (
-              <RankTab rankIndex={runState.rankIndex} lp={runState.lp} isArenaMode={isArenaMode} />
-            )}
-
-            {activeTab === 'history' && <HistoryTab games={runState.games} getRoundLabel={getRoundLabel} />}
-
-            {activeTab === 'rules' && <RulesTab />}
+            {activeTab === 'dex' && <DexTab dexState={dexState} theme={theme} />}
+            {activeTab === 'achievements' && <AchievementsTab runState={runState} dexState={dexState} theme={theme} />}
+            {activeTab === 'rank' && <RankTab runState={runState} theme={theme} />}
+            {activeTab === 'history' && <HistoryTab games={runState.games} theme={theme} />}
+            {activeTab === 'rules' && <RulesTab theme={theme} />}
           </>
         )}
       </main>
 
       {modalSummary && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-slate-900 border border-purple-500/50 rounded-3xl p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-base font-black uppercase text-white">
-                Résolution Game #{modalSummary.gameNumber}
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`max-w-md w-full ${theme.cardBg} border ${theme.border} rounded-3xl p-6 space-y-5 shadow-2xl`}>
+            <div className={`flex items-center justify-between border-b ${theme.subBorder} pb-3.5`}>
+              <h3 className="text-lg font-black text-white uppercase tracking-wide">
+                RÉSOLUTION GAME #{modalSummary.gameNumber}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalSummary(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-slate-400 hover:text-white transition-colors"
+                aria-label="Fermer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-slate-400">Champion :</span>
-                <span className="font-bold text-slate-100">
-                  {modalSummary.championIcon} {modalSummary.championName}
+            <div className="space-y-2.5 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-400 font-medium">Champion :</span>
+                <span className="font-black text-white flex items-center gap-1.5">
+                  <span>{modalSummary.championIcon}</span>
+                  <span>{modalSummary.championName}</span>
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Résultat :</span>
-                <span className={`font-black ${modalSummary.isWin ? 'text-emerald-400' : 'text-red-400'}`}>
+
+              <div className="flex items-center justify-between">
+                <span className="text-slate-400 font-medium">Résultat :</span>
+                <span
+                  className={`font-black uppercase tracking-wider ${
+                    modalSummary.isWin ? 'text-emerald-400' : 'text-red-400'
+                  }`}
+                >
                   {modalSummary.isWin ? 'VICTOIRE' : 'DÉFAITE'}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">LP :</span>
-                <span className="font-black text-amber-300">
-                  {modalSummary.lpDelta > 0 ? `+${modalSummary.lpDelta} LP` : `${modalSummary.lpDelta} LP`}
+
+              <div className="flex items-center justify-between">
+                <span className="text-slate-400 font-medium">LP :</span>
+                <span
+                  className={`font-black ${
+                    modalSummary.lpDelta > 0
+                      ? 'text-amber-400'
+                      : modalSummary.lpDelta < 0
+                      ? 'text-red-400'
+                      : 'text-slate-300'
+                  }`}
+                >
+                  {modalSummary.lpDelta >= 0 ? `+${modalSummary.lpDelta} LP` : `${modalSummary.lpDelta} LP`}
                 </span>
               </div>
-              {modalSummary.streakBonus > 0 && (
-                <div className="text-amber-300 font-bold">
-                  🔥 Bonus série de victoires : +{modalSummary.streakBonus} LP
-                </div>
-              )}
+
               {modalSummary.promotedRankName && (
-                <div className="text-emerald-300 font-black">
-                  👑 Promotion au rang {modalSummary.promotedRankName} !
-                </div>
-              )}
-              {modalSummary.capturedChamp && (
-                <div className="bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-2.5 text-emerald-200 font-bold">
-                  🎯 Nouveau champion capturé : {modalSummary.capturedChamp.name} !
-                </div>
-              )}
-              {modalSummary.gainedItems?.length > 0 && (
-                <div className="bg-purple-950/50 border border-purple-500/40 rounded-xl p-2.5 space-y-1 text-purple-200">
-                  <div className="font-black uppercase text-[10px]">Récompenses obtenues :</div>
-                  {modalSummary.gainedItems.map((txt, i) => (
-                    <div key={i}>• {txt}</div>
-                  ))}
+                <div className="pt-1 font-black text-emerald-400 flex items-center gap-2 text-sm">
+                  <span>👑</span>
+                  <span>Promotion au rang {modalSummary.promotedRankName} !</span>
                 </div>
               )}
             </div>
 
+            {modalSummary.capturedChamp && (
+              <div className="bg-emerald-950/60 border border-emerald-500/50 rounded-2xl px-4 py-3 text-emerald-300 font-black text-sm flex items-center gap-2">
+                <span>🎯</span>
+                <span>Nouveau champion capturé : {modalSummary.capturedChamp.name} !</span>
+              </div>
+            )}
+
+            {modalSummary.gainedItems?.length > 0 && (
+              <div className={`${theme.subCardBg} border ${theme.border} rounded-2xl p-4 space-y-1.5`}>
+                <div className={`text-[11px] font-black uppercase tracking-wider ${theme.accentText}`}>
+                  RÉCOMPENSES OBTENUES :
+                </div>
+                <ul className="space-y-1 text-xs text-slate-200 font-semibold">
+                  {modalSummary.gainedItems.map((itemText, idx) => (
+                    <li key={idx} className="flex items-start gap-1.5">
+                      <span className={theme.accentText}>•</span>
+                      <span>{itemText}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {modalSummary.usedItems?.length > 0 && (
+              <div className={`${theme.subCardBg} border ${theme.subBorder} rounded-2xl px-4 py-2.5 text-[11px] text-slate-400`}>
+                <span className="font-bold text-slate-300">Objets consommés : </span>
+                {modalSummary.usedItems.join(', ')}
+              </div>
+            )}
+
             <button
               type="button"
               onClick={() => setModalSummary(null)}
-              className="w-full py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-black uppercase"
+              className={`w-full py-3.5 rounded-2xl ${theme.primaryBtn} font-black text-xs uppercase tracking-wider transition-all`}
             >
-              Continuer
+              CONTINUER
             </button>
+          </div>
+        </div>
+      )}
+
+      {pendingSwap && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`max-w-xl w-full ${theme.cardBg} border ${theme.border} rounded-3xl p-6 space-y-4 shadow-2xl`}>
+            <div className="space-y-1">
+              <div className={`text-[11px] font-black uppercase ${theme.accentText}`}>
+                {pendingSwap.sourceLabel} • Roster Complet (6/6)
+              </div>
+              <h3 className="text-lg font-black text-white">
+                Échanger avec {pendingSwap.incomingChamp.icon} {pendingSwap.incomingChamp.name} ?
+              </h3>
+              <p className="text-xs text-slate-400">Choisis un champion de ton roster actuel à remplacer.</p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto">
+              {runState.roster
+                .filter((c) => c.lives > 0)
+                .map((c) => {
+                  const meta = findChampionById(c.id);
+                  const stats = getChampionStatsFromGames(c.id, runState.games);
+                  const diso = getDisobedienceInfo(c.id);
+
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => handleConfirmRosterSwap(c.id)}
+                      className={`p-3 rounded-2xl ${theme.subCardBg} hover:opacity-90 border ${theme.subBorder} hover:border-white/50 text-left flex items-center justify-between gap-2 transition-all`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <ChampionPortrait champion={meta} sizeClass="w-10 h-10" textClass="text-lg" />
+                        <div className="min-w-0">
+                          <div className="font-black text-xs text-white truncate">{meta.name}</div>
+                          <div className="text-[10px] text-slate-300 font-bold">
+                            {stats.wins}V / {stats.losses}D • Série : {stats.activeStreak}V
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {diso.isInfinite ? 'Solo' : `${diso.count}/${diso.windowSize} réc.`}
+                          </div>
+                        </div>
+                      </div>
+                      <span className={`text-[10px] font-black uppercase ${theme.accentText} shrink-0`}>Remplacer</span>
+                    </button>
+                  );
+                })}
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setPendingSwap(null)}
+                className={`px-4 py-2 rounded-xl ${theme.subCardBg} hover:opacity-80 border ${theme.subBorder} text-xs font-bold text-slate-300`}
+              >
+                Refuser l’échange
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {postMatchLoreEvent && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`max-w-lg w-full ${theme.cardBg} border ${theme.border} rounded-3xl p-6 space-y-4 shadow-2xl`}>
+            <div className={`text-xs font-black uppercase ${theme.accentText} flex items-center gap-2`}>
+              <Compass className={`w-4 h-4 ${theme.accentText}`} /> Événement Lore — {postMatchLoreEvent.title}
+            </div>
+            <p className="text-xs text-slate-300 italic">{postMatchLoreEvent.loreText}</p>
+            <div className="grid grid-cols-1 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const res = postMatchLoreEvent.resolve('A');
+                  if (res.item) {
+                    setRunState((p) => ({
+                      ...p,
+                      inventory: { ...p.inventory, [res.item]: (p.inventory[res.item] || 0) + 1 }
+                    }));
+                  }
+                  setPostMatchLoreEvent(null);
+                }}
+                className={`p-3.5 rounded-2xl ${theme.subCardBg} hover:opacity-90 border ${theme.subBorder} hover:border-white/50 text-xs font-bold text-left text-slate-100`}
+              >
+                Option A : {postMatchLoreEvent.choiceA}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const res = postMatchLoreEvent.resolve('B');
+                  if (res.item) {
+                    setRunState((p) => ({
+                      ...p,
+                      inventory: { ...p.inventory, [res.item]: (p.inventory[res.item] || 0) + 1 }
+                    }));
+                  }
+                  setPostMatchLoreEvent(null);
+                }}
+                className={`p-3.5 rounded-2xl ${theme.subCardBg} hover:opacity-90 border ${theme.subBorder} hover:border-white/50 text-xs font-bold text-left text-slate-100`}
+              >
+                Option B : {postMatchLoreEvent.choiceB}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {postMatchRivalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`max-w-lg w-full ${theme.cardBg} border ${theme.border} rounded-3xl p-6 space-y-4 shadow-2xl`}>
+            <div className="flex items-center justify-between">
+              <span className={`text-xs font-black uppercase ${theme.accentText}`}>⚔️ Défi Rival (1v1)</span>
+              <button
+                type="button"
+                onClick={handleRollRivalInPopup}
+                className={`px-3 py-1.5 rounded-xl ${theme.primaryBtn} text-xs font-black uppercase flex items-center gap-1`}
+              >
+                <Dices className="w-3.5 h-3.5" /> Tirer le Rival
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold uppercase text-slate-300">Joueurs présents :</div>
+              <div className="flex flex-wrap gap-1.5">
+                {PLAYER_PROFILES.map((p) => {
+                  const checked = rivalPresentPlayers.includes(p);
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() =>
+                        setRivalPresentPlayers((prev) =>
+                          prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]
+                        )
+                      }
+                      className={`px-2.5 py-1 rounded-xl border text-xs font-bold ${
+                        checked ? theme.selectedCard : `${theme.subCardBg} ${theme.subBorder} text-slate-400`
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {rivalRolledPlayer && (
+              <div className={`${theme.subCardBg} border ${theme.subBorder} rounded-2xl p-3.5 space-y-3 text-xs`}>
+                <div className={`font-bold ${theme.accentText}`}>
+                  Rival tiré : <span className="text-white font-black">{rivalRolledPlayer}</span>
+                </div>
+                {!rivalOutcomeMsg ? (
+                  <div className="flex gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => handleResolveRivalMatch(true)}
+                      className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black uppercase"
+                    >
+                      Victoire (+1 Objet)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleResolveRivalMatch(false)}
+                      className={`flex-1 py-2.5 rounded-xl ${theme.cardBg} border ${theme.subBorder} text-slate-200 font-black uppercase`}
+                    >
+                      Défaite (Champion sauf)
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-3 pt-1">
+                    <div className={`font-bold ${theme.accentText}`}>{rivalOutcomeMsg}</div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPostMatchRivalOpen(false);
+                        setRivalOutcomeMsg('');
+                      }}
+                      className={`w-full py-2.5 rounded-xl ${theme.primaryBtn} font-black uppercase`}
+                    >
+                      Terminer le Round Rival
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
