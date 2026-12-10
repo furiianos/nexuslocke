@@ -12,7 +12,8 @@ import {
   Check,
   Palette,
   Download,
-  Upload
+  Upload,
+  RotateCcw
 } from 'lucide-react';
 
 // ==========================================
@@ -891,12 +892,19 @@ function GameFormTab({
   registerDexMatchResult,
   onFinishGame,
   deadChampIdsSet,
-  theme
+  theme,
+  onRequestRestartRun,
+  onOpenInventory
 }) {
   const { roster, inventory, consecutiveLosses, consecutiveWins, games, lp, rankIndex } = runState;
   const aliveChampions = useMemo(() => roster.filter((c) => c.lives > 0), [roster]);
+  const playableChampions = useMemo(
+    () => aliveChampions.filter((c) => !getDisobedienceInfo(c.id).isDisobedient),
+    [aliveChampions, getDisobedienceInfo]
+  );
+  const isSoftlocked = aliveChampions.length === 0 || playableChampions.length === 0;
 
-  const [selectedChampId, setSelectedChampId] = useState(() => aliveChampions[0]?.id || '');
+  const [selectedChampId, setSelectedChampId] = useState(() => playableChampions[0]?.id || aliveChampions[0]?.id || '');
   const [result, setResult] = useState('win');
 
   const [enemySearch, setEnemySearch] = useState('');
@@ -922,10 +930,10 @@ function GameFormTab({
   }, [ownedChampIdsSet]);
 
   useEffect(() => {
-    if (!aliveChampions.some((c) => c.id === selectedChampId)) {
-      setSelectedChampId(aliveChampions[0]?.id || '');
+    if (!playableChampions.some((c) => c.id === selectedChampId)) {
+      setSelectedChampId(playableChampions[0]?.id || aliveChampions[0]?.id || '');
     }
-  }, [aliveChampions, selectedChampId]);
+  }, [playableChampions, aliveChampions, selectedChampId]);
 
   useEffect(() => {
     if (!useAgilityCloak) {
@@ -1234,1112 +1242,384 @@ function GameFormTab({
   };
 
   return (
-    <form onSubmit={handleSubmitGame} className={`max-w-3xl mx-auto ${theme.cardBg} border ${theme.border} rounded-3xl p-6 space-y-6 transition-colors`}>
-      <div className={`flex flex-wrap justify-between items-center gap-2 border-b ${theme.subBorder} pb-3`}>
-        <h2 className="text-lg font-black text-slate-100 uppercase">Valider Game #{nextGameNumber}</h2>
-        <span className={`text-xs font-bold border px-3 py-1 rounded-xl ${theme.badgeBg}`}>
-          {getRoundLabel(nextRoundType)}
-        </span>
-      </div>
-
-      {formError && (
-        <div className="bg-red-950/80 border border-red-500/60 text-red-200 text-xs font-bold p-3 rounded-xl flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
-          <span>{formError}</span>
+    <>
+      {isSoftlocked && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`max-w-md w-full ${theme.cardBg} border border-red-500/70 rounded-3xl p-6 space-y-5 shadow-2xl text-center`}>
+            <div className="mx-auto w-12 h-12 rounded-2xl bg-red-950/80 border border-red-500/50 flex items-center justify-center text-red-400">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-lg font-black text-white uppercase">Aucun champion disponible</h3>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {aliveChampions.length === 0
+                  ? 'Tous tes champions sont K.O. : impossible de valider une nouvelle partie.'
+                  : 'Tous tes champions vivants ont atteint leur limite de parties récentes et désobéissent : impossible de valider une partie.'}
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+              {(inventory.rappel || 0) > 0 && (
+                <button
+                  type="button"
+                  onClick={onOpenInventory}
+                  className={`flex-1 py-3 px-4 rounded-2xl ${theme.subCardBg} hover:opacity-90 border ${theme.border} font-black text-xs uppercase text-slate-100 transition-all`}
+                >
+                  Ouvrir l&apos;Inventaire ({inventory.rappel} Rappel)
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onRequestRestartRun}
+                className="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-red-700 to-rose-600 hover:from-red-600 hover:to-rose-500 border border-red-400/60 text-white font-black text-xs uppercase flex items-center justify-center gap-2 shadow-lg transition-all"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span>Relancer une run</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
-      {/* 1. CHAMPION JOUÉ */}
-      <div className="space-y-2">
-        <label className={`text-xs font-bold uppercase ${theme.accentText}`}>1. Champion Joué dans la Game</label>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
-          {aliveChampions.map((c) => {
-            const meta = findChampionById(c.id);
-            const diso = getDisobedienceInfo(c.id);
-            const isSelected = c.id === selectedChampId;
-
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setSelectedChampId(c.id)}
-                className={`p-2 rounded-2xl border text-center flex flex-col items-center gap-1.5 transition-all ${
-                  isSelected
-                    ? theme.selectedCard
-                    : `${theme.subCardBg} ${theme.subBorder} hover:border-white/40`
-                }`}
-              >
-                <ChampionPortrait champion={meta} sizeClass="w-10 h-10" textClass="text-xl" />
-                <span className="text-[11px] font-bold truncate w-full text-slate-100">{meta.name}</span>
-                <span className={`text-[9px] font-bold ${diso.isDisobedient ? 'text-red-400 font-black' : theme.accentText}`}>
-                  {diso.isDisobedient ? 'DÉSOBÉIT' : `${diso.count}/${diso.windowSize} réc.`}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 2. RÉSULTAT */}
-      <div className="space-y-2">
-        <label className={`text-xs font-bold uppercase ${theme.accentText}`}>2. Résultat de la Partie</label>
-        <div className="flex gap-4">
-          <button
-            type="button"
-            onClick={() => setResult('win')}
-            className={`flex-1 py-3.5 rounded-2xl font-black text-xs uppercase border transition-all ${
-              result === 'win'
-                ? 'bg-emerald-950/80 border-emerald-400 text-emerald-300'
-                : `${theme.subCardBg} ${theme.subBorder} text-slate-400`
-            }`}
-          >
-            Victoire {isStreakBonusEligible ? '(+20 LP Bonus)' : ''}
-          </button>
-          <button
-            type="button"
-            onClick={() => setResult('loss')}
-            className={`flex-1 py-3.5 rounded-2xl font-black text-xs uppercase border transition-all ${
-              result === 'loss'
-                ? 'bg-red-950/80 border-red-400 text-red-300'
-                : `${theme.subCardBg} ${theme.subBorder} text-slate-400`
-            }`}
-          >
-            Défaite
-          </button>
-        </div>
-      </div>
-
-      {/* 3. ENNEMIS TUÉS */}
-      <div className={`space-y-3 ${theme.subCardBg} p-4 rounded-2xl border ${theme.subBorder}`}>
-        <div className="flex justify-between items-center">
-          <label className="text-xs font-bold uppercase text-slate-300 flex items-center gap-2">
-            <Skull className="w-4 h-4 text-red-400" /> 3. Ennemis Tués ({killedEnemies.length}/5)
-          </label>
-          {killedEnemies.length === 5 && (
-            <span className={`text-[10px] font-black border px-2.5 py-0.5 rounded-full ${theme.badgeBg}`}>
-              👑 5 ENNEMIS TUÉS (Master Ball en Victoire)
-            </span>
-          )}
+      <form onSubmit={handleSubmitGame} className={`max-w-3xl mx-auto ${theme.cardBg} border ${theme.border} rounded-3xl p-6 space-y-6 transition-colors`}>
+        <div className={`flex flex-wrap justify-between items-center gap-2 border-b ${theme.subBorder} pb-3`}>
+          <h2 className="text-lg font-black text-slate-100 uppercase">Valider Game #{nextGameNumber}</h2>
+          <span className={`text-xs font-bold border px-3 py-1 rounded-xl ${theme.badgeBg}`}>
+            {getRoundLabel(nextRoundType)}
+          </span>
         </div>
 
-        {killedEnemies.length > 0 && (
-          <div className="flex flex-wrap gap-2 pt-1">
-            {killedEnemies.map((id, idx) => {
-              const meta = findChampionById(id);
+        {formError && (
+          <div className="bg-red-950/80 border border-red-500/60 text-red-200 text-xs font-bold p-3 rounded-xl flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+            <span>{formError}</span>
+          </div>
+        )}
+
+        {/* 1. CHAMPION JOUÉ */}
+        <div className="space-y-2">
+          <label className={`text-xs font-bold uppercase ${theme.accentText}`}>1. Champion Joué dans la Game</label>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+            {aliveChampions.map((c) => {
+              const meta = findChampionById(c.id);
+              const diso = getDisobedienceInfo(c.id);
+              const isSelected = c.id === selectedChampId;
+
               return (
-                <span
-                  key={`${id}-${idx}`}
-                  className="bg-red-950/70 border border-red-800/60 text-red-200 text-xs px-2.5 py-1 rounded-xl flex items-center gap-1.5 font-bold"
+                <button
+                  key={c.id}
+                  type="button"
+                  disabled={diso.isDisobedient}
+                  onClick={() => setSelectedChampId(c.id)}
+                  className={`p-2 rounded-2xl border text-center flex flex-col items-center gap-1.5 transition-all ${
+                    diso.isDisobedient
+                      ? 'border-red-900/60 bg-red-950/30 opacity-50 cursor-not-allowed'
+                      : isSelected
+                      ? theme.selectedCard
+                      : `${theme.subCardBg} ${theme.subBorder} hover:border-white/40`
+                  }`}
                 >
-                  {meta.icon} {meta.name}
-                  <button type="button" onClick={() => handleRemoveKilledEnemy(id)} className="hover:text-white">
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </span>
+                  <ChampionPortrait champion={meta} sizeClass="w-10 h-10" textClass="text-xl" />
+                  <span className="text-[11px] font-bold truncate w-full text-slate-100">{meta.name}</span>
+                  <span className={`text-[9px] font-bold ${diso.isDisobedient ? 'text-red-400 font-black' : 'text-slate-400'}`}>
+                    {diso.isDisobedient ? 'DÉSOBÉIT' : `${diso.count}/${diso.windowSize} réc.`}
+                  </span>
+                </button>
               );
             })}
           </div>
-        )}
-
-        {killedEnemies.length < 5 && (
-          <div className="space-y-2">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-3" />
-              <input
-                type="text"
-                placeholder="Rechercher un champion tué..."
-                value={enemySearch}
-                onChange={(e) => setEnemySearch(e.target.value)}
-                className={`w-full ${theme.cardBg} border ${theme.subBorder} rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200`}
-              />
-            </div>
-
-            <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
-              {filteredEnemiesSearch.map((champ) => (
-                <button
-                  key={champ.id}
-                  type="button"
-                  onClick={() => handleAddKilledEnemy(champ.id)}
-                  className={`${theme.cardBg} hover:opacity-80 border ${theme.subBorder} text-slate-300 text-xs px-2.5 py-1 rounded-xl flex items-center gap-1.5`}
-                >
-                  <ChampionPortrait champion={champ} sizeClass="w-5 h-5" textClass="text-xs" />
-                  <span>{champ.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 4. OBJETS & POKÉBALLS À UTILISER */}
-      <div className={`space-y-3 ${theme.subCardBg} p-4 rounded-2xl border ${theme.subBorder}`}>
-        <label className="text-xs font-bold uppercase text-slate-300 flex items-center gap-2">
-          <Package className={`w-4 h-4 ${theme.accentText}`} /> 4. Objets &amp; Pokéballs à utiliser
-        </label>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-          <button
-            type="button"
-            disabled={(inventory.aegisOfValor || 0) <= 0}
-            onClick={() => setUseAegis((v) => !v)}
-            className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
-              useAegis
-                ? theme.selectedCard
-                : (inventory.aegisOfValor || 0) > 0
-                ? `${theme.cardBg} ${theme.subBorder} text-slate-200 hover:border-white/40`
-                : 'border-white/5 bg-black/20 text-slate-600 cursor-not-allowed'
-            }`}
-          >
-            <div>
-              <div className="font-bold">🛡️ Égide of Valor ({inventory.aegisOfValor || 0})</div>
-              <div className="text-[10px] text-slate-400">Double les LP de base (+40 LP)</div>
-            </div>
-            <span
-              className={`w-4 h-4 rounded border flex items-center justify-center ${
-                useAegis ? `${theme.primaryBtn}` : 'border-slate-600'
-              }`}
-            >
-              {useAegis && <Check className="w-3 h-3 stroke-[3]" />}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            disabled={(inventory.agilityCloak || 0) <= 0}
-            onClick={() => setUseAgilityCloak((v) => !v)}
-            className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
-              useAgilityCloak
-                ? theme.selectedCard
-                : (inventory.agilityCloak || 0) > 0
-                ? `${theme.cardBg} ${theme.subBorder} text-slate-200 hover:border-white/40`
-                : 'border-white/5 bg-black/20 text-slate-600 cursor-not-allowed'
-            }`}
-          >
-            <div>
-              <div className="font-bold">🧥 Cape d&apos;Agilité ({inventory.agilityCloak || 0})</div>
-              <div className="text-[10px] text-slate-400">Ajoute 1 champion allié dans le pool de capture (bloque les Balls)</div>
-            </div>
-            <span
-              className={`w-4 h-4 rounded border flex items-center justify-center ${
-                useAgilityCloak ? `${theme.primaryBtn}` : 'border-slate-600'
-              }`}
-            >
-              {useAgilityCloak && <Check className="w-3 h-3 stroke-[3]" />}
-            </span>
-          </button>
         </div>
 
-        {useAgilityCloak && (
-          <div className={`${theme.cardBg} border ${theme.border} rounded-xl p-3 space-y-2`}>
-            <div className={`text-[11px] font-black uppercase ${theme.accentText}`}>
-              Champion allié à ajouter au pool de capture :
-            </div>
-            <select
-              value={cloakStolenChampId}
-              onChange={(e) => setCloakStolenChampId(e.target.value)}
-              className={`w-full ${theme.subCardBg} border ${theme.border} rounded-xl px-3 py-2 text-xs text-slate-100 font-bold`}
-            >
-              {cloakCandidates.map((c) => (
-                <option key={c.id} value={c.id} className="bg-slate-900">
-                  {c.icon} {c.name} ({c.role})
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        <div className="space-y-2 pt-1">
-          <div className={`text-[11px] font-bold uppercase ${theme.accentText}`}>Pokéball en Round Capture :</div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        {/* 2. RÉSULTAT */}
+        <div className="space-y-2">
+          <label className={`text-xs font-bold uppercase ${theme.accentText}`}>2. Résultat de la Partie</label>
+          <div className="flex gap-4">
             <button
               type="button"
-              onClick={() => setSelectedBall('none')}
-              className={`py-2.5 px-3 rounded-xl font-black border transition-all ${
-                selectedBall === 'none'
-                  ? theme.selectedCard
-                  : `${theme.cardBg} ${theme.subBorder} text-slate-400`
+              onClick={() => setResult('win')}
+              className={`flex-1 py-3.5 rounded-2xl font-black text-xs uppercase border transition-all ${
+                result === 'win'
+                  ? 'bg-emerald-950/80 border-emerald-400 text-emerald-300'
+                  : `${theme.subCardBg} ${theme.subBorder} text-slate-400`
               }`}
             >
-              Aucune Ball
+              Victoire {isStreakBonusEligible ? '(+20 LP Bonus)' : ''}
             </button>
-
             <button
               type="button"
-              disabled={(inventory.superBall || 0) <= 0 || useAgilityCloak}
-              onClick={() => setSelectedBall('superBall')}
-              className={`py-2.5 px-3 rounded-xl font-black border transition-all ${
-                selectedBall === 'superBall'
-                  ? theme.selectedCard
-                  : (inventory.superBall || 0) > 0 && !useAgilityCloak
-                  ? `${theme.cardBg} ${theme.subBorder} text-slate-200 hover:border-white/40`
-                  : 'border-white/5 bg-black/20 text-slate-600 cursor-not-allowed'
+              onClick={() => setResult('loss')}
+              className={`flex-1 py-3.5 rounded-2xl font-black text-xs uppercase border transition-all ${
+                result === 'loss'
+                  ? 'bg-red-950/80 border-red-400 text-red-300'
+                  : `${theme.subCardBg} ${theme.subBorder} text-slate-400`
               }`}
             >
-              🔵🔴 Super Ball ({inventory.superBall || 0})
-            </button>
-
-            <button
-              type="button"
-              disabled={(inventory.masterBall || 0) <= 0 || useAgilityCloak}
-              onClick={() => setSelectedBall('masterBall')}
-              className={`py-2.5 px-3 rounded-xl font-black border transition-all ${
-                selectedBall === 'masterBall'
-                  ? theme.selectedCard
-                  : (inventory.masterBall || 0) > 0 && !useAgilityCloak
-                  ? `${theme.cardBg} ${theme.subBorder} text-slate-200 hover:border-white/40`
-                  : 'border-white/5 bg-black/20 text-slate-600 cursor-not-allowed'
-              }`}
-            >
-              🟣🟣 Master Ball ({inventory.masterBall || 0})
+              Défaite
             </button>
           </div>
         </div>
 
-        {!useAgilityCloak && selectedBall !== 'none' && capturePool.length > 0 && (
-          <div className={`${theme.cardBg} border ${theme.subBorder} rounded-xl p-3 space-y-2`}>
-            <div className="text-[11px] font-bold uppercase text-slate-300">
-              Cible prioritaire ({selectedBall === 'masterBall' ? '100% garantie' : '60% de chance'}) :
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {capturePool.map((id) => {
+        {/* 3. ENNEMIS TUÉS */}
+        <div className={`space-y-3 ${theme.subCardBg} p-4 rounded-2xl border ${theme.subBorder}`}>
+          <div className="flex justify-between items-center">
+            <label className="text-xs font-bold uppercase text-slate-300 flex items-center gap-2">
+              <Skull className="w-4 h-4 text-red-400" /> 3. Ennemis Tués ({killedEnemies.length}/5)
+            </label>
+            {killedEnemies.length === 5 && (
+              <span className="text-[10px] font-black text-cyan-300 bg-cyan-950 border border-cyan-500/40 px-2.5 py-0.5 rounded-full">
+                👑 5 ENNEMIS TUÉS (Master Ball en Victoire)
+              </span>
+            )}
+          </div>
+
+          {killedEnemies.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {killedEnemies.map((id, idx) => {
                 const meta = findChampionById(id);
-                const active = id === preferredTargetId;
                 return (
+                  <span
+                    key={`${id}-${idx}`}
+                    className="bg-red-950/70 border border-red-800/60 text-red-200 text-xs px-2.5 py-1 rounded-xl flex items-center gap-1.5 font-bold"
+                  >
+                    {meta.icon} {meta.name}
+                    <button type="button" onClick={() => handleRemoveKilledEnemy(id)} className="hover:text-white">
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+          )}
+
+          {killedEnemies.length < 5 && (
+            <div className="space-y-2">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-3" />
+                <input
+                  type="text"
+                  placeholder="Rechercher un champion tué..."
+                  value={enemySearch}
+                  onChange={(e) => setEnemySearch(e.target.value)}
+                  className={`w-full ${theme.cardBg} border ${theme.subBorder} rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200`}
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
+                {filteredEnemiesSearch.map((champ) => (
                   <button
-                    key={id}
+                    key={champ.id}
                     type="button"
-                    onClick={() => setPreferredTargetId(id)}
-                    className={`px-2.5 py-1 rounded-xl border text-xs font-bold flex items-center gap-1 ${
-                      active
+                    onClick={() => handleAddKilledEnemy(champ.id)}
+                    className={`${theme.cardBg} hover:opacity-80 border ${theme.subBorder} text-slate-300 text-xs px-2.5 py-1 rounded-xl flex items-center gap-1.5`}
+                  >
+                    <ChampionPortrait champion={champ} sizeClass="w-5 h-5" textClass="text-xs" />
+                    <span>{champ.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 4. OBJETS & POKÉBALLS À UTILISER */}
+        <div className={`space-y-3 ${theme.subCardBg} p-4 rounded-2xl border ${theme.subBorder}`}>
+          <label className="text-xs font-bold uppercase text-slate-300 flex items-center gap-2">
+            <Package className="w-4 h-4 text-purple-400" /> 4. Objets &amp; Pokéballs à utiliser
+          </label>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <button
+              type="button"
+              disabled={(inventory.aegisOfValor || 0) <= 0}
+              onClick={() => setUseAegis((v) => !v)}
+              className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
+                useAegis
+                  ? 'border-cyan-400 bg-cyan-950/60 text-cyan-200'
+                  : (inventory.aegisOfValor || 0) > 0
+                  ? `${theme.cardBg} ${theme.subBorder} text-slate-200 hover:border-cyan-500/40`
+                  : `${theme.cardBg} ${theme.subBorder} opacity-50 text-slate-500 cursor-not-allowed`
+              }`}
+            >
+              <div>
+                <div className="font-bold">🛡️ Égide of Valor ({inventory.aegisOfValor || 0})</div>
+                <div className="text-[10px] text-slate-400">Double les LP de base (+40 LP)</div>
+              </div>
+              <span
+                className={`w-4 h-4 rounded border flex items-center justify-center ${
+                  useAegis ? 'bg-cyan-500 border-cyan-300 text-slate-950' : 'border-slate-600'
+                }`}
+              >
+                {useAegis && <Check className="w-3 h-3 stroke-[3]" />}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              disabled={(inventory.agilityCloak || 0) <= 0}
+              onClick={() => setUseAgilityCloak((v) => !v)}
+              className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
+                useAgilityCloak
+                  ? 'border-amber-400 bg-amber-950/60 text-amber-200'
+                  : (inventory.agilityCloak || 0) > 0
+                  ? `${theme.cardBg} ${theme.subBorder} text-slate-200 hover:border-amber-500/40`
+                  : `${theme.cardBg} ${theme.subBorder} opacity-50 text-slate-500 cursor-not-allowed`
+              }`}
+            >
+              <div>
+                <div className="font-bold">🧥 Cape d&apos;Agilité ({inventory.agilityCloak || 0})</div>
+                <div className="text-[10px] text-slate-400">
+                  Ajoute 1 champion allié dans le pool de capture (bloque les Balls)
+                </div>
+              </div>
+              <span
+                className={`w-4 h-4 rounded border flex items-center justify-center ${
+                  useAgilityCloak ? 'bg-amber-500 border-amber-300 text-slate-950' : 'border-slate-600'
+                }`}
+              >
+                {useAgilityCloak && <Check className="w-3 h-3 stroke-[3]" />}
+              </span>
+            </button>
+          </div>
+
+          {useAgilityCloak && (
+            <div className="bg-amber-950/30 border border-amber-500/40 rounded-xl p-3 space-y-2">
+              <div className="text-[11px] font-black uppercase text-amber-300">
+                Champion allié à ajouter au pool de capture :
+              </div>
+              <select
+                value={cloakStolenChampId}
+                onChange={(e) => setCloakStolenChampId(e.target.value)}
+                className={`w-full ${theme.cardBg} border border-amber-500/40 rounded-xl px-3 py-2 text-xs text-slate-100 font-bold`}
+              >
+                {cloakCandidates.map((c) => (
+                  <option key={c.id} value={c.id} className="bg-slate-900 text-slate-100">
+                    {c.icon} {c.name} ({c.role})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="space-y-2 pt-1">
+            <div className="text-[11px] font-bold uppercase text-slate-400">Pokéball en Round Capture :</div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => setSelectedBall('none')}
+                className={`py-2.5 px-3 rounded-xl font-black border transition-all ${
+                  selectedBall === 'none'
+                    ? theme.selectedCard
+                    : `${theme.cardBg} ${theme.subBorder} text-slate-400`
+                }`}
+              >
+                Aucune Ball
+              </button>
+
+              <button
+                type="button"
+                disabled={(inventory.superBall || 0) <= 0 || useAgilityCloak}
+                onClick={() => setSelectedBall('superBall')}
+                className={`py-2.5 px-3 rounded-xl font-black border transition-all ${
+                  selectedBall === 'superBall'
+                    ? 'bg-cyan-950/80 border-cyan-400 text-cyan-200'
+                    : (inventory.superBall || 0) > 0 && !useAgilityCloak
+                    ? `${theme.cardBg} ${theme.subBorder} text-slate-200 hover:border-cyan-500/50`
+                    : `${theme.cardBg} ${theme.subBorder} opacity-50 text-slate-500 cursor-not-allowed`
+                }`}
+              >
+                🔵🔴 Super Ball ({inventory.superBall || 0})
+              </button>
+
+              <button
+                type="button"
+                disabled={(inventory.masterBall || 0) <= 0 || useAgilityCloak}
+                onClick={() => setSelectedBall('masterBall')}
+                className={`py-2.5 px-3 rounded-xl font-black border transition-all ${
+                  selectedBall === 'masterBall'
+                    ? 'bg-purple-950/90 border-purple-300 text-purple-100'
+                    : (inventory.masterBall || 0) > 0 && !useAgilityCloak
+                    ? `${theme.cardBg} ${theme.subBorder} text-purple-300 hover:border-purple-400/60`
+                    : `${theme.cardBg} ${theme.subBorder} opacity-50 text-slate-500 cursor-not-allowed`
+                }`}
+              >
+                🟣🟣 Master Ball ({inventory.masterBall || 0})
+              </button>
+            </div>
+          </div>
+
+          {!useAgilityCloak && selectedBall !== 'none' && capturePool.length > 0 && (
+            <div className={`${theme.cardBg} border ${theme.subBorder} rounded-xl p-3 space-y-2`}>
+              <div className="text-[11px] font-bold uppercase text-slate-300">
+                Cible prioritaire ({selectedBall === 'masterBall' ? '100% garantie' : '60% de chance'}) :
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {capturePool.map((id) => {
+                  const meta = findChampionById(id);
+                  const active = id === preferredTargetId;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setPreferredTargetId(id)}
+                      className={`px-2.5 py-1 rounded-xl border text-xs font-bold flex items-center gap-1 ${
+                        active
+                          ? theme.selectedCard
+                          : `${theme.subCardBg} ${theme.subBorder} text-slate-400 hover:text-slate-200`
+                      }`}
+                    >
+                      <span>{meta.icon}</span>
+                      <span>{meta.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* PROBABILITÉS DE CAPTURE PAR CHAMPION */}
+        {capturePool.length > 0 && (
+          <div className={`${theme.subCardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
+            <div className="flex justify-between items-center text-xs">
+              <span className={`font-black uppercase ${theme.accentText} flex items-center gap-1.5`}>
+                <Target className="w-4 h-4" /> Probabilités de Capture
+              </span>
+              <span className="text-[11px] text-slate-400 font-bold">
+                {isCaptureEligible ? 'Actif en Victoire' : 'Round sans capture'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {computedCaptureProbas.map((entry) => {
+                const meta = findChampionById(entry.id);
+                return (
+                  <div
+                    key={entry.id}
+                    className={`px-3 py-2 rounded-xl border flex items-center justify-between text-xs font-bold ${
+                      entry.isTarget && selectedBall !== 'none'
                         ? theme.selectedCard
-                        : `${theme.subCardBg} ${theme.subBorder} text-slate-400 hover:text-slate-200`
+                        : `${theme.cardBg} ${theme.subBorder} text-slate-200`
                     }`}
                   >
-                    <span>{meta.icon}</span>
-                    <span>{meta.name}</span>
-                  </button>
+                    <span className="truncate flex items-center gap-1.5">
+                      <span>{meta.icon}</span>
+                      <span>{meta.name}</span>
+                    </span>
+                    <span className="font-black text-amber-300 ml-2">{entry.pct}%</span>
+                  </div>
                 );
               })}
             </div>
           </div>
         )}
-      </div>
 
-      {/* PROBABILITÉS DE CAPTURE PAR CHAMPION */}
-      {capturePool.length > 0 && (
-        <div className={`${theme.subCardBg} border ${theme.border} p-4 rounded-2xl space-y-3 shadow-inner`}>
-          <div className="flex justify-between items-center text-xs">
-            <span className={`font-black uppercase ${theme.accentText} flex items-center gap-1.5`}>
-              <Target className={`w-4 h-4 ${theme.accentText}`} /> Probabilités de Capture
-            </span>
-            <span className={`text-[11px] ${theme.accentText} font-bold`}>
-              {isCaptureEligible ? 'Actif en Victoire' : 'Round sans capture'}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {computedCaptureProbas.map((entry) => {
-              const meta = findChampionById(entry.id);
-              return (
-                <div
-                  key={entry.id}
-                  className={`px-3 py-2 rounded-xl border flex items-center justify-between text-xs font-bold ${
-                    entry.isTarget && selectedBall !== 'none'
-                      ? theme.selectedCard
-                      : `${theme.cardBg} ${theme.subBorder} text-slate-200`
-                  }`}
-                >
-                  <span className="truncate flex items-center gap-1.5">
-                    <span>{meta.icon}</span>
-                    <span>{meta.name}</span>
-                  </span>
-                  <span className={`font-black ${theme.accentText} ml-2`}>{entry.pct}%</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <button
-        type="submit"
-        className={`w-full py-4 ${theme.primaryBtn} font-black text-xs uppercase tracking-wider rounded-2xl transition-all`}
-      >
-        Valider et résoudre le match
-      </button>
-    </form>
-  );
-}
-
-// ==========================================
-// ONGLET ROSTER (TIMELINE + CARTES CHAMPIONS)
-// ==========================================
-function RosterTab({ runState, getDisobedienceInfo, theme }) {
-  const { roster, games } = runState;
-  const aliveChampions = roster.filter((c) => c.lives > 0);
-  const deadChampions = roster.filter((c) => c.lives <= 0);
-  const nextGameNumber = games.length + 1;
-
-  const upcomingRounds = useMemo(() => {
-    const list = [];
-    for (let r = nextGameNumber; r < nextGameNumber + 10; r++) {
-      const isLore = r >= 5 && r % 10 === 5;
-      const isRival = r >= 10 && r % 10 === 0;
-      const isCap = r === 1 || r === 2 || r % 3 === 0;
-      list.push({ roundNum: r, isLore, isRival, isCap });
-    }
-    return list;
-  }, [nextGameNumber]);
-
-  return (
-    <div className="space-y-6">
-      <div className={`${theme.cardBg} border ${theme.border} rounded-3xl p-5 space-y-3`}>
-        <div className="flex justify-between items-center text-xs">
-          <span className="font-black text-slate-200 uppercase tracking-wider">Évolution des Rounds à Venir</span>
-          <span className="text-slate-400">Round Actuel : #{nextGameNumber}</span>
-        </div>
-        <div className="flex gap-2 overflow-x-auto pb-2">
-          {upcomingRounds.map((rd) => (
-            <div
-              key={rd.roundNum}
-              className={`p-3 rounded-2xl border text-center min-w-[85px] shrink-0 flex flex-col justify-between ${
-                rd.roundNum === nextGameNumber
-                  ? theme.selectedCard
-                  : `${theme.subCardBg} ${theme.subBorder}`
-              }`}
-            >
-              <div className="text-[10px] font-black text-slate-400">R#{rd.roundNum}</div>
-              <div className="my-1.5 flex flex-col items-center gap-1">
-                {rd.isLore && <span className="text-xs">📜</span>}
-                {rd.isRival && <span className="text-xs">⚔️</span>}
-                {rd.isCap && <span className={`text-[10px] font-bold ${theme.accentText}`}>🎯 Cap</span>}
-                {!rd.isLore && !rd.isRival && !rd.isCap && <span className="text-xs text-slate-500">⚔️</span>}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="space-y-3">
-        <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider">
-          Roster Actif ({aliveChampions.length}/6 Vivants)
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {aliveChampions.map((c) => {
-            const meta = findChampionById(c.id);
-            const stats = getChampionStatsFromGames(c.id, games);
-            const diso = getDisobedienceInfo(c.id);
-
-            return (
-              <div
-                key={c.id}
-                className={`p-4 rounded-3xl border ${theme.cardBg} flex flex-col justify-between space-y-3 ${
-                  diso.isDisobedient ? 'border-red-500/70 ring-1 ring-red-500/40' : theme.border
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <ChampionPortrait champion={meta} sizeClass="w-12 h-12" textClass="text-2xl" />
-                  <div className="min-w-0 flex-1">
-                    <div className="font-black text-sm text-white truncate">{meta.name}</div>
-                    <div className="text-[10px] text-slate-400 font-bold uppercase">{meta.role}</div>
-                  </div>
-                </div>
-
-                <div className={`${theme.subCardBg} p-2.5 rounded-2xl border ${theme.subBorder} text-[11px] space-y-1`}>
-                  <div className="flex justify-between text-slate-300">
-                    <span>Victoires :</span>
-                    <span className="font-bold text-emerald-400">{c.wins || 0}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>Série en cours :</span>
-                    <span className={`font-bold ${theme.accentText}`}>{stats.activeStreak}V</span>
-                  </div>
-                  <div className="flex justify-between text-slate-400">
-                    <span>Parties récentes :</span>
-                    <span className={diso.isDisobedient ? 'text-red-400 font-black' : 'text-slate-300'}>
-                      {diso.isInfinite ? 'Illimité (Solo)' : `${diso.count}/${diso.windowSize}`}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {deadChampions.length > 0 && (
-        <div className="space-y-2 pt-2">
-          <h4 className="text-xs font-black text-red-400 uppercase tracking-wider">Champions K.O. ({deadChampions.length})</h4>
-          <div className="flex flex-wrap gap-2">
-            {deadChampions.map((c) => {
-              const meta = findChampionById(c.id);
-              return (
-                <span
-                  key={c.id}
-                  className="bg-red-950/40 border border-red-900/60 text-red-300 text-xs px-3 py-1.5 rounded-2xl flex items-center gap-2 font-bold"
-                >
-                  <Skull className="w-3.5 h-3.5 text-red-400" />
-                  {meta.icon} {meta.name}
-                </span>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ==========================================
-// ONGLET INVENTAIRE
-// ==========================================
-function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCapture, onTriggerSwapModal, theme }) {
-  const { inventory, consecutiveLosses, isRunActive, roster, bench, eggProgress } = runState;
-  const antoine = getAntoineBackpackStatus(consecutiveLosses, isRunActive);
-
-  const [starterChoicePool, setStarterChoicePool] = useState([]);
-  const [actionMsg, setActionMsg] = useState('');
-
-  // États pour les modals/modes d'utilisation des objets depuis le sac
-  const [activeModal, setActiveModal] = useState(null); // 'rappel' | 'reroll' | 'trade2for1' | 'champFragment' | 'neekoTail' | 'pandoraBox' | 'mainCharacterSyndrome'
-  const [selectedTargetA, setSelectedTargetA] = useState('');
-  const [selectedTargetB, setSelectedTargetB] = useState('');
-  const [neekoSelectedChampId, setNeekoSelectedChampId] = useState('');
-  const [mainCharSelectedChampId, setMainCharSelectedChampId] = useState('');
-  const [mainCharSearch, setMainCharSearch] = useState('');
-  const [fragmentChoices, setFragmentChoices] = useState([]);
-
-  const ownedItems = useMemo(
-    () => Object.values(ITEM_META).filter((item) => (inventory[item.key] || 0) > 0),
-    [inventory]
-  );
-
-  const aliveChampions = useMemo(() => roster.filter((c) => c.lives > 0), [roster]);
-  const deadChampions = useMemo(() => roster.filter((c) => c.lives <= 0), [roster]);
-
-  const excludedPoolIds = useMemo(() => {
-    const set = new Set(deadChampIdsSet);
-    roster.forEach((c) => set.add(c.id));
-    bench.forEach((c) => set.add(c.id));
-    return set;
-  }, [deadChampIdsSet, roster, bench]);
-
-  const neekoCandidates = useMemo(() => {
-    return ALL_CHAMPIONS.filter((c) => !excludedPoolIds.has(c.id));
-  }, [excludedPoolIds]);
-
-  const filteredMainCharCandidates = useMemo(() => {
-    const q = mainCharSearch.trim().toLowerCase();
-    if (!q) return neekoCandidates;
-    return neekoCandidates.filter((c) => c.name.toLowerCase().includes(q) || c.role.toLowerCase().includes(q));
-  }, [neekoCandidates, mainCharSearch]);
-
-  // Handler de Syndrome du Main Character
-  const handleUseMainCharacterSyndrome = (champId) => {
-    if ((inventory.mainCharacterSyndrome || 0) <= 0 || !champId) return;
-    const targetChamp = findChampionById(champId);
-
-    if (aliveChampions.length >= 6) {
-      onTriggerSwapModal(targetChamp, '👑 Syndrome du Main Character');
-      setActiveModal(null);
-      return;
-    }
-
-    setRunState((prev) => ({
-      ...prev,
-      inventory: {
-        ...prev.inventory,
-        mainCharacterSyndrome: Math.max(0, (prev.inventory.mainCharacterSyndrome || 0) - 1)
-      },
-      roster: prev.roster.some((c) => c.id === targetChamp.id)
-        ? prev.roster
-        : [...prev.roster, { id: targetChamp.id, lives: 1, wins: 0, captured: true }]
-    }));
-
-    registerDexCapture(targetChamp.id);
-    setActionMsg(`👑 Syndrome du Main Character activé : ${targetChamp.name} rejoint ton roster !`);
-    setActiveModal(null);
-  };
-
-  // Handler de Queue de Neeko
-  const handleUseNeekoTail = (champId) => {
-    if ((inventory.neekoTail || 0) <= 0 || !champId) return;
-    const targetChamp = findChampionById(champId);
-
-    if (aliveChampions.length >= 6) {
-      onTriggerSwapModal(targetChamp, '🦊 Queue de Neeko');
-      setActiveModal(null);
-      return;
-    }
-
-    setRunState((prev) => ({
-      ...prev,
-      inventory: { ...prev.inventory, neekoTail: Math.max(0, (prev.inventory.neekoTail || 0) - 1) },
-      roster: prev.roster.some((c) => c.id === targetChamp.id)
-        ? prev.roster
-        : [...prev.roster, { id: targetChamp.id, lives: 1, wins: 0, captured: true }]
-    }));
-
-    registerDexCapture(targetChamp.id);
-    setActionMsg(`🦊 Queue de Neeko activée : ${targetChamp.name} rejoint ton roster !`);
-    setActiveModal(null);
-  };
-
-  // Handler de Boîte de Pandore
-  const handleUsePandoraBox = () => {
-    if ((inventory.pandoraBox || 0) <= 0 || aliveChampions.length === 0) return;
-    const replacementPool = pickRandomDistinct(ALL_CHAMPIONS, aliveChampions.length, excludedPoolIds);
-
-    setRunState((prev) => {
-      let replacementIndex = 0;
-      const nextRoster = prev.roster.map((c) => {
-        if (c.lives <= 0) return c;
-        const newChamp = replacementPool[replacementIndex++] || c;
-        return { ...c, id: newChamp.id, wins: 0 };
-      });
-
-      return {
-        ...prev,
-        inventory: { ...prev.inventory, pandoraBox: Math.max(0, (prev.inventory.pandoraBox || 0) - 1) },
-        roster: nextRoster
-      };
-    });
-
-    replacementPool.forEach((c) => registerDexCapture(c.id));
-    setActionMsg(`📦 Boîte de Pandore activée : Tous les champions vivants du roster ont été rerollés !`);
-    setActiveModal(null);
-  };
-
-  // Handler de Rappel
-  const handleUseRappel = (deadChampId) => {
-    if ((inventory.rappel || 0) <= 0 || !deadChampId) return;
-
-    if (aliveChampions.length >= 6) {
-      const champ = findChampionById(deadChampId);
-      onTriggerSwapModal(champ, '💚 Rappel (Résurrection)');
-      setActiveModal(null);
-      return;
-    }
-
-    setRunState((prev) => ({
-      ...prev,
-      inventory: { ...prev.inventory, rappel: Math.max(0, (prev.inventory.rappel || 0) - 1) },
-      roster: prev.roster.map((c) => (c.id === deadChampId ? { ...c, lives: 1 } : c))
-    }));
-
-    const meta = findChampionById(deadChampId);
-    setActionMsg(`💚 Rappel utilisé : ${meta.name} revient à la vie avec 1 vie !`);
-    setActiveModal(null);
-  };
-
-  // Handler de Reroll 1 pour 1
-  const handleUseReroll = (targetChampId) => {
-    if ((inventory.reroll || 0) <= 0 || !targetChampId) return;
-    const [randomChamp] = pickRandomDistinct(ALL_CHAMPIONS, 1, excludedPoolIds);
-    if (!randomChamp) return;
-
-    setRunState((prev) => ({
-      ...prev,
-      inventory: { ...prev.inventory, reroll: Math.max(0, (prev.inventory.reroll || 0) - 1) },
-      roster: prev.roster.map((c) =>
-        c.id === targetChampId ? { id: randomChamp.id, lives: 1, wins: 0, captured: true } : c
-      )
-    }));
-
-    registerDexCapture(randomChamp.id);
-    const oldMeta = findChampionById(targetChampId);
-    setActionMsg(`𔂂 Reroll utilisé : ${oldMeta.name} a été remplacé par ${randomChamp.name} !`);
-    setActiveModal(null);
-  };
-
-  // Handler d'Échange 2 pour 1
-  const handleUseTrade2for1 = (champIdA, champIdB) => {
-    if ((inventory.trade2for1 || 0) <= 0 || !champIdA || !champIdB || champIdA === champIdB) return;
-    const [randomChamp] = pickRandomDistinct(ALL_CHAMPIONS, 1, excludedPoolIds);
-    if (!randomChamp) return;
-
-    setRunState((prev) => ({
-      ...prev,
-      inventory: { ...prev.inventory, trade2for1: Math.max(0, (prev.inventory.trade2for1 || 0) - 1) },
-      roster: prev.roster
-        .filter((c) => c.id !== champIdA && c.id !== champIdB)
-        .concat({ id: randomChamp.id, lives: 1, wins: 0, captured: true })
-    }));
-
-    registerDexCapture(randomChamp.id);
-    const metaA = findChampionById(champIdA);
-    const metaB = findChampionById(champIdB);
-    setActionMsg(`𔁀 Échange 2 pour 1 : ${metaA.name} et ${metaB.name} sacrifiés pour obtenir ${randomChamp.name} !`);
-    setActiveModal(null);
-  };
-
-  // Handler de Fragments de Champion (3 fragments)
-  const handleRevealFragments = () => {
-    if ((inventory.champFragment || 0) < 3) return;
-    const choices = pickRandomDistinct(ALL_CHAMPIONS, 3, excludedPoolIds);
-    setFragmentChoices(choices);
-  };
-
-  const handlePickFragmentChamp = (champ) => {
-    if (aliveChampions.length >= 6) {
-      onTriggerSwapModal(champ, '🧩 Fragments de Champion');
-      setFragmentChoices([]);
-      setActiveModal(null);
-      return;
-    }
-
-    setRunState((prev) => ({
-      ...prev,
-      inventory: { ...prev.inventory, champFragment: Math.max(0, (prev.inventory.champFragment || 0) - 3) },
-      roster: prev.roster.some((c) => c.id === champ.id)
-        ? prev.roster
-        : [...prev.roster, { id: champ.id, lives: 1, wins: 0, captured: true }]
-    }));
-
-    registerDexCapture(champ.id);
-    setFragmentChoices([]);
-    setActiveModal(null);
-    setActionMsg(`🧩 3 Fragments assemblés : ${champ.name} rejoint ton roster !`);
-  };
-
-  const handleHatchPrismaticEgg = () => {
-    if ((inventory.prismaticEgg || 0) <= 0 || eggProgress < 5) return;
-    const [randomChamp] = pickRandomDistinct(ALL_CHAMPIONS, 1, excludedPoolIds);
-    const bonusItems = [
-      pickWeightedItem(new Set(['prismaticEgg'])),
-      pickWeightedItem(new Set(['prismaticEgg']))
-    ];
-
-    if (randomChamp && aliveChampions.length >= 6) {
-      onTriggerSwapModal(randomChamp, '🥚 Œuf Prismatique', bonusItems);
-      return;
-    }
-
-    setRunState((prev) => {
-      const nextInv = {
-        ...prev.inventory,
-        prismaticEgg: Math.max(0, prev.inventory.prismaticEgg - 1)
-      };
-      bonusItems.forEach((key) => {
-        nextInv[key] = (nextInv[key] || 0) + getItemRewardAmount(key);
-      });
-      const nextRoster =
-        randomChamp && !prev.roster.some((c) => c.id === randomChamp.id)
-          ? [...prev.roster, { id: randomChamp.id, lives: 1, wins: 0, captured: true }]
-          : prev.roster;
-
-      return {
-        ...prev,
-        eggProgress: 0,
-        inventory: nextInv,
-        roster: nextRoster
-      };
-    });
-
-    if (randomChamp) registerDexCapture(randomChamp.id);
-    setActionMsg(
-      `🥚 Œuf Prismatique éclos : ${randomChamp ? randomChamp.name : 'Aucun champion dispo'} + ${bonusItems
-        .map((k) => formatItemRewardLabel(k))
-        .join(' & ')} !`
-    );
-  };
-
-  const handleUseNewStarter = () => {
-    if ((inventory.newStarter || 0) <= 0) return;
-    const choices = pickRandomDistinct(ALL_CHAMPIONS, 3, excludedPoolIds);
-    setStarterChoicePool(choices);
-  };
-
-  const handlePickNewStarter = (champ) => {
-    if (aliveChampions.length >= 6) {
-      onTriggerSwapModal(champ, '🌟 Nouveau Starter');
-      setStarterChoicePool([]);
-      return;
-    }
-
-    setRunState((prev) => ({
-      ...prev,
-      inventory: { ...prev.inventory, newStarter: Math.max(0, prev.inventory.newStarter - 1) },
-      roster: prev.roster.some((c) => c.id === champ.id)
-        ? prev.roster
-        : [...prev.roster, { id: champ.id, lives: 1, wins: 0, captured: true }]
-    }));
-    registerDexCapture(champ.id);
-    setStarterChoicePool([]);
-    setActionMsg(`🌟 Nouveau Starter activé : ${champ.name} rejoint le roster !`);
-  };
-
-  return (
-    <div className="space-y-6">
-      {actionMsg && (
-        <div className="bg-emerald-950/70 border border-emerald-500/50 text-emerald-200 text-xs font-bold p-3.5 rounded-2xl flex items-center justify-between">
-          <span>{actionMsg}</span>
-          <button type="button" onClick={() => setActionMsg('')}>
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
-      <div className="p-4 rounded-2xl border border-amber-400 ring-2 ring-amber-400/60 bg-amber-950/35 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <span className="text-3xl">{antoine.badge}</span>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-black text-sm text-amber-300">{antoine.name}</span>
-              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40">
-                LÉGENDAIRE
-              </span>
-            </div>
-            <p className="text-xs text-slate-300 mt-0.5">{antoine.description}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {ownedItems.map((item) => {
-          const qty = inventory[item.key] || 0;
-          let canUse = false;
-          if (item.key === 'rappel') canUse = deadChampions.length > 0;
-          if (item.key === 'reroll') canUse = aliveChampions.length > 0;
-          if (item.key === 'trade2for1') canUse = aliveChampions.length >= 2;
-          if (item.key === 'champFragment') canUse = qty >= 3;
-          if (item.key === 'neekoTail') canUse = qty >= 1;
-          if (item.key === 'pandoraBox') canUse = qty >= 1 && aliveChampions.length > 0;
-          if (item.key === 'mainCharacterSyndrome') canUse = qty >= 1 && neekoCandidates.length > 0;
-
-          return (
-            <div
-              key={item.key}
-              className={`p-4 rounded-2xl border ${item.border} ${item.bg} flex flex-col justify-between gap-3`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="text-2xl">{item.icon}</span>
-                  <div>
-                    <div className={`font-black text-sm ${item.text}`}>{item.name}</div>
-                    <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
-                      {item.category}
-                    </span>
-                  </div>
-                </div>
-                <span className="text-lg font-black text-white bg-slate-950/80 px-2.5 py-0.5 rounded-xl border border-slate-800">
-                  x{qty}
-                </span>
-              </div>
-              <p className="text-xs text-slate-300/90 leading-relaxed">{item.desc}</p>
-
-              {canUse && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedTargetA('');
-                    setSelectedTargetB('');
-                    setNeekoSelectedChampId(neekoCandidates[0]?.id || '');
-                    setMainCharSelectedChampId(neekoCandidates[0]?.id || '');
-                    setMainCharSearch('');
-                    setFragmentChoices([]);
-                    setActiveModal(item.key);
-                  }}
-                  className={`w-full mt-1 py-2 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase transition-all`}
-                >
-                  Utiliser depuis le sac
-                </button>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* MODAL UTILISATION SYNDROME DU MAIN CHARACTER */}
-      {activeModal === 'mainCharacterSyndrome' && (
-        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
-          <div className={`flex justify-between items-center text-xs font-black uppercase ${theme.accentText}`}>
-            <span>👑 Syndrome du Main Character — Choisis ton Main</span>
-            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <p className="text-xs text-amber-200/90 bg-amber-950/40 border border-amber-500/30 rounded-xl p-2.5">
-            Rappel : Le champion sélectionné doit obligatoirement faire partie des <strong>3 champions les plus maîtrisés</strong> sur ton compte LoL (hors champions déjà morts).
-          </p>
-          <div className="space-y-3">
-            <input
-              type="text"
-              placeholder="Rechercher ton champion Main..."
-              value={mainCharSearch}
-              onChange={(e) => {
-                const val = e.target.value;
-                setMainCharSearch(val);
-                const q = val.trim().toLowerCase();
-                const firstMatch = neekoCandidates.find(
-                  (c) => c.name.toLowerCase().includes(q) || c.role.toLowerCase().includes(q)
-                );
-                if (firstMatch) setMainCharSelectedChampId(firstMatch.id);
-              }}
-              className={`w-full ${theme.subCardBg} border ${theme.subBorder} rounded-xl px-3 py-2 text-xs text-slate-100`}
-            />
-            <select
-              value={mainCharSelectedChampId}
-              onChange={(e) => setMainCharSelectedChampId(e.target.value)}
-              className={`w-full ${theme.subCardBg} border ${theme.subBorder} rounded-xl p-2.5 text-xs text-slate-100 font-bold`}
-            >
-              {filteredMainCharCandidates.map((c) => (
-                <option key={c.id} value={c.id} className="bg-slate-900">
-                  {c.icon} {c.name} ({c.role})
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              disabled={!mainCharSelectedChampId}
-              onClick={() => handleUseMainCharacterSyndrome(mainCharSelectedChampId)}
-              className={`w-full py-2.5 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase disabled:opacity-40`}
-            >
-              Invoquer mon Main dans le Roster
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL UTILISATION QUEUE DE NEEKO */}
-      {activeModal === 'neekoTail' && (
-        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
-          <div className={`flex justify-between items-center text-xs font-black uppercase ${theme.accentText}`}>
-            <span>🦊 Queue de Neeko — Choisis le champion à récupérer</span>
-            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="space-y-3">
-            <select
-              value={neekoSelectedChampId}
-              onChange={(e) => setNeekoSelectedChampId(e.target.value)}
-              className={`w-full ${theme.subCardBg} border ${theme.subBorder} rounded-xl p-2.5 text-xs text-slate-100 font-bold`}
-            >
-              {neekoCandidates.map((c) => (
-                <option key={c.id} value={c.id} className="bg-slate-900">
-                  {c.icon} {c.name} ({c.role})
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              disabled={!neekoSelectedChampId}
-              onClick={() => handleUseNeekoTail(neekoSelectedChampId)}
-              className={`w-full py-2.5 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase disabled:opacity-40`}
-            >
-              Ajouter ce champion au Roster
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL UTILISATION BOÎTE DE PANDORE */}
-      {activeModal === 'pandoraBox' && (
-        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
-          <div className={`flex justify-between items-center text-xs font-black uppercase ${theme.accentText}`}>
-            <span>📦 Boîte de Pandore</span>
-            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <p className="text-xs text-slate-300">
-            Attention : Cela va relancer tous tes champions vivants du roster ({aliveChampions.length}) contre d&apos;autres champions aléatoires.
-          </p>
-          <button
-            type="button"
-            onClick={handleUsePandoraBox}
-            className={`w-full py-2.5 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase`}
-          >
-            Confirmer le Reroll Complet
-          </button>
-        </div>
-      )}
-
-      {/* MODAL UTILISATION RAPPEL */}
-      {activeModal === 'rappel' && (
-        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
-          <div className={`flex justify-between items-center text-xs font-black uppercase ${theme.accentText}`}>
-            <span>💚 Choisis le champion K.O. à ressusciter</span>
-            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {deadChampions.map((c) => {
-              const meta = findChampionById(c.id);
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => handleUseRappel(c.id)}
-                  className={`px-3 py-2 rounded-xl ${theme.subCardBg} border border-red-500/40 text-xs font-bold text-red-200 hover:border-white/50`}
-                >
-                  {meta.icon} {meta.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* MODAL UTILISATION REROLL */}
-      {activeModal === 'reroll' && (
-        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
-          <div className={`flex justify-between items-center text-xs font-black uppercase ${theme.accentText}`}>
-            <span>𔂂 Choisis le champion à remplacer</span>
-            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {aliveChampions.map((c) => {
-              const meta = findChampionById(c.id);
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => handleUseReroll(c.id)}
-                  className={`px-3 py-2 rounded-xl ${theme.subCardBg} border ${theme.subBorder} text-xs font-bold text-slate-200 hover:border-white/50`}
-                >
-                  {meta.icon} {meta.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* MODAL UTILISATION ÉCHANGE 2 POUR 1 */}
-      {activeModal === 'trade2for1' && (
-        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
-          <div className="flex justify-between items-center text-xs font-black uppercase text-slate-200">
-            <span>𔁀 Sélectionne 2 champions à sacrifier</span>
-            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <select
-              value={selectedTargetA}
-              onChange={(e) => setSelectedTargetA(e.target.value)}
-              className={`${theme.subCardBg} border ${theme.subBorder} rounded-xl p-2 text-slate-200 font-bold`}
-            >
-              <option value="" className="bg-slate-900">Champion 1</option>
-              {aliveChampions.map((c) => (
-                <option key={c.id} value={c.id} className="bg-slate-900">
-                  {findChampionById(c.id).name}
-                </option>
-              ))}
-            </select>
-            <select
-              value={selectedTargetB}
-              onChange={(e) => setSelectedTargetB(e.target.value)}
-              className={`${theme.subCardBg} border ${theme.subBorder} rounded-xl p-2 text-slate-200 font-bold`}
-            >
-              <option value="" className="bg-slate-900">Champion 2</option>
-              {aliveChampions
-                .filter((c) => c.id !== selectedTargetA)
-                .map((c) => (
-                  <option key={c.id} value={c.id} className="bg-slate-900">
-                    {findChampionById(c.id).name}
-                  </option>
-                ))}
-            </select>
-          </div>
-          <button
-            type="button"
-            disabled={!selectedTargetA || !selectedTargetB || selectedTargetA === selectedTargetB}
-            onClick={() => handleUseTrade2for1(selectedTargetA, selectedTargetB)}
-            className={`w-full py-2.5 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase disabled:opacity-40`}
-          >
-            Valider l&apos;Échange 2 pour 1
-          </button>
-        </div>
-      )}
-
-      {/* MODAL UTILISATION FRAGMENTS DE CHAMPION */}
-      {activeModal === 'champFragment' && (
-        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
-          <div className="flex justify-between items-center text-xs font-black uppercase text-slate-200">
-            <span>🧩 Assemblage de 3 Fragments de Champion</span>
-            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          {fragmentChoices.length === 0 ? (
-            <button
-              type="button"
-              onClick={handleRevealFragments}
-              className={`w-full py-2.5 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase`}
-            >
-              Consommer 3 fragments &amp; Tirer 3 champions
-            </button>
-          ) : (
-            <div className="flex flex-wrap gap-2 pt-1">
-              {fragmentChoices.map((champ) => (
-                <button
-                  key={champ.id}
-                  type="button"
-                  onClick={() => handlePickFragmentChamp(champ)}
-                  className={`px-3 py-2 rounded-xl border text-xs font-bold ${theme.selectedCard}`}
-                >
-                  {champ.icon} {champ.name}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {(inventory.prismaticEgg || 0) > 0 && (
-        <div className={`${theme.cardBg} border ${theme.border} rounded-2xl p-4 flex items-center justify-between gap-3`}>
-          <div className={`text-xs font-bold ${theme.accentText}`}>
-            🥚 Œuf Prismatique ({eggProgress}/5 rounds) — Éclosion : 1 champion aléatoire + 2 objets
-          </div>
-          <button
-            type="button"
-            disabled={eggProgress < 5}
-            onClick={handleHatchPrismaticEgg}
-            className={`px-4 py-2 rounded-xl text-xs font-black uppercase ${
-              eggProgress >= 5
-                ? theme.primaryBtn
-                : 'bg-black/30 text-slate-500 cursor-not-allowed'
-            }`}
-          >
-            Faire éclore
-          </button>
-        </div>
-      )}
-
-      {(inventory.newStarter || 0) > 0 && (
-        <div className={`${theme.cardBg} border ${theme.border} rounded-2xl p-4 space-y-3`}>
-          <div className={`text-xs font-black uppercase ${theme.accentText}`}>🌟 Nouveau Starter Épique</div>
-          {starterChoicePool.length === 0 ? (
-            <button
-              type="button"
-              onClick={handleUseNewStarter}
-              className={`px-4 py-2 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase`}
-            >
-              Révéler 3 Starters
-            </button>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {starterChoicePool.map((champ) => (
-                <button
-                  key={champ.id}
-                  type="button"
-                  onClick={() => handlePickNewStarter(champ)}
-                  className={`px-3 py-2 rounded-xl border text-xs font-bold ${theme.selectedCard}`}
-                >
-                  {champ.icon} {champ.name}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+        <button
+          type="submit"
+          className={`w-full py-4 ${theme.primaryBtn} font-black text-xs uppercase rounded-2xl shadow-xl transition-all`}
+        >
+          Valider et résoudre le match
+        </button>
+      </form>
+    </>
   );
 }
 
@@ -2750,6 +2030,7 @@ export default function App() {
   const [postMatchLoreEvent, setPostMatchLoreEvent] = useState(null);
   const [postMatchRivalOpen, setPostMatchRivalOpen] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState('');
+  const [restartConfirmOpen, setRestartConfirmOpen] = useState(false);
 
   const [rivalPresentPlayers, setRivalPresentPlayers] = useState(() => PLAYER_PROFILES.filter((p) => p !== activePlayer));
   const [rivalRolledPlayer, setRivalRolledPlayer] = useState('');
@@ -2861,6 +2142,29 @@ export default function App() {
     }));
     registerDexCapture(champId);
   };
+
+  const handleRestartRun = useCallback(() => {
+    const freshRun = createEmptyRunState();
+    setRunState(freshRun);
+    if (activePlayer) {
+      saveProfileRunState(activePlayer, freshRun);
+    }
+    setDexState((prev) => ({
+      ...prev,
+      stats: {
+        ...prev.stats,
+        totalRuns: (prev.stats?.totalRuns || 0) + 1
+      }
+    }));
+    setActiveTab('game');
+    setModalSummary(null);
+    setPendingSwap(null);
+    setPostMatchLoreEvent(null);
+    setPostMatchRivalOpen(false);
+    setRestartConfirmOpen(false);
+    setSaveFeedback('Nouvelle run initialisée : choisis ton Starter !');
+    setTimeout(() => setSaveFeedback(''), 3500);
+  }, [activePlayer]);
 
   const handleFinishGame = (summary, capturedChamp, promoBonusChamp = null) => {
     setModalSummary(summary);
@@ -3158,6 +2462,18 @@ export default function App() {
                   className="hidden"
                 />
               </label>
+
+              {runState.isRunActive && (
+                <button
+                  type="button"
+                  onClick={() => setRestartConfirmOpen(true)}
+                  title="Relancer une run"
+                  className="flex items-center gap-1 bg-red-950/80 hover:bg-red-900/90 border border-red-500/50 rounded-xl px-2.5 py-1 text-xs font-bold text-red-200 transition-all"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-red-400" />
+                  <span className="hidden sm:inline">Relancer une run</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -3282,6 +2598,8 @@ export default function App() {
                 onFinishGame={handleFinishGame}
                 deadChampIdsSet={deadChampIdsSet}
                 theme={theme}
+                onRequestRestartRun={() => setRestartConfirmOpen(true)}
+                onOpenInventory={() => setActiveTab('inventory')}
               />
             )}
 
@@ -3308,6 +2626,45 @@ export default function App() {
           </>
         )}
       </main>
+
+      {restartConfirmOpen && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`max-w-md w-full ${theme.cardBg} border ${theme.border} rounded-3xl p-6 space-y-4 shadow-2xl`}>
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 className="text-base font-black text-white uppercase flex items-center gap-2">
+                <RotateCcw className="w-4 h-4 text-red-400" /> Relancer une run
+              </h3>
+              <button
+                type="button"
+                onClick={() => setRestartConfirmOpen(false)}
+                className="text-slate-400 hover:text-white"
+                aria-label="Fermer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Es-tu sûr de vouloir réinitialiser ta run en cours pour <strong>{activePlayer}</strong> ? Ta progression de run (roster, inventaire, LP et historique) sera remise à zéro.
+            </p>
+            <div className="flex gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setRestartConfirmOpen(false)}
+                className={`flex-1 py-2.5 rounded-xl ${theme.subCardBg} border ${theme.subBorder} text-xs font-bold text-slate-300 hover:text-white`}
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={handleRestartRun}
+                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black uppercase"
+              >
+                Confirmer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {modalSummary && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
