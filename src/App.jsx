@@ -10,7 +10,9 @@ import {
   Target,
   Compass,
   Check,
-  Palette
+  Palette,
+  Download,
+  Upload
 } from 'lucide-react';
 
 // ==========================================
@@ -2585,6 +2587,7 @@ export default function App() {
 
   const [postMatchLoreEvent, setPostMatchLoreEvent] = useState(null);
   const [postMatchRivalOpen, setPostMatchRivalOpen] = useState(false);
+  const [saveFeedback, setSaveFeedback] = useState('');
 
   const [rivalPresentPlayers, setRivalPresentPlayers] = useState(() => PLAYER_PROFILES.filter((p) => p !== activePlayer));
   const [rivalRolledPlayer, setRivalRolledPlayer] = useState('');
@@ -2776,6 +2779,61 @@ export default function App() {
     }
   };
 
+  const handleExportSave = () => {
+    if (!activePlayer) return;
+    const payload = {
+      version: 'nexuslocke_save_v7',
+      player: activePlayer,
+      exportedAt: new Date().toISOString(),
+      runState,
+      dexState
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `nexuslocke_${activePlayer.toLowerCase()}_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    setSaveFeedback(`Sauvegarde de ${activePlayer} téléchargée.`);
+    setTimeout(() => setSaveFeedback(''), 3500);
+  };
+
+  const handleImportSave = (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !activePlayer) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const parsed = JSON.parse(String(event.target?.result || '{}'));
+        const incomingRun = parsed.runState ? normalizeRunState(parsed.runState) : normalizeRunState(parsed);
+        setRunState(incomingRun);
+
+        if (parsed.dexState && typeof parsed.dexState === 'object') {
+          setDexState({
+            champions: parsed.dexState.champions && typeof parsed.dexState.champions === 'object' ? parsed.dexState.champions : {},
+            stats: {
+              totalRuns: Number(parsed.dexState.stats?.totalRuns) || 0,
+              totalWins: Number(parsed.dexState.stats?.totalWins) || 0,
+              maxRoundReached: Number(parsed.dexState.stats?.maxRoundReached) || 0
+            }
+          });
+        }
+
+        setSaveFeedback(`Sauvegarde importée avec succès pour ${activePlayer} !`);
+        setTimeout(() => setSaveFeedback(''), 4000);
+      } catch {
+        setSaveFeedback('Erreur : fichier de sauvegarde JSON invalide.');
+        setTimeout(() => setSaveFeedback(''), 4000);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
   if (!activePlayer) {
     return (
       <div className={`min-h-screen ${theme.pageBg} text-slate-100 flex flex-col items-center justify-center p-6 transition-colors`}>
@@ -2860,8 +2918,39 @@ export default function App() {
             <span className={`font-black ${theme.accentText} text-xs uppercase tracking-wider`}>
               Game #{nextGameNumber} • {getRoundLabel(nextRoundType)}
             </span>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleExportSave}
+                title="Télécharger la sauvegarde (.json)"
+                className={`flex items-center gap-1 ${theme.subCardBg} hover:opacity-90 border ${theme.border} rounded-xl px-2.5 py-1 text-xs font-bold text-slate-100 transition-all`}
+              >
+                <Download className={`w-3.5 h-3.5 ${theme.accentText}`} />
+                <span className="hidden sm:inline">Exporter</span>
+              </button>
+
+              <label
+                title="Importer une sauvegarde (.json)"
+                className={`flex items-center gap-1 ${theme.subCardBg} hover:opacity-90 border ${theme.border} rounded-xl px-2.5 py-1 text-xs font-bold text-slate-100 cursor-pointer transition-all`}
+              >
+                <Upload className={`w-3.5 h-3.5 ${theme.accentText}`} />
+                <span className="hidden sm:inline">Importer</span>
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handleImportSave}
+                  className="hidden"
+                />
+              </label>
+            </div>
           </div>
         </div>
+        {saveFeedback && (
+          <div className={`max-w-6xl mx-auto mt-2 text-xs font-bold ${theme.accentText} text-right`}>
+            {saveFeedback}
+          </div>
+        )}
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto p-4 space-y-6">
