@@ -443,11 +443,11 @@ const ITEM_META = {
     key: 'aegisOfValor',
     name: 'Égide of Valor',
     icon: '🛡️',
-    category: 'Rare',
-    weight: 10,
-    border: 'border-cyan-500',
-    bg: 'bg-cyan-950/30',
-    text: 'text-cyan-300',
+    category: 'Commun',
+    weight: 35,
+    border: 'border-slate-400',
+    bg: 'bg-slate-900/60',
+    text: 'text-slate-300',
     desc: 'Double les LP de base d’une victoire (+40 LP au lieu de +20 LP).'
   },
   masterBall: {
@@ -494,27 +494,49 @@ const ITEM_META = {
     text: 'text-cyan-300',
     desc: 'Acquiert un champion issu du roster d’un allié.'
   },
+  newStarter: {
+    key: 'newStarter',
+    name: 'Nouveau Starter',
+    icon: '🌟',
+    category: 'Rare',
+    weight: 10,
+    border: 'border-cyan-500',
+    bg: 'bg-cyan-950/30',
+    text: 'text-cyan-300',
+    desc: 'Tire 3 nouveaux starters et te permet d’en choisir 1 pour ton roster.'
+  },
   prismaticEgg: {
     key: 'prismaticEgg',
     name: 'Œuf Prismatique',
     icon: '🥚',
     category: 'Épique',
-    weight: 6,
+    weight: 5,
     border: 'border-purple-500 ring-1 ring-purple-400/50',
     bg: 'bg-purple-950/40',
     text: 'text-purple-300',
     desc: 'Éclot après 5 rounds : 1 champion aléatoire (sans choix) + 2 objets aléatoires (hors Œuf).'
   },
-  newStarter: {
-    key: 'newStarter',
-    name: 'Nouveau Starter',
-    icon: '🌟',
+  pandoraBox: {
+    key: 'pandoraBox',
+    name: 'Boîte de Pandore',
+    icon: '📦',
     category: 'Épique',
     weight: 4,
-    border: 'border-amber-400 ring-1 ring-amber-400/50',
+    border: 'border-fuchsia-500 ring-1 ring-fuchsia-400/50',
+    bg: 'bg-fuchsia-950/40',
+    text: 'text-fuchsia-300',
+    desc: 'Relance aléatoirement tous les champions vivants de ton roster sans changer sa taille.'
+  },
+  mainCharacterSyndrome: {
+    key: 'mainCharacterSyndrome',
+    name: 'Syndrome du Main Character',
+    icon: '👑',
+    category: 'Épique',
+    weight: 4,
+    border: 'border-amber-400 ring-1 ring-amber-400/60',
     bg: 'bg-amber-950/40',
     text: 'text-amber-300',
-    desc: 'Tire 3 nouveaux starters et te permet d’en choisir 1 pour ton roster.'
+    desc: 'Permet de choisir 1 champion au choix dans la liste totale (hors champions déjà morts). Ce champion doit faire partie des 3 champions les plus maîtrisés sur le compte LoL.'
   }
 };
 
@@ -609,7 +631,9 @@ function createEmptyRunState() {
       agilityCloak: 0,
       neekoTail: 0,
       prismaticEgg: 0,
-      newStarter: 0
+      newStarter: 0,
+      pandoraBox: 0,
+      mainCharacterSyndrome: 0
     },
     eggProgress: 0,
     consecutiveLosses: 0,
@@ -667,7 +691,9 @@ function normalizeRunState(raw) {
       agilityCloak: Math.max(0, safeInt(inv.agilityCloak, 0)),
       neekoTail: Math.max(0, safeInt(inv.neekoTail, 0)),
       prismaticEgg: Math.max(0, safeInt(inv.prismaticEgg, 0)),
-      newStarter: Math.max(0, safeInt(inv.newStarter, 0))
+      newStarter: Math.max(0, safeInt(inv.newStarter, 0)),
+      pandoraBox: Math.max(0, safeInt(inv.pandoraBox, 0)),
+      mainCharacterSyndrome: Math.max(0, safeInt(inv.mainCharacterSyndrome, 0))
     },
     eggProgress: Math.max(0, safeInt(raw.eggProgress, 0)),
     consecutiveLosses: Math.max(0, safeInt(raw.consecutiveLosses, 0)),
@@ -777,6 +803,15 @@ function pickWeightedItem(excludeKeys = new Set()) {
     random -= item.weight;
   }
   return items[0]?.key || 'superBall';
+}
+
+function getItemRewardAmount(itemKey) {
+  return itemKey === 'champFragment' ? 2 : 1;
+}
+
+function formatItemRewardLabel(itemKey) {
+  const amount = getItemRewardAmount(itemKey);
+  return amount > 1 ? `${ITEM_META[itemKey].name} (x${amount})` : ITEM_META[itemKey].name;
 }
 
 function pickRandomDistinct(pool, count, excludeIds = new Set()) {
@@ -1048,10 +1083,10 @@ function GameFormTab({
 
       const promoItem1 = pickWeightedItem();
       const promoItem2 = pickWeightedItem();
-      nextInventory[promoItem1] = (nextInventory[promoItem1] || 0) + 1;
-      nextInventory[promoItem2] = (nextInventory[promoItem2] || 0) + 1;
+      nextInventory[promoItem1] = (nextInventory[promoItem1] || 0) + getItemRewardAmount(promoItem1);
+      nextInventory[promoItem2] = (nextInventory[promoItem2] || 0) + getItemRewardAmount(promoItem2);
       gainedItems.push(
-        `Récompense Promotion : ${ITEM_META[promoItem1].name} & ${ITEM_META[promoItem2].name}`
+        `Récompense Promotion : ${formatItemRewardLabel(promoItem1)} & ${formatItemRewardLabel(promoItem2)}`
       );
     }
 
@@ -1082,8 +1117,8 @@ function GameFormTab({
       const updatedWins = (c.wins || 0) + 1;
       if (updatedWins % 3 === 0) {
         const rewardKey = pickWeightedItem();
-        nextInventory[rewardKey] = (nextInventory[rewardKey] || 0) + 1;
-        gainedItems.push(`${ITEM_META[rewardKey].name} (3 victoires avec ${activeChamp.name})`);
+        nextInventory[rewardKey] = (nextInventory[rewardKey] || 0) + getItemRewardAmount(rewardKey);
+        gainedItems.push(`${formatItemRewardLabel(rewardKey)} (3 victoires avec ${activeChamp.name})`);
       }
       return { ...c, wins: updatedWins };
     });
@@ -1666,10 +1701,12 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
   const [actionMsg, setActionMsg] = useState('');
 
   // États pour les modals/modes d'utilisation des objets depuis le sac
-  const [activeModal, setActiveModal] = useState(null); // 'rappel' | 'reroll' | 'trade2for1' | 'champFragment' | 'neekoTail' | 'pandoraBox'
+  const [activeModal, setActiveModal] = useState(null); // 'rappel' | 'reroll' | 'trade2for1' | 'champFragment' | 'neekoTail' | 'pandoraBox' | 'mainCharacterSyndrome'
   const [selectedTargetA, setSelectedTargetA] = useState('');
   const [selectedTargetB, setSelectedTargetB] = useState('');
   const [neekoSelectedChampId, setNeekoSelectedChampId] = useState('');
+  const [mainCharSelectedChampId, setMainCharSelectedChampId] = useState('');
+  const [mainCharSearch, setMainCharSearch] = useState('');
   const [fragmentChoices, setFragmentChoices] = useState([]);
 
   const ownedItems = useMemo(
@@ -1690,6 +1727,39 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
   const neekoCandidates = useMemo(() => {
     return ALL_CHAMPIONS.filter((c) => !excludedPoolIds.has(c.id));
   }, [excludedPoolIds]);
+
+  const filteredMainCharCandidates = useMemo(() => {
+    const q = mainCharSearch.trim().toLowerCase();
+    if (!q) return neekoCandidates;
+    return neekoCandidates.filter((c) => c.name.toLowerCase().includes(q) || c.role.toLowerCase().includes(q));
+  }, [neekoCandidates, mainCharSearch]);
+
+  // Handler de Syndrome du Main Character
+  const handleUseMainCharacterSyndrome = (champId) => {
+    if ((inventory.mainCharacterSyndrome || 0) <= 0 || !champId) return;
+    const targetChamp = findChampionById(champId);
+
+    if (aliveChampions.length >= 6) {
+      onTriggerSwapModal(targetChamp, '👑 Syndrome du Main Character');
+      setActiveModal(null);
+      return;
+    }
+
+    setRunState((prev) => ({
+      ...prev,
+      inventory: {
+        ...prev.inventory,
+        mainCharacterSyndrome: Math.max(0, (prev.inventory.mainCharacterSyndrome || 0) - 1)
+      },
+      roster: prev.roster.some((c) => c.id === targetChamp.id)
+        ? prev.roster
+        : [...prev.roster, { id: targetChamp.id, lives: 1, wins: 0, captured: true }]
+    }));
+
+    registerDexCapture(targetChamp.id);
+    setActionMsg(`👑 Syndrome du Main Character activé : ${targetChamp.name} rejoint ton roster !`);
+    setActiveModal(null);
+  };
 
   // Handler de Queue de Neeko
   const handleUseNeekoTail = (champId) => {
@@ -1851,7 +1921,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
         prismaticEgg: Math.max(0, prev.inventory.prismaticEgg - 1)
       };
       bonusItems.forEach((key) => {
-        nextInv[key] = (nextInv[key] || 0) + 1;
+        nextInv[key] = (nextInv[key] || 0) + getItemRewardAmount(key);
       });
       const nextRoster =
         randomChamp && !prev.roster.some((c) => c.id === randomChamp.id)
@@ -1869,7 +1939,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
     if (randomChamp) registerDexCapture(randomChamp.id);
     setActionMsg(
       `🥚 Œuf Prismatique éclos : ${randomChamp ? randomChamp.name : 'Aucun champion dispo'} + ${bonusItems
-        .map((k) => ITEM_META[k].name)
+        .map((k) => formatItemRewardLabel(k))
         .join(' & ')} !`
     );
   };
@@ -1935,6 +2005,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
           if (item.key === 'champFragment') canUse = qty >= 3;
           if (item.key === 'neekoTail') canUse = qty >= 1;
           if (item.key === 'pandoraBox') canUse = qty >= 1 && aliveChampions.length > 0;
+          if (item.key === 'mainCharacterSyndrome') canUse = qty >= 1 && neekoCandidates.length > 0;
 
           return (
             <div
@@ -1964,6 +2035,8 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
                     setSelectedTargetA('');
                     setSelectedTargetB('');
                     setNeekoSelectedChampId(neekoCandidates[0]?.id || '');
+                    setMainCharSelectedChampId(neekoCandidates[0]?.id || '');
+                    setMainCharSearch('');
                     setFragmentChoices([]);
                     setActiveModal(item.key);
                   }}
@@ -1976,6 +2049,57 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
           );
         })}
       </div>
+
+      {/* MODAL UTILISATION SYNDROME DU MAIN CHARACTER */}
+      {activeModal === 'mainCharacterSyndrome' && (
+        <div className={`${theme.cardBg} border ${theme.border} p-4 rounded-2xl space-y-3`}>
+          <div className={`flex justify-between items-center text-xs font-black uppercase ${theme.accentText}`}>
+            <span>👑 Syndrome du Main Character — Choisis ton Main</span>
+            <button type="button" onClick={() => setActiveModal(null)} className="text-slate-400 hover:text-white">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <p className="text-xs text-amber-200/90 bg-amber-950/40 border border-amber-500/30 rounded-xl p-2.5">
+            Rappel : Le champion sélectionné doit obligatoirement faire partie des <strong>3 champions les plus maîtrisés</strong> sur ton compte LoL (hors champions déjà morts).
+          </p>
+          <div className="space-y-3">
+            <input
+              type="text"
+              placeholder="Rechercher ton champion Main..."
+              value={mainCharSearch}
+              onChange={(e) => {
+                const val = e.target.value;
+                setMainCharSearch(val);
+                const q = val.trim().toLowerCase();
+                const firstMatch = neekoCandidates.find(
+                  (c) => c.name.toLowerCase().includes(q) || c.role.toLowerCase().includes(q)
+                );
+                if (firstMatch) setMainCharSelectedChampId(firstMatch.id);
+              }}
+              className={`w-full ${theme.subCardBg} border ${theme.subBorder} rounded-xl px-3 py-2 text-xs text-slate-100`}
+            />
+            <select
+              value={mainCharSelectedChampId}
+              onChange={(e) => setMainCharSelectedChampId(e.target.value)}
+              className={`w-full ${theme.subCardBg} border ${theme.subBorder} rounded-xl p-2.5 text-xs text-slate-100 font-bold`}
+            >
+              {filteredMainCharCandidates.map((c) => (
+                <option key={c.id} value={c.id} className="bg-slate-900">
+                  {c.icon} {c.name} ({c.role})
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={!mainCharSelectedChampId}
+              onClick={() => handleUseMainCharacterSyndrome(mainCharSelectedChampId)}
+              className={`w-full py-2.5 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase disabled:opacity-40`}
+            >
+              Invoquer mon Main dans le Roster
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* MODAL UTILISATION QUEUE DE NEEKO */}
       {activeModal === 'neekoTail' && (
@@ -2539,11 +2663,11 @@ function RulesTab({ theme }) {
       </div>
 
       <div className={`border-t ${theme.subBorder} pt-4 space-y-2`}>
-        <h3 className={`text-sm font-black uppercase ${theme.accentText}`}>Taux de Drop des Objets (70% / 25% / 5%)</h3>
+        <h3 className={`text-sm font-black uppercase ${theme.accentText}`}>Round Arène (Promotion) &amp; Récompenses</h3>
         <ul className="list-disc pl-5 space-y-1">
-          <li><strong>Objets Communs (70% total) :</strong> Super Ball, Fragment de Champion, Échange 2 pour 1, Cape d’Agilité.</li>
-          <li><strong>Objets Rares (25% total — 5% exact chacun) :</strong> Égide of Valor, Master Ball, Rappel, Reroll 1 pour 1, Queue de Neeko.</li>
-          <li><strong>Objets Épiques (5% total) :</strong> Œuf Prismatique (3%) et Nouveau Starter (2%).</li>
+          <li><strong>Déclenchement :</strong> Dès que vous atteignez le plafond de <strong>100 LP</strong>, le prochain round devient automatiquement un <strong>Round Arène (Promotion)</strong> (cumulable avec un Round Capture si les cycles coïncident).</li>
+          <li><strong>Récompenses de Victoire :</strong> Vous montez immédiatement au <strong>rang supérieur</strong> (remise à 0 LP) et vous recevez <strong>2 objets aléatoires</strong> ainsi que <strong>1 champion aléatoire offert</strong> directement ajouté à votre roster (avec échange si vous êtes déjà à 6/6).</li>
+          <li><strong>En cas de Défaite :</strong> Votre champion joué meurt définitivement et vous redescendez à <strong>80 LP</strong> (il faudra regagner un match standard pour retenter l’Arène).</li>
         </ul>
       </div>
 
@@ -2553,6 +2677,44 @@ function RulesTab({ theme }) {
           <li><strong>Événements Lore (#5, #15, #25...) :</strong> Choix narratifs à 2 options offrant consommables ou bonus.</li>
           <li><strong>Rounds Rival (#10, #20, #30...) :</strong> Duel 1v1 avec un ami présent tiré au sort. Ton champion survit même en cas de défaite.</li>
         </ul>
+      </div>
+
+      <div className={`border-t ${theme.subBorder} pt-4 space-y-3`}>
+        <h3 className={`text-sm font-black uppercase ${theme.accentText}`}>Objets &amp; Raretés</h3>
+        <ul className="list-disc pl-5 space-y-1">
+          <li><strong>Taux de drop par rareté :</strong> 70% Objets Communs • 25% Objets Rares • 5% Objets Épiques.</li>
+        </ul>
+
+        <div className="space-y-2 pt-1">
+          <div className="font-black text-slate-200 uppercase text-[11px]">Objets Communs (70%)</div>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>Super Ball : 60% de chances de capturer la cible choisie lors d’un round Capture.</li>
+            <li>Fragment de Champion : Obtenus 2 par 2 ; 3 fragments permettent de choisir 1 champion parmi 3.</li>
+            <li>Échange 2 pour 1 : Échange 2 champions vivants contre 1 champion aléatoire.</li>
+            <li>Cape d’Agilité : Ajoute 1 champion allié dans le pool de capture (bloque les Balls).</li>
+            <li>Égide of Valor : Double les LP de base d’une victoire (+40 LP au lieu de +20 LP).</li>
+          </ul>
+        </div>
+
+        <div className="space-y-2 pt-1">
+          <div className="font-black text-cyan-300 uppercase text-[11px]">Objets Rares (25%)</div>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>Master Ball : Capture garantie (100%) de la cible choisie sur une victoire en round Capture.</li>
+            <li>Rappel : Ramène un champion K.O. à la vie.</li>
+            <li>Reroll 1 pour 1 : Échange 1 champion de ton roster contre 1 autre champion aléatoire.</li>
+            <li>Queue de Neeko : Acquiert un champion issu du roster d’un allié.</li>
+            <li>Nouveau Starter : Tire 3 nouveaux starters et te permet d’en choisir 1 pour ton roster.</li>
+          </ul>
+        </div>
+
+        <div className="space-y-2 pt-1">
+          <div className="font-black text-purple-300 uppercase text-[11px]">Objets Épiques (5%)</div>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>Œuf Prismatique : Éclot après 5 rounds et octroie 1 champion aléatoire (sans choix) + 2 objets aléatoires (hors Œuf).</li>
+            <li>Boîte de Pandore : Relance aléatoirement tous les champions vivants de ton roster sans changer sa taille.</li>
+            <li>Syndrome du Main Character : Permet d’ajouter 1 champion de son choix dans la liste totale (hors champions déjà morts). Ce champion doit faire partie des 3 champions les plus maîtrisés sur le compte LoL.</li>
+          </ul>
+        </div>
       </div>
     </div>
   );
@@ -2770,10 +2932,10 @@ export default function App() {
         ...prev,
         inventory: {
           ...prev.inventory,
-          [bonusItemKey]: (prev.inventory[bonusItemKey] || 0) + 1
+          [bonusItemKey]: (prev.inventory[bonusItemKey] || 0) + getItemRewardAmount(bonusItemKey)
         }
       }));
-      setRivalOutcomeMsg(`🏆 Victoire contre ${rivalRolledPlayer} ! Vous gagnez : ${ITEM_META[bonusItemKey].name}`);
+      setRivalOutcomeMsg(`🏆 Victoire contre ${rivalRolledPlayer} ! Vous gagnez : ${formatItemRewardLabel(bonusItemKey)}`);
     } else {
       setRivalOutcomeMsg(`⚔️ Défaite contre ${rivalRolledPlayer}. Votre champion survit sans subir de blessure !`);
     }
@@ -2809,22 +2971,75 @@ export default function App() {
     reader.onload = (event) => {
       try {
         const parsed = JSON.parse(String(event.target?.result || '{}'));
-        const incomingRun = parsed.runState ? normalizeRunState(parsed.runState) : normalizeRunState(parsed);
-        setRunState(incomingRun);
-
-        if (parsed.dexState && typeof parsed.dexState === 'object') {
-          setDexState({
-            champions: parsed.dexState.champions && typeof parsed.dexState.champions === 'object' ? parsed.dexState.champions : {},
-            stats: {
-              totalRuns: Number(parsed.dexState.stats?.totalRuns) || 0,
-              totalWins: Number(parsed.dexState.stats?.totalWins) || 0,
-              maxRoundReached: Number(parsed.dexState.stats?.maxRoundReached) || 0
-            }
-          });
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error('Format JSON non reconnu');
         }
 
-        setSaveFeedback(`Sauvegarde importée avec succès pour ${activePlayer} !`);
-        setTimeout(() => setSaveFeedback(''), 4000);
+        // Détection intelligente des anciens et nouveaux formats de sauvegarde
+        let rawRun = null;
+        let rawDex = null;
+
+        if (parsed.runState && typeof parsed.runState === 'object') {
+          rawRun = parsed.runState;
+          rawDex = parsed.dexState || parsed.dex;
+        } else if (parsed.currentRun && typeof parsed.currentRun === 'object') {
+          rawRun = parsed.currentRun;
+          rawDex = parsed.dex || parsed.dexState;
+        } else if (parsed[activePlayer] && typeof parsed[activePlayer] === 'object') {
+          const profileEntry = parsed[activePlayer];
+          rawRun = profileEntry.runState || profileEntry.currentRun || profileEntry;
+          rawDex = profileEntry.dexState || profileEntry.dex;
+        } else if (parsed.profiles && parsed.profiles[activePlayer]) {
+          const profileEntry = parsed.profiles[activePlayer];
+          rawRun = profileEntry.runState || profileEntry.currentRun || profileEntry;
+          rawDex = profileEntry.dexState || profileEntry.dex;
+        } else if (Array.isArray(parsed.roster) || Array.isArray(parsed.games) || 'isRunActive' in parsed) {
+          rawRun = parsed;
+          rawDex = parsed.dexState || parsed.dex;
+        } else {
+          // Recherche d'un profil valide dans l'objet racine si le nom du fichier/profil diffère
+          const firstProfileKey = Object.keys(parsed).find(
+            (k) => parsed[k] && typeof parsed[k] === 'object' && (Array.isArray(parsed[k].roster) || parsed[k].runState)
+          );
+          if (firstProfileKey) {
+            const entry = parsed[firstProfileKey];
+            rawRun = entry.runState || entry;
+            rawDex = entry.dexState || entry.dex;
+          }
+        }
+
+        if (!rawRun) {
+          setSaveFeedback('Erreur : aucune donnée de run trouvée dans ce fichier.');
+          setTimeout(() => setSaveFeedback(''), 4500);
+          return;
+        }
+
+        // Si des champions sont présents dans le roster importé, on force isRunActive à true
+        const normalizedRun = normalizeRunState({
+          ...rawRun,
+          isRunActive: rawRun.isRunActive !== undefined ? Boolean(rawRun.isRunActive) : (rawRun.roster?.length || 0) > 0
+        });
+
+        setRunState(normalizedRun);
+        saveProfileRunState(activePlayer, normalizedRun);
+
+        if (rawDex && typeof rawDex === 'object') {
+          const normalizedDex = {
+            champions: rawDex.champions && typeof rawDex.champions === 'object' ? rawDex.champions : {},
+            stats: {
+              totalRuns: Number(rawDex.stats?.totalRuns) || 0,
+              totalWins: Number(rawDex.stats?.totalWins) || 0,
+              maxRoundReached: Number(rawDex.stats?.maxRoundReached) || 0
+            }
+          };
+          setDexState(normalizedDex);
+          saveProfileDex(activePlayer, normalizedDex);
+        }
+
+        setSaveFeedback(
+          `Sauvegarde restaurée pour ${activePlayer} (${normalizedRun.roster.length} champions, Game #${normalizedRun.games.length + 1}) !`
+        );
+        setTimeout(() => setSaveFeedback(''), 5000);
       } catch {
         setSaveFeedback('Erreur : fichier de sauvegarde JSON invalide.');
         setTimeout(() => setSaveFeedback(''), 4000);
