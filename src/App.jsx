@@ -1143,14 +1143,13 @@ function GameFormTab({
       return { ...c, wins: updatedWins };
     });
 
-    if (killedEnemies.length === 5 && isWin) {
-      nextInventory.masterBall += 1;
-      gainedItems.push('Master Ball (Équipe ennemie éliminée en Victoire)');
-      registerDexCapture(selectedChampId, true);
-    } else {
-      registerDexMatchResult(selectedChampId, isWin);
-    }
+   registerDexMatchResult(isWin, nextGameNumber);
 
+if (killedEnemies.length === 5 && isWin) {
+  nextInventory.masterBall += 1;
+  gainedItems.push('Master Ball (Équipe ennemie éliminée en Victoire)');
+  registerDexCapture(selectedChampId, true);
+}
     // CAPTURE : Actif en round capture OU si une Ball / Cape est utilisée en round standard victorieux
     const isBallOrCloakUsed = selectedBall !== 'none' || useAgilityCloak;
     const canAttemptCapture = isWin && (isCaptureEligible || isBallOrCloakUsed);
@@ -3139,15 +3138,19 @@ setCloudGameStateUserId(userId);
     });
   }, []);
 
-  const registerDexMatchResult = useCallback((champId, isWin) => {
-    setDexState((prev) => ({
-      ...prev,
-      stats: {
-        ...prev.stats,
-        totalWins: (prev.stats?.totalWins || 0) + (isWin ? 1 : 0)
-      }
-    }));
-  }, []);
+const registerDexMatchResult = useCallback((isWin, roundNumber) => {
+  setDexState((prev) => ({
+    ...prev,
+    stats: {
+      ...prev.stats,
+      totalWins: (prev.stats?.totalWins || 0) + (isWin ? 1 : 0),
+      maxRoundReached: Math.max(
+        prev.stats?.maxRoundReached || 0,
+        roundNumber || 0
+      ),
+    },
+  }));
+}, []);
 
   const deadChampIdsSet = useMemo(() => {
     return new Set(runState.roster.filter((c) => c.lives <= 0).map((c) => c.id));
