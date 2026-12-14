@@ -3699,10 +3699,10 @@ if (authSession && authProfile && cloudGameStateError) {
                     <div className="font-black text-sm text-white">{c.name}</div>
                     <div className={`text-[10px] font-bold ${theme.accentText} uppercase`}>{c.role}</div>
                   </div>
-                </button>  );
-})}
-    
+                </button>  
+              );
               ))}
+              
             </div>
           </div>
         ) : (
