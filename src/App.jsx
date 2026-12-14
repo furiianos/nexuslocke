@@ -2985,6 +2985,7 @@ setAuthUsername('');
   const [dexState, setDexState] = useState(() => loadProfileDex(activePlayer));
   const [cloudGameStateReady, setCloudGameStateReady] = useState(false);
 const [cloudGameStateError, setCloudGameStateError] = useState('');
+  const [cloudGameStateUserId, setCloudGameStateUserId] = useState(null);
   const [activeTab, setActiveTab] = useState('game');
 
   const [modalSummary, setModalSummary] = useState(null);
@@ -3010,15 +3011,17 @@ useEffect(() => {
   const userId = authSession?.user?.id;
 
   if (!userId) {
-    setCloudGameStateReady(false);
-    return;
-  }
+  setCloudGameStateReady(false);
+  setCloudGameStateUserId(null);
+  return;
+}
 
   let cancelled = false;
 
   const loadCloudGameState = async () => {
     setCloudGameStateReady(false);
     setCloudGameStateError('');
+    setCloudGameStateUserId(null);
 
     try {
       const { data, error } = await getMyGameState(userId);
@@ -3027,7 +3030,8 @@ useEffect(() => {
       if (cancelled) return;
 
       if (data) {
-        setRunState(normalizeRunState(data.run_state || {}));
+        setRunState(normalizeRunState(data.run_state || {}))
+          setCloudGameStateUserId(userId);
 
         const rawDex = data.dex_state || {};
 
@@ -3064,15 +3068,42 @@ useEffect(() => {
   };
 }, [authSession?.user?.id]);
 
-  useEffect(() => {
-    if (!activePlayer) return;
-    saveProfileRunState(activePlayer, runState);
-  }, [activePlayer, runState]);
+ useEffect(() => {
+  const userId = authSession?.user?.id;
 
-  useEffect(() => {
-    if (!activePlayer) return;
-    saveProfileDex(activePlayer, dexState);
-  }, [activePlayer, dexState]);
+  if (
+    !userId ||
+    !cloudGameStateReady ||
+    cloudGameStateUserId !== userId ||
+    cloudGameStateError
+  ) {
+    return;
+  }
+
+  const timeoutId = setTimeout(async () => {
+    try {
+      const { error } = await saveMyGameState({
+        userId,
+        runState,
+        dexState,
+      });
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('Erreur de sauvegarde cloud :', error);
+      setSaveFeedback('Erreur lors de la sauvegarde cloud.');
+    }
+  }, 700);
+
+  return () => clearTimeout(timeoutId);
+}, [
+  authSession?.user?.id,
+  cloudGameStateReady,
+  cloudGameStateUserId,
+  cloudGameStateError,
+  runState,
+  dexState,
+]);
 
   const registerDexCapture = useCallback((champId, isAce = false) => {
     setDexState((prev) => {
