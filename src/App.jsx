@@ -2072,7 +2072,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
           <span>{actionMsg}</span>
           <button type="button" onClick={() => setActionMsg('')}>
             <X className="w-4 h-4" />
-      
+        </button>
         </div>
       )}
 
@@ -2138,7 +2138,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
               className={`px-4 py-2 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase`}
             >
               Révéler 3 Champions
-        
+          </button>
           ) : (
             <div className="flex flex-wrap gap-2">
               {fragmentChoicePool.map((champ) => (
@@ -2149,6 +2149,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
                   className={`px-3 py-2 rounded-xl ${theme.subCardBg} border ${theme.border} text-xs font-bold text-white hover:opacity-90`}
                 >
                   {champ.icon} {champ.name}
+                  
             
               ))}
             </div>
@@ -2184,7 +2185,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
                 className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase"
               >
                 Ressusciter
-          
+           </button>
             </div>
           )}
         </div>
@@ -2215,7 +2216,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
               className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase"
             >
               Relancer ce champion
-        
+         </button>
           </div>
         </div>
       )}
@@ -2262,7 +2263,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
               className={`px-4 py-2 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase`}
             >
               Échanger contre 1 aléatoire
-        
+         </button>
           </div>
         </div>
       )}
@@ -2289,7 +2290,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
               className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase"
             >
               Copier le champion allié
-        
+          </button>
           </div>
         </div>
       )}
@@ -2311,7 +2312,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
             }`}
           >
             Faire éclore
-      
+        </button>
         </div>
       )}
 
@@ -2326,7 +2327,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
               className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase"
             >
               Révéler 3 Starters
-        
+          </button>
           ) : (
             <div className="flex flex-wrap gap-2">
               {starterChoicePool.map((champ) => (
@@ -2356,7 +2357,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
             className="px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black text-xs uppercase"
           >
             Ouvrir la Boîte
-      
+        </button>
         </div>
       )}
 
@@ -2394,7 +2395,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
               className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-xs uppercase"
             >
               Recruter ce Main
-        
+          </button>
           </div>
         </div>
       )}
