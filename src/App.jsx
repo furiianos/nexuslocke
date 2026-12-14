@@ -3472,6 +3472,31 @@ if (authSession && !authProfileReady) {
     </div>
   );
 }
+  if (authSession && authProfile && !cloudGameStateReady && !cloudGameStateError) {
+  return (
+    <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
+      <p>Chargement de ta sauvegarde cloud...</p>
+    </div>
+  );
+}
+
+if (authSession && authProfile && cloudGameStateError) {
+  return (
+    <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
+      <div className="max-w-md w-full bg-slate-900 border border-red-500/40 rounded-3xl p-8 space-y-4 text-center">
+        <h1 className="text-2xl font-black">Sauvegarde inaccessible</h1>
+        <p className="text-sm text-red-300">{cloudGameStateError}</p>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full rounded-xl bg-cyan-700 p-3 font-black"
+        >
+          Retour à la connexion
+        </button>
+      </div>
+    </div>
+  );
+}
     if (authSession && authProfileReady && !authProfile) {
     return (
       <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
