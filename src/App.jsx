@@ -1274,17 +1274,17 @@ if (killedEnemies.length === 5 && isWin) {
                   type="button"
                   onClick={onOpenInventory}
                   className={`flex-1 py-2.5 px-4 rounded-xl ${theme.subCardBg} border ${theme.border} text-xs font-black uppercase text-cyan-300 hover:opacity-90`}
-                >
+                               >
                   Aller à l&apos;Inventaire (Rappel)
-            
+                </button>
               )}
               <button
                 type="button"
                 onClick={onRequestRestartRun}
                 className="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black uppercase"
-              >
+                           >
                 Relancer une run
-          
+              </button>
             </div>
           </div>
         </div>
