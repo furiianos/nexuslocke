@@ -1326,11 +1326,10 @@ if (killedEnemies.length === 5 && isWin) {
                   }`}
                 >
                   <ChampionPortrait champion={meta} sizeClass="w-10 h-10" textClass="text-xl" />
-                  <span className="text-[11px] font-bold truncate w-full text-slate-100">{meta.name}</span>
-                  <span className={`text-[9px] font-bold ${diso.isDisobedient ? 'text-red-400 font-black' : 'text-slate-400'}`}>
+                   <span className={`text-[9px] font-bold ${diso.isDisobedient ? 'text-red-400 font-black' : 'text-slate-400'}`}>
                     {diso.isDisobedient ? 'DÉSOBÉIT' : `${diso.count}/${diso.windowSize} réc.`}
                   </span>
-            
+                </button>
               );
             })}
           </div>
@@ -1348,8 +1347,8 @@ if (killedEnemies.length === 5 && isWin) {
                   ? 'bg-emerald-950/80 border-emerald-400 text-emerald-300'
                   : `${theme.subCardBg} ${theme.subBorder} text-slate-400`
               }`}
-            >
-              Victoire {isStreakBonusEligible ? '(+20 LP Bonus)' : ''}
+                          Victoire {isStreakBonusEligible ? '(+20 LP Bonus)' : ''}
+            </button>
         
             <button
               type="button"
@@ -1366,8 +1365,8 @@ if (killedEnemies.length === 5 && isWin) {
                   : `${theme.subCardBg} ${theme.subBorder} text-slate-400`
               }`}
             >
-              Défaite
-        
+               Défaite
+            </button>
           </div>
         </div>
 
