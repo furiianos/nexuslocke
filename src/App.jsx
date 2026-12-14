@@ -2983,6 +2983,8 @@ setAuthUsername('');
 
   const [runState, setRunState] = useState(() => loadProfileRunState(activePlayer));
   const [dexState, setDexState] = useState(() => loadProfileDex(activePlayer));
+  const [cloudGameStateReady, setCloudGameStateReady] = useState(false);
+const [cloudGameStateError, setCloudGameStateError] = useState('');
   const [activeTab, setActiveTab] = useState('game');
 
   const [modalSummary, setModalSummary] = useState(null);
@@ -2998,12 +3000,69 @@ setAuthUsername('');
   const [rivalOutcomeMsg, setRivalOutcomeMsg] = useState('');
 
   useEffect(() => {
-    if (!activePlayer) return;
-    writeStorageItem(ACTIVE_PROFILE_KEY, activePlayer);
-    setRunState(loadProfileRunState(activePlayer));
-    setDexState(loadProfileDex(activePlayer));
-    setRivalPresentPlayers(PLAYER_PROFILES.filter((p) => p !== activePlayer));
-  }, [activePlayer]);
+  if (!activePlayer) return;
+
+  writeStorageItem(ACTIVE_PROFILE_KEY, activePlayer);
+  setRivalPresentPlayers(PLAYER_PROFILES.filter((p) => p !== activePlayer));
+}, [activePlayer]);
+
+useEffect(() => {
+  const userId = authSession?.user?.id;
+
+  if (!userId) {
+    setCloudGameStateReady(false);
+    return;
+  }
+
+  let cancelled = false;
+
+  const loadCloudGameState = async () => {
+    setCloudGameStateReady(false);
+    setCloudGameStateError('');
+
+    try {
+      const { data, error } = await getMyGameState(userId);
+
+      if (error) throw error;
+      if (cancelled) return;
+
+      if (data) {
+        setRunState(normalizeRunState(data.run_state || {}));
+
+        const rawDex = data.dex_state || {};
+
+        setDexState({
+          champions: rawDex.champions && typeof rawDex.champions === 'object'
+            ? rawDex.champions
+            : {},
+          stats: {
+            totalRuns: Number(rawDex.stats?.totalRuns) || 0,
+            totalWins: Number(rawDex.stats?.totalWins) || 0,
+            maxRoundReached: Number(rawDex.stats?.maxRoundReached) || 0
+          }
+        });
+      } else {
+        setRunState(createEmptyRunState());
+        setDexState(createEmptyDexState());
+      }
+    } catch (error) {
+      if (cancelled) return;
+
+      console.error('Erreur de chargement cloud :', error);
+      setCloudGameStateError(
+        error.message || 'Impossible de charger ta sauvegarde cloud.'
+      );
+    } finally {
+      if (!cancelled) setCloudGameStateReady(true);
+    }
+  };
+
+  loadCloudGameState();
+
+  return () => {
+    cancelled = true;
+  };
+}, [authSession?.user?.id]);
 
   useEffect(() => {
     if (!activePlayer) return;
