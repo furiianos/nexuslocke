@@ -2900,7 +2900,8 @@ setActivePlayer(data?.username || null);
     setAuthLoading(true);
 
     try {
-      const username = await setMyUsername(authUsername);
+      const { data: username, error } = await setMyUsername(authUsername);
+if (error) throw error;
 
       setAuthProfile((previous) => ({
         ...previous,
