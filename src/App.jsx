@@ -2825,6 +2825,101 @@ const [authLoading, setAuthLoading] = useState(false);
     };
   }, [authSession]);
 
+  
+  const handleEmailLogin = async () => {
+    setAuthError('');
+    setAuthMessage('');
+    setAuthLoading(true);
+
+    try {
+      const { error } = await signInWithEmail({
+        email: authEmail.trim(),
+        password: authPassword,
+      });
+
+      if (error) throw error;
+    } catch (error) {
+      setAuthError(error.message || 'Connexion impossible.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleEmailSignup = async () => {
+    setAuthError('');
+    setAuthMessage('');
+    setAuthLoading(true);
+
+    try {
+      const { data, error } = await signUpWithEmail({
+        email: authEmail.trim(),
+        password: authPassword,
+        username: authUsername.trim(),
+      });
+
+      if (error) throw error;
+
+      if (!data.session) {
+        setAuthMessage(
+          'Inscription réussie ! Vérifie ta boîte mail pour confirmer ton adresse avant de te connecter.'
+        );
+      } else {
+        setAuthMessage('Compte créé avec succès !');
+      }
+    } catch (error) {
+      setAuthError(error.message || 'Inscription impossible.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setAuthError('');
+    setAuthMessage('');
+
+    try {
+      const { error } = await signInWithGoogle();
+      if (error) throw error;
+    } catch (error) {
+      setAuthError(error.message || 'Connexion Google impossible.');
+    }
+  };
+
+  const handleUsernameSave = async () => {
+    setAuthError('');
+    setAuthMessage('');
+    setAuthLoading(true);
+
+    try {
+      const username = await setMyUsername(authUsername);
+
+      setAuthProfile((previous) => ({
+        ...previous,
+        username,
+      }));
+
+      setAuthMessage('Ton pseudo est enregistré !');
+    } catch (error) {
+      setAuthError(error.message || 'Impossible d’enregistrer ce pseudo.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    setAuthError('');
+
+    try {
+      const { error } = await signOut();
+      if (error) throw error;
+
+      setAuthProfile(null);
+      setAuthUsername('');
+    } catch (error) {
+      setAuthError(error.message || 'Déconnexion impossible.');
+    }
+  };
+
   useEffect(() => {
     if (!isCloudConfigured || !supabase) {
       setAuthReady(true);
