@@ -11,8 +11,6 @@ import {
   Compass,
   Check,
   Palette,
-  Download,
-  Upload,
   RotateCcw
 } from 'lucide-react';
 import { 
@@ -658,16 +656,19 @@ function createEmptyRunState() {
   };
 }
 
+
 function createEmptyDexState() {
   return {
     champions: {},
     stats: {
       totalRuns: 0,
       totalWins: 0,
-      maxRoundReached: 0
+      maxRoundReached: 0,
+      maxLp: 0
     }
   };
 }
+
 
 function normalizeRunState(raw) {
   const base = createEmptyRunState();
@@ -749,7 +750,8 @@ function loadProfileDex(playerName) {
       stats: {
         totalRuns: Number(parsed.stats?.totalRuns) || 0,
         totalWins: Number(parsed.stats?.totalWins) || 0,
-        maxRoundReached: Number(parsed.stats?.maxRoundReached) || 0
+      maxRoundReached: Number(parsed.stats?.maxRoundReached) || 0,
+      maxLp: Number(parsed.stats?.maxLp) || 0
       }
     };
   } catch {
@@ -3323,6 +3325,7 @@ useEffect(() => {
       totalRuns: Number(rawDex.stats?.totalRuns) || 0,
       totalWins: Number(rawDex.stats?.totalWins) || 0,
       maxRoundReached: Number(rawDex.stats?.maxRoundReached) || 0,
+      maxLp: Number(rawDex.stats?.maxLp) || 0,
     },
   });
 } else {
@@ -3394,7 +3397,29 @@ setCloudGameStateUserId(userId);
   dexState,
 ]);
 
-  const registerDexCapture = useCallback((champId, isAce = false) => {
+ // Fin du useEffect de sauvegarde cloud précédent
+
+useEffect(() => {
+  if (!cloudGameStateReady) return;
+
+  const currentLp = Number(runState.lp) || 0;
+
+  setDexState((prev) => {
+    const previousMax = Number(prev.stats?.maxLp) || 0;
+
+    if (currentLp <= previousMax) return prev;
+
+    return {
+      ...prev,
+      stats: {
+        ...prev.stats,
+        maxLp: currentLp
+      }
+    };
+  });
+}, [runState.lp, cloudGameStateReady]);
+
+const registerDexCapture = useCallback((champId, isAce = false) => {
     setDexState((prev) => {
       const current = prev.champions[champId] || { captures: 0, aceCount: 0 };
       return {
@@ -3589,114 +3614,7 @@ setRunState(freshRun);
     }
   };
 
-  const handleExportSave = () => {
-    if (!activePlayer) return;
-    const payload = {
-      version: 'nexuslocke_save_v7',
-      player: activePlayer,
-      exportedAt: new Date().toISOString(),
-      runState,
-      dexState
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `nexuslocke_${activePlayer.toLowerCase()}_${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    setSaveFeedback(`Sauvegarde de ${activePlayer} téléchargée.`);
-    setTimeout(() => setSaveFeedback(''), 3500);
-  };
-
-  const handleImportSave = (e) => {
-    const file = e.target.files?.[0];
-    if (!file || !activePlayer) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      try {
-        const parsed = JSON.parse(String(event.target?.result || '{}'));
-        if (!parsed || typeof parsed !== 'object') {
-          throw new Error('Format JSON non reconnu');
-        }
-
-        // Détection intelligente des anciens et nouveaux formats de sauvegarde
-        let rawRun = null;
-        let rawDex = null;
-
-        if (parsed.runState && typeof parsed.runState === 'object') {
-          rawRun = parsed.runState;
-          rawDex = parsed.dexState || parsed.dex;
-        } else if (parsed.currentRun && typeof parsed.currentRun === 'object') {
-          rawRun = parsed.currentRun;
-          rawDex = parsed.dex || parsed.dexState;
-        } else if (parsed[activePlayer] && typeof parsed[activePlayer] === 'object') {
-          const profileEntry = parsed[activePlayer];
-          rawRun = profileEntry.runState || profileEntry.currentRun || profileEntry;
-          rawDex = profileEntry.dexState || profileEntry.dex;
-        } else if (parsed.profiles && parsed.profiles[activePlayer]) {
-          const profileEntry = parsed.profiles[activePlayer];
-          rawRun = profileEntry.runState || profileEntry.currentRun || profileEntry;
-          rawDex = profileEntry.dexState || profileEntry.dex;
-        } else if (Array.isArray(parsed.roster) || Array.isArray(parsed.games) || 'isRunActive' in parsed) {
-          rawRun = parsed;
-          rawDex = parsed.dexState || parsed.dex;
-        } else {
-          // Recherche d'un profil valide dans l'objet racine si le nom du fichier/profil diffère
-          const firstProfileKey = Object.keys(parsed).find(
-            (k) => parsed[k] && typeof parsed[k] === 'object' && (Array.isArray(parsed[k].roster) || parsed[k].runState)
-          );
-          if (firstProfileKey) {
-            const entry = parsed[firstProfileKey];
-            rawRun = entry.runState || entry;
-            rawDex = entry.dexState || entry.dex;
-          }
-        }
-
-        if (!rawRun) {
-          setSaveFeedback('Erreur : aucune donnée de run trouvée dans ce fichier.');
-          setTimeout(() => setSaveFeedback(''), 4500);
-          return;
-        }
-
-        // Si des champions sont présents dans le roster importé, on force isRunActive à true
-        const normalizedRun = normalizeRunState({
-          ...rawRun,
-          isRunActive: rawRun.isRunActive !== undefined ? Boolean(rawRun.isRunActive) : (rawRun.roster?.length || 0) > 0
-        });
-
-       setRunState(normalizedRun);
-
-        if (rawDex && typeof rawDex === 'object') {
-          const normalizedDex = {
-            champions: rawDex.champions && typeof rawDex.champions === 'object' ? rawDex.champions : {},
-            stats: {
-              totalRuns: Number(rawDex.stats?.totalRuns) || 0,
-              totalWins: Number(rawDex.stats?.totalWins) || 0,
-              maxRoundReached: Number(rawDex.stats?.maxRoundReached) || 0
-            }
-          };
-       setDexState(normalizedDex);
-        }
-
-        setSaveFeedback(
-          `Sauvegarde restaurée pour ${activePlayer} (${normalizedRun.roster.length} champions, Game #${normalizedRun.games.length + 1}) !`
-        );
-        setTimeout(() => setSaveFeedback(''), 5000);
-      } catch {
-        setSaveFeedback('Erreur : fichier de sauvegarde JSON invalide.');
-        setTimeout(() => setSaveFeedback(''), 4000);
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  };
-
-  
-  if (!authReady) {
+    if (!authReady) {
     return (
       <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
         <div className="text-center space-y-3">
@@ -3929,30 +3847,7 @@ if (authSession && authProfile && cloudGameStateError) {
             </span>
 
             <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleExportSave}
-                title="Télécharger la sauvegarde (.json)"
-                className={`flex items-center gap-1 ${theme.subCardBg} hover:opacity-90 border ${theme.border} rounded-xl px-2.5 py-1 text-xs font-bold text-slate-100 transition-all`}
-              >
-                <Download className={`w-3.5 h-3.5 ${theme.accentText}`} />
-                <span className="hidden sm:inline">Exporter</span>
-              </button>
-
-              <label
-                title="Importer une sauvegarde (.json)"
-                className={`flex items-center gap-1 ${theme.subCardBg} hover:opacity-90 border ${theme.border} rounded-xl px-2.5 py-1 text-xs font-bold text-slate-100 cursor-pointer transition-all`}
-              >
-                <Upload className={`w-3.5 h-3.5 ${theme.accentText}`} />
-                <span className="hidden sm:inline">Importer</span>
-                <input
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={handleImportSave}
-                  className="hidden"
-                />
-              </label>
-
+      
               {runState.isRunActive && (
                 <button
                   type="button"
