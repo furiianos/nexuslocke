@@ -15,7 +15,7 @@ import {
   Upload,
   RotateCcw
 } from 'lucide-react';
-import {
+import { 
   signUpWithEmail,
   signInWithEmail,
   signInWithGoogle,
