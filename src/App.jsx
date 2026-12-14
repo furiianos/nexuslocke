@@ -2149,7 +2149,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
                   className={`px-3 py-2 rounded-xl ${theme.subCardBg} border ${theme.border} text-xs font-bold text-white hover:opacity-90`}
                 >
                   {champ.icon} {champ.name}
-                  
+                    </button>
             
               ))}
             </div>
@@ -2338,6 +2338,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
                   className="px-3 py-2 rounded-xl bg-cyan-950 border border-cyan-400 text-xs font-bold text-cyan-200"
                 >
                   {champ.icon} {champ.name}
+                    </button>
             
               ))}
             </div>
