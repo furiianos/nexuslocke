@@ -3030,24 +3030,42 @@ useEffect(() => {
       if (cancelled) return;
 
       if (data) {
-        setRunState(normalizeRunState(data.run_state || {}))
-          setCloudGameStateUserId(userId);
+  const loadedRun = normalizeRunState(data.run_state || {});
 
-        const rawDex = data.dex_state || {};
+  if (!loadedRun.isRunActive && (!loadedRun.starterPool || loadedRun.starterPool.length === 0)) {
+    loadedRun.starterPool = pickRandomDistinct(ALL_CHAMPIONS, 3).map(
+      (champ) => champ.id
+    );
+  }
 
-        setDexState({
-          champions: rawDex.champions && typeof rawDex.champions === 'object'
-            ? rawDex.champions
-            : {},
-          stats: {
-            totalRuns: Number(rawDex.stats?.totalRuns) || 0,
-            totalWins: Number(rawDex.stats?.totalWins) || 0,
-            maxRoundReached: Number(rawDex.stats?.maxRoundReached) || 0
-          }
-        });
-      } else {
-        setRunState(createEmptyRunState());
-        setDexState(createEmptyDexState());
+  setRunState(loadedRun);
+
+  const rawDex = data.dex_state || {};
+
+  setDexState({
+    champions:
+      rawDex.champions && typeof rawDex.champions === 'object'
+        ? rawDex.champions
+        : {},
+    stats: {
+      totalRuns: Number(rawDex.stats?.totalRuns) || 0,
+      totalWins: Number(rawDex.stats?.totalWins) || 0,
+      maxRoundReached: Number(rawDex.stats?.maxRoundReached) || 0,
+    },
+  });
+} else {
+  const freshRun = {
+    ...createEmptyRunState(),
+    starterPool: pickRandomDistinct(ALL_CHAMPIONS, 3).map(
+      (champ) => champ.id
+    ),
+  };
+
+  setRunState(freshRun);
+  setDexState(createEmptyDexState());
+}
+
+setCloudGameStateUserId(userId);
       }
     } catch (error) {
       if (cancelled) return;
