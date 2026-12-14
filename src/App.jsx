@@ -3456,6 +3456,7 @@ setRunState(freshRun);
               className={`flex-1 rounded-xl p-3 font-bold ${authMode === 'login' ? 'bg-cyan-700' : 'bg-slate-800'}`}
             >
               Connexion
+               </button>
         
             <button
               type="button"
@@ -3463,6 +3464,7 @@ setRunState(freshRun);
               className={`flex-1 rounded-xl p-3 font-bold ${authMode === 'signup' ? 'bg-cyan-700' : 'bg-slate-800'}`}
             >
               Inscription
+               </button>
         
           </div>
 
@@ -3497,7 +3499,7 @@ setRunState(freshRun);
             className="w-full rounded-xl bg-cyan-700 hover:bg-cyan-600 disabled:opacity-50 p-3 font-black"
           >
             {authLoading ? 'Chargement...' : authMode === 'login' ? 'Se connecter' : 'Créer mon compte'}
-      
+      </button>
 
           <div className="flex items-center gap-3 text-slate-500 text-xs">
             <div className="h-px bg-slate-700 flex-1" />
@@ -3511,6 +3513,7 @@ setRunState(freshRun);
             className="w-full rounded-xl bg-white text-slate-900 hover:bg-slate-200 p-3 font-black"
           >
             Continuer avec Google
+            </button>
       
         </div>
       </div>
@@ -3543,6 +3546,7 @@ if (authSession && authProfile && cloudGameStateError) {
           className="w-full rounded-xl bg-cyan-700 p-3 font-black"
         >
           Retour à la connexion
+          </button>
     
       </div>
     </div>
@@ -3608,6 +3612,7 @@ if (authSession && authProfile && cloudGameStateError) {
             className="w-full rounded-xl bg-cyan-700 hover:bg-cyan-600 disabled:opacity-40 p-3 font-black"
           >
             {authLoading ? 'Enregistrement...' : 'Valider mon pseudo'}
+                      </button>
       
         </div>
       </div>
