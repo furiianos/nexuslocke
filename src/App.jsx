@@ -3453,62 +3453,18 @@ if (authSession && !authProfileReady) {
     );
   }
 if (!activePlayer) {
-    return (
-      <div className={`min-h-screen ${theme.pageBg} text-slate-100 flex flex-col items-center justify-center p-6 transition-colors`}>
-        <div className={`max-w-xl w-full ${theme.cardBg} border ${theme.border} rounded-3xl p-8 space-y-6 text-center shadow-2xl`}>
-          <div className="flex justify-end">
-            <div className="flex items-center gap-1.5 bg-black/30 border border-white/10 rounded-xl px-2.5 py-1">
-              <Palette className={`w-3.5 h-3.5 ${theme.accentText}`} />
-              <select
-                value={themeKey}
-                onChange={(e) => setThemeKey(e.target.value)}
-                aria-label="Choisir la région"
-                className="bg-transparent text-xs font-bold text-slate-100 focus:outline-none cursor-pointer"
-              >
-                {Object.values(REGION_THEMES).map((t) => (
-                  <option key={t.id} value={t.id} className="bg-slate-900 text-slate-100">
-                    {t.icon} {t.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className={`text-[10px] font-black uppercase tracking-[0.25em] ${theme.accentText}`}>
-              {theme.icon} Région : {theme.name}
-            </div>
-            <h1 className="text-3xl font-black text-white tracking-wide">NexusLocke</h1>
-            <p className="text-xs text-slate-400">Choisis ton profil d’Invocateur pour charger ta session.</p>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            {PLAYER_PROFILES.map((name) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => setActivePlayer(name)}
-                className={`p-4 ${theme.subCardBg} hover:opacity-90 border ${theme.subBorder} hover:border-white/40 rounded-2xl font-black text-sm text-white transition-all flex items-center justify-between`}
-              >
-                <span>{name}</span>
-                <ChevronRight className={`w-4 h-4 ${theme.accentText}`} />
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
+     return (
     <div className={`min-h-screen ${theme.pageBg} text-slate-100 flex flex-col transition-colors`}>
       <header className={`${theme.headerBg} border-b ${theme.border} p-4 shadow-md`}>
         <div className="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setActivePlayer(null)}
-              className={`text-xs font-bold ${theme.accentText} hover:underline`}
-            >
+       <button
+  type="button"
+  onClick={handleLogout}
+  className={`text-xs font-bold ${theme.accentText} hover:underline`}
+>
+  Déconnexion ({authProfile?.username})
+</button>
               ← Profil ({activePlayer})
             </button>
             <span className={`text-xs font-black border px-3 py-1 rounded-xl ${theme.badgeBg}`}>
