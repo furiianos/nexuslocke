@@ -1276,7 +1276,7 @@ if (killedEnemies.length === 5 && isWin) {
                   className={`flex-1 py-2.5 px-4 rounded-xl ${theme.subCardBg} border ${theme.border} text-xs font-black uppercase text-cyan-300 hover:opacity-90`}
                 >
                   Aller à l&apos;Inventaire (Rappel)
-                </button>
+            
               )}
               <button
                 type="button"
@@ -1284,7 +1284,7 @@ if (killedEnemies.length === 5 && isWin) {
                 className="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black uppercase"
               >
                 Relancer une run
-              </button>
+          
             </div>
           </div>
         </div>
@@ -1330,7 +1330,7 @@ if (killedEnemies.length === 5 && isWin) {
                   <span className={`text-[9px] font-bold ${diso.isDisobedient ? 'text-red-400 font-black' : 'text-slate-400'}`}>
                     {diso.isDisobedient ? 'DÉSOBÉIT' : `${diso.count}/${diso.windowSize} réc.`}
                   </span>
-                </button>
+            
               );
             })}
           </div>
@@ -1350,7 +1350,7 @@ if (killedEnemies.length === 5 && isWin) {
               }`}
             >
               Victoire {isStreakBonusEligible ? '(+20 LP Bonus)' : ''}
-            </button>
+        
             <button
               type="button"
               onClick={() => {
@@ -1367,7 +1367,7 @@ if (killedEnemies.length === 5 && isWin) {
               }`}
             >
               Défaite
-            </button>
+        
           </div>
         </div>
 
@@ -1396,7 +1396,7 @@ if (killedEnemies.length === 5 && isWin) {
                     {meta.icon} {meta.name}
                     <button type="button" onClick={() => handleRemoveKilledEnemy(id)} className="hover:text-white">
                       <X className="w-3.5 h-3.5" />
-                    </button>
+                
                   </span>
                 );
               })}
@@ -1426,7 +1426,7 @@ if (killedEnemies.length === 5 && isWin) {
                   >
                     <ChampionPortrait champion={champ} sizeClass="w-5 h-5" textClass="text-xs" />
                     <span>{champ.name}</span>
-                  </button>
+              
                 ))}
               </div>
             </div>
@@ -1468,7 +1468,7 @@ if (killedEnemies.length === 5 && isWin) {
               >
                 {useAegis && <Check className="w-3 h-3 stroke-[3]" />}
               </span>
-            </button>
+        
 
             <button
               type="button"
@@ -1493,7 +1493,7 @@ if (killedEnemies.length === 5 && isWin) {
               >
                 {useAgilityCloak && <Check className="w-3 h-3 stroke-[3]" />}
               </span>
-            </button>
+        
           </div>
 
           {useAgilityCloak && (
@@ -1528,7 +1528,7 @@ if (killedEnemies.length === 5 && isWin) {
                 }`}
               >
                 Aucune Ball
-              </button>
+          
 
               <button
                 type="button"
@@ -1543,7 +1543,7 @@ if (killedEnemies.length === 5 && isWin) {
                 }`}
               >
                 🔵🔴 Super Ball ({inventory.superBall || 0})
-              </button>
+          
 
               <button
                 type="button"
@@ -1558,7 +1558,7 @@ if (killedEnemies.length === 5 && isWin) {
                 }`}
               >
                 🟣🟣 Master Ball ({inventory.masterBall || 0})
-              </button>
+          
             </div>
           </div>
 
@@ -1584,7 +1584,7 @@ if (killedEnemies.length === 5 && isWin) {
                     >
                       <span>{meta.icon}</span>
                       <span>{meta.name}</span>
-                    </button>
+                
                   );
                 })}
               </div>
@@ -1633,7 +1633,7 @@ if (killedEnemies.length === 5 && isWin) {
           className={`w-full py-4 ${theme.primaryBtn} font-black text-xs uppercase rounded-2xl shadow-xl transition-all`}
         >
           Valider et résoudre le match
-        </button>
+    
       </form>
     </>
   );
@@ -2070,7 +2070,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
           <span>{actionMsg}</span>
           <button type="button" onClick={() => setActionMsg('')}>
             <X className="w-4 h-4" />
-          </button>
+      
         </div>
       )}
 
@@ -2136,7 +2136,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
               className={`px-4 py-2 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase`}
             >
               Révéler 3 Champions
-            </button>
+        
           ) : (
             <div className="flex flex-wrap gap-2">
               {fragmentChoicePool.map((champ) => (
@@ -2147,7 +2147,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
                   className={`px-3 py-2 rounded-xl ${theme.subCardBg} border ${theme.border} text-xs font-bold text-white hover:opacity-90`}
                 >
                   {champ.icon} {champ.name}
-                </button>
+            
               ))}
             </div>
           )}
@@ -2182,7 +2182,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
                 className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase"
               >
                 Ressusciter
-              </button>
+          
             </div>
           )}
         </div>
@@ -2213,7 +2213,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
               className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase"
             >
               Relancer ce champion
-            </button>
+        
           </div>
         </div>
       )}
@@ -2260,7 +2260,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
               className={`px-4 py-2 rounded-xl ${theme.primaryBtn} font-black text-xs uppercase`}
             >
               Échanger contre 1 aléatoire
-            </button>
+        
           </div>
         </div>
       )}
@@ -2287,7 +2287,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
               className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase"
             >
               Copier le champion allié
-            </button>
+        
           </div>
         </div>
       )}
@@ -2309,7 +2309,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
             }`}
           >
             Faire éclore
-          </button>
+      
         </div>
       )}
 
@@ -2324,7 +2324,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
               className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase"
             >
               Révéler 3 Starters
-            </button>
+        
           ) : (
             <div className="flex flex-wrap gap-2">
               {starterChoicePool.map((champ) => (
@@ -2335,7 +2335,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
                   className="px-3 py-2 rounded-xl bg-cyan-950 border border-cyan-400 text-xs font-bold text-cyan-200"
                 >
                   {champ.icon} {champ.name}
-                </button>
+            
               ))}
             </div>
           )}
@@ -2354,7 +2354,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
             className="px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black text-xs uppercase"
           >
             Ouvrir la Boîte
-          </button>
+      
         </div>
       )}
 
@@ -2392,7 +2392,7 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
               className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-xs uppercase"
             >
               Recruter ce Main
-            </button>
+        
           </div>
         </div>
       )}
@@ -3454,14 +3454,14 @@ setRunState(freshRun);
               className={`flex-1 rounded-xl p-3 font-bold ${authMode === 'login' ? 'bg-cyan-700' : 'bg-slate-800'}`}
             >
               Connexion
-            </button>
+        
             <button
               type="button"
               onClick={() => setAuthMode('signup')}
               className={`flex-1 rounded-xl p-3 font-bold ${authMode === 'signup' ? 'bg-cyan-700' : 'bg-slate-800'}`}
             >
               Inscription
-            </button>
+        
           </div>
 
           <input
@@ -3495,7 +3495,7 @@ setRunState(freshRun);
             className="w-full rounded-xl bg-cyan-700 hover:bg-cyan-600 disabled:opacity-50 p-3 font-black"
           >
             {authLoading ? 'Chargement...' : authMode === 'login' ? 'Se connecter' : 'Créer mon compte'}
-          </button>
+      
 
           <div className="flex items-center gap-3 text-slate-500 text-xs">
             <div className="h-px bg-slate-700 flex-1" />
@@ -3509,7 +3509,7 @@ setRunState(freshRun);
             className="w-full rounded-xl bg-white text-slate-900 hover:bg-slate-200 p-3 font-black"
           >
             Continuer avec Google
-          </button>
+      
         </div>
       </div>
     );
@@ -3541,7 +3541,7 @@ if (authSession && authProfile && cloudGameStateError) {
           className="w-full rounded-xl bg-cyan-700 p-3 font-black"
         >
           Retour à la connexion
-        </button>
+    
       </div>
     </div>
   );
@@ -3563,7 +3563,7 @@ if (authSession && authProfile && cloudGameStateError) {
             className="w-full rounded-xl bg-cyan-700 hover:bg-cyan-600 p-3 font-black"
           >
             Retour à la connexion
-          </button>
+      
         </div>
       </div>
     );
@@ -3606,7 +3606,7 @@ if (authSession && authProfile && cloudGameStateError) {
             className="w-full rounded-xl bg-cyan-700 hover:bg-cyan-600 disabled:opacity-40 p-3 font-black"
           >
             {authLoading ? 'Enregistrement...' : 'Valider mon pseudo'}
-          </button>
+      
         </div>
       </div>
     );
@@ -3721,7 +3721,7 @@ if (authSession && authProfile && cloudGameStateError) {
                   </div>
                 </button>  
               );
-              ))}
+             })}
               
             </div>
           </div>
