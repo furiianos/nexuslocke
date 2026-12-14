@@ -601,10 +601,6 @@ const LORE_EVENTS = [
   }
 ];
 
-const STORAGE_PREFIX = 'nexuslocke_profiles_v7_';
-const DEX_PREFIX = 'nexuslocke_dex_v7_';
-const ACTIVE_PROFILE_KEY = 'nexuslocke_active_profile_v7';
-
 const memoryStorageFallback = new Map();
 
 function readStorageItem(key) {
@@ -717,55 +713,6 @@ function normalizeRunState(raw) {
     rankIndex: Math.min(RANKS.length - 1, Math.max(0, safeInt(raw.rankIndex, 0))),
     lp: Math.min(100, Math.max(0, safeInt(raw.lp, 0)))
   };
-}
-
-function loadProfileRunState(playerName) {
-  if (!playerName) return createEmptyRunState();
-  const raw = readStorageItem(`${STORAGE_PREFIX}${playerName}`);
-  if (!raw) return createEmptyRunState();
-  try {
-    return normalizeRunState(JSON.parse(raw));
-  } catch {
-    return createEmptyRunState();
-  }
-}
-
-function saveProfileRunState(playerName, runState) {
-  if (!playerName) return;
-  try {
-    writeStorageItem(`${STORAGE_PREFIX}${playerName}`, JSON.stringify(runState));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-function loadProfileDex(playerName) {
-  if (!playerName) return createEmptyDexState();
-  const raw = readStorageItem(`${DEX_PREFIX}${playerName}`);
-  if (!raw) return createEmptyDexState();
-  try {
-    const parsed = JSON.parse(raw);
-    return {
-      champions: parsed.champions && typeof parsed.champions === 'object' ? parsed.champions : {},
-      stats: {
-        totalRuns: Number(parsed.stats?.totalRuns) || 0,
-        totalWins: Number(parsed.stats?.totalWins) || 0,
-      maxRoundReached: Number(parsed.stats?.maxRoundReached) || 0,
-      maxLp: Number(parsed.stats?.maxLp) || 0
-      }
-    };
-  } catch {
-    return createEmptyDexState();
-  }
-}
-
-function saveProfileDex(playerName, dexState) {
-  if (!playerName) return;
-  try {
-    writeStorageItem(`${DEX_PREFIX}${playerName}`, JSON.stringify(dexState));
-  } catch {
-    // Ignore storage errors
-  }
 }
 
 function findChampionById(id) {
@@ -3239,10 +3186,7 @@ setAuthUsername('');
     };
   }, []);
 
-  const [activePlayer, setActivePlayer] = useState(() => {
-    const saved = readStorageItem(ACTIVE_PROFILE_KEY);
-    return PLAYER_PROFILES.includes(saved) ? saved : null;
-  });
+  const [activePlayer, setActivePlayer] = useState(null);
 
   const [themeKey, setThemeKey] = useState(() => {
     const savedTheme = readStorageItem(THEME_STORAGE_KEY);
@@ -3255,8 +3199,8 @@ setAuthUsername('');
     writeStorageItem(THEME_STORAGE_KEY, themeKey);
   }, [themeKey]);
 
-  const [runState, setRunState] = useState(() => loadProfileRunState(activePlayer));
-  const [dexState, setDexState] = useState(() => loadProfileDex(activePlayer));
+ const [runState, setRunState] = useState(createEmptyRunState);
+const [dexState, setDexState] = useState(createEmptyDexState);
   const [cloudGameStateReady, setCloudGameStateReady] = useState(false);
 const [cloudGameStateError, setCloudGameStateError] = useState('');
   const [cloudGameStateUserId, setCloudGameStateUserId] = useState(null);
@@ -3274,13 +3218,11 @@ const [cloudGameStateError, setCloudGameStateError] = useState('');
   const [rivalRolledPlayer, setRivalRolledPlayer] = useState('');
   const [rivalOutcomeMsg, setRivalOutcomeMsg] = useState('');
 
-  useEffect(() => {
-  if (!activePlayer) return;
-
-  writeStorageItem(ACTIVE_PROFILE_KEY, activePlayer);
-  setRivalPresentPlayers(PLAYER_PROFILES.filter((p) => p !== activePlayer));
+useEffect(() => {
+  setRivalPresentPlayers(
+    PLAYER_PROFILES.filter((p) => p !== activePlayer)
+  );
 }, [activePlayer]);
-
 useEffect(() => {
   const userId = authSession?.user?.id;
 
