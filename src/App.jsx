@@ -3301,7 +3301,20 @@ const [authLoading, setAuthLoading] = useState(false);
     e.target.value = '';
   };
 
-  if (!activePlayer) {
+  
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
+        <div className="text-center space-y-3">
+          <div className="text-2xl font-black">NexusLocke</div>
+          <p className="text-sm text-slate-400">
+            Chargement de ton compte...
+          </p>
+        </div>
+      </div>
+    );
+  }
+if (!activePlayer) {
     return (
       <div className={`min-h-screen ${theme.pageBg} text-slate-100 flex flex-col items-center justify-center p-6 transition-colors`}>
         <div className={`max-w-xl w-full ${theme.cardBg} border ${theme.border} rounded-3xl p-8 space-y-6 text-center shadow-2xl`}>
