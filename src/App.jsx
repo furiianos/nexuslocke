@@ -16,6 +16,17 @@ import {
   RotateCcw
 } from 'lucide-react';
 
+import {
+  signUpWithEmail,
+  signInWithEmail,
+  signInWithGoogle,
+  signOut,
+  getMyProfile,
+  setMyUsername
+} from './lib/cloudApi.js';
+
+import { supabase, isCloudConfigured } from './lib/supabase.js';
+
 // ==========================================
 // CONSTANTES & CONFIGURATION NEXUSLOCKE
 // ==========================================
