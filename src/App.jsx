@@ -2922,8 +2922,9 @@ setActivePlayer(data?.username || null);
       const { error } = await signOut();
       if (error) throw error;
 
-      setAuthProfile(null);
-      setAuthUsername('');
+    setAuthProfile(null);
+setActivePlayer(null);
+setAuthUsername('');
     } catch (error) {
       setAuthError(error.message || 'Déconnexion impossible.');
     }
