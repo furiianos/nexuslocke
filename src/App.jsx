@@ -1494,8 +1494,8 @@ if (killedEnemies.length === 5 && isWin) {
                 }`}
               >
                 {useAgilityCloak && <Check className="w-3 h-3 stroke-[3]" />}
-                            </button>
               </span>
+            </button>
         
           </div>
 
