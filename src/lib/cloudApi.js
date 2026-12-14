@@ -83,6 +83,13 @@ export async function getPublicLeaderboard(orderBy = 'total_runs', limit = 50) {
     .limit(limit);
 }
 
+export async function getCommunityLeaderboard() {
+  const client = requireCloud();
+
+  return client.rpc('get_community_leaderboard');
+}
+
+
 export async function getPlayerRoster(userId) {
   return requireCloud().from('player_roster')
     .select('champion_id, acquired_at')
