@@ -3195,11 +3195,11 @@ useEffect(() => {
   };
 
   const handleRestartRun = useCallback(() => {
-    const freshRun = createEmptyRunState();
-    setRunState(freshRun);
-    if (activePlayer) {
-      saveProfileRunState(activePlayer, freshRun);
-    }
+const freshRun = {
+  ...createEmptyRunState(),
+  starterPool: pickRandomDistinct(ALL_CHAMPIONS, 3).map((champ) => champ.id),
+};
+setRunState(freshRun);
     setDexState((prev) => ({
       ...prev,
       stats: {
@@ -3375,8 +3375,7 @@ useEffect(() => {
           isRunActive: rawRun.isRunActive !== undefined ? Boolean(rawRun.isRunActive) : (rawRun.roster?.length || 0) > 0
         });
 
-        setRunState(normalizedRun);
-        saveProfileRunState(activePlayer, normalizedRun);
+       setRunState(normalizedRun);
 
         if (rawDex && typeof rawDex === 'object') {
           const normalizedDex = {
@@ -3387,8 +3386,7 @@ useEffect(() => {
               maxRoundReached: Number(rawDex.stats?.maxRoundReached) || 0
             }
           };
-          setDexState(normalizedDex);
-          saveProfileDex(activePlayer, normalizedDex);
+       setDexState(normalizedDex);
         }
 
         setSaveFeedback(
@@ -3687,7 +3685,9 @@ if (authSession && authProfile && cloudGameStateError) {
               <p className="text-xs text-slate-400">Ce champion sera le premier membre actif de ton Roster.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {pickRandomDistinct(ALL_CHAMPIONS, 3).map((c) => (
+             {runState.starterPool.map((champId) => {
+  const c = findChampionById(champId);
+  return (
                 <button
                   key={c.id}
                   type="button"
@@ -3699,7 +3699,9 @@ if (authSession && authProfile && cloudGameStateError) {
                     <div className="font-black text-sm text-white">{c.name}</div>
                     <div className={`text-[10px] font-bold ${theme.accentText} uppercase`}>{c.role}</div>
                   </div>
-                </button>
+                </button>  );
+})}
+    
               ))}
             </div>
           </div>
