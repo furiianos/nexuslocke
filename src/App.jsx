@@ -1468,10 +1468,9 @@ if (killedEnemies.length === 5 && isWin) {
                   useAegis ? 'bg-cyan-500 border-cyan-300 text-slate-950' : 'border-slate-600'
                 }`}
               >
-                {useAegis && <Check className="w-3 h-3 stroke-[3]" />}
-                 </button>
+               {useAgilityCloak && <Check className="w-3 h-3 stroke-[3]" />}
               </span>
-        
+            </button>
 
             <button
               type="button"
@@ -1532,8 +1531,7 @@ if (killedEnemies.length === 5 && isWin) {
                 }`}
               >
                 Aucune Ball
-          
-
+              </button>
               <button
                 type="button"
                 disabled={result !== 'win' || (inventory.superBall || 0) <= 0 || useAgilityCloak}
@@ -1547,8 +1545,7 @@ if (killedEnemies.length === 5 && isWin) {
                 }`}
               >
                 🔵🔴 Super Ball ({inventory.superBall || 0})
-          
-
+              </button>
               <button
                 type="button"
                 disabled={result !== 'win' || (inventory.masterBall || 0) <= 0 || useAgilityCloak}
@@ -1562,7 +1559,7 @@ if (killedEnemies.length === 5 && isWin) {
                 }`}
               >
                 🟣🟣 Master Ball ({inventory.masterBall || 0})
-          
+              </button>
             </div>
           </div>
 
