@@ -1467,11 +1467,11 @@ if (killedEnemies.length === 5 && isWin) {
                 className={`w-4 h-4 rounded border flex items-center justify-center ${
                   useAegis ? 'bg-cyan-500 border-cyan-300 text-slate-950' : 'border-slate-600'
                 }`}
-              >
-               {useAgilityCloak && <Check className="w-3 h-3 stroke-[3]" />}
+             >
+                 {useAegis && <Check className="w-3 h-3 stroke-[3]" />}
               </span>
             </button>
-
+              
             <button
               type="button"
               disabled={result !== 'win' || (inventory.agilityCloak || 0) <= 0}
