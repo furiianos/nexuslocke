@@ -3065,7 +3065,6 @@ useEffect(() => {
 }
 
 setCloudGameStateUserId(userId);
-      }
     } catch (error) {
       if (cancelled) return;
 
