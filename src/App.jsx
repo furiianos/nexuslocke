@@ -21,9 +21,10 @@ import {
   signInWithGoogle,
   signOut,
    getMyProfile,
-  getMyGameState,
+   getMyGameState,
   saveMyGameState,
-  setMyUsername
+  setMyUsername,
+  getCommunityLeaderboard
 } from './lib/cloudApi.js';
 
 import { supabase, isCloudConfigured } from './lib/supabase.js';
@@ -2655,6 +2656,274 @@ function RankTab({ runState, theme }) {
   );
 }
 
+function CommunityTab({ theme, currentUserId }) {
+  const [players, setPlayers] = useState([]);
+  const [selectedPlayerId, setSelectedPlayerId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadPlayers = async () => {
+      setLoading(true);
+      setError('');
+
+      try {
+        const { data, error: requestError } =
+          await getCommunityLeaderboard();
+
+        if (requestError) throw requestError;
+
+        if (!cancelled) {
+          setPlayers(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message || 'Impossible de charger le classement.');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    loadPlayers();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const selectedPlayer = players.find(
+    (player) => player.user_id === selectedPlayerId
+  );
+
+  const renderChampionList = (champions, emptyMessage, isDead = false) => {
+    if (!champions || champions.length === 0) {
+      return (
+        <p className="text-xs text-slate-500 italic">
+          {emptyMessage}
+        </p>
+      );
+    }
+
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        {champions.map((champ, index) => {
+          const meta = findChampionById(champ.id);
+
+          return (
+            <div
+              key={`${champ.id}-${index}`}
+              className={`p-2 rounded-xl border flex items-center gap-2 ${
+                isDead
+                  ? 'bg-red-950/30 border-red-500/30 opacity-70'
+                  : `${theme.subCardBg} ${theme.subBorder}`
+              }`}
+            >
+              <ChampionPortrait
+                champion={meta}
+                sizeClass="w-9 h-9"
+                textClass="text-lg"
+              />
+              <div className="min-w-0">
+                <div className="text-xs font-black text-white truncate">
+                  {meta.name}
+                </div>
+                <div className="text-[10px] text-slate-400">
+                  {isDead ? '☠️ Éliminé' : `${champ.wins || 0} victoire(s)`}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  if (loading) {
+    return (
+      <div className={`${theme.cardBg} border ${theme.border} rounded-3xl p-8 text-center text-sm text-slate-400`}>
+        Chargement du classement...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className={`${theme.cardBg} border border-red-500/40 rounded-3xl p-6 text-center space-y-3`}>
+        <p className="text-sm font-bold text-red-300">{error}</p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="px-4 py-2 rounded-xl bg-red-700 text-white text-xs font-bold"
+        >
+          Réessayer
+        </button>
+      </div>
+    );
+  }
+
+  if (selectedPlayer) {
+    const rank = RANKS[selectedPlayer.rank_index] || RANKS[0];
+
+    return (
+      <div className="max-w-4xl mx-auto space-y-4">
+        <button
+          type="button"
+          onClick={() => setSelectedPlayerId(null)}
+          className="text-xs font-bold text-slate-400 hover:text-white"
+        >
+          ← Retour au classement
+        </button>
+
+        <div className={`${theme.cardBg} border ${theme.border} rounded-3xl p-6 space-y-5`}>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="text-xs text-slate-400 font-bold uppercase">
+                Profil joueur
+              </div>
+              <h2 className="text-2xl font-black text-white">
+                {selectedPlayer.username}
+                {selectedPlayer.user_id === currentUserId && (
+                  <span className="ml-2 text-xs text-emerald-400">Toi</span>
+                )}
+              </h2>
+            </div>
+
+            <div className="text-center">
+              <div className="text-4xl">{rank.badge}</div>
+              <div className={`font-black ${theme.accentText}`}>
+                {rank.name}
+              </div>
+              <div className="text-xs text-slate-400">
+                {selectedPlayer.current_lp} / 100 LP
+              </div>
+            </div>
+          </div>
+
+          <div className={`h-2 rounded-full overflow-hidden ${theme.subCardBg}`}>
+            <div
+              className="h-full bg-gradient-to-r from-amber-400 to-emerald-400"
+              style={{
+                width: `${Math.min(100, Math.max(0, selectedPlayer.current_lp))}%`
+              }}
+            />
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            <div className={`rounded-xl p-3 text-center ${theme.subCardBg}`}>
+              <div className="text-xl font-black text-white">
+                {selectedPlayer.total_runs}
+              </div>
+              <div className="text-[10px] text-slate-400">Runs</div>
+            </div>
+            <div className={`rounded-xl p-3 text-center ${theme.subCardBg}`}>
+              <div className="text-xl font-black text-white">
+                {selectedPlayer.unique_champions}
+              </div>
+              <div className="text-[10px] text-slate-400">Champions uniques</div>
+            </div>
+            <div className={`rounded-xl p-3 text-center ${theme.subCardBg}`}>
+              <div className="text-xl font-black text-white">
+                {selectedPlayer.max_lp}
+              </div>
+              <div className="text-[10px] text-slate-400">Meilleur LP</div>
+            </div>
+          </div>
+
+          <div className="border-t border-white/10 pt-4 space-y-3">
+            <h3 className="text-sm font-black text-emerald-300 uppercase">
+              Roster vivant
+            </h3>
+            {selectedPlayer.is_run_active
+              ? renderChampionList(
+                  selectedPlayer.alive_roster,
+                  'Aucun champion vivant.'
+                )
+              : <p className="text-xs text-slate-500">Aucune run active.</p>}
+          </div>
+
+          <div className="border-t border-white/10 pt-4 space-y-3">
+            <h3 className="text-sm font-black text-red-300 uppercase">
+              Champions morts dans la run
+            </h3>
+            {selectedPlayer.is_run_active
+              ? renderChampionList(
+                  selectedPlayer.dead_roster,
+                  'Aucun champion mort.',
+                  true
+                )
+              : <p className="text-xs text-slate-500">Aucune run active.</p>}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-3">
+      <div className={`${theme.cardBg} border ${theme.border} rounded-3xl p-5`}>
+        <h2 className={`text-xl font-black uppercase ${theme.accentText}`}>
+          Classement NexusLocke
+        </h2>
+        <p className="text-xs text-slate-400 mt-1">
+          Classement des joueurs par rang, LP et nombre de runs.
+          Sélectionne un joueur pour consulter son profil.
+        </p>
+      </div>
+
+      {players.length === 0 ? (
+        <div className={`${theme.cardBg} border ${theme.border} rounded-2xl p-6 text-center text-sm text-slate-400`}>
+          Aucun joueur classé pour le moment.
+        </div>
+      ) : (
+        players.map((player, index) => {
+          const rank = RANKS[player.rank_index] || RANKS[0];
+
+          return (
+            <button
+              key={player.user_id}
+              type="button"
+              onClick={() => setSelectedPlayerId(player.user_id)}
+              className={`w-full ${theme.cardBg} border ${theme.border} hover:border-white/40 rounded-2xl p-4 flex items-center gap-3 text-left transition-all`}
+            >
+              <div className="w-8 text-center font-black text-slate-400">
+                #{index + 1}
+              </div>
+
+              <div className="text-2xl">{rank.badge}</div>
+
+              <div className="flex-1 min-w-0">
+                <div className="font-black text-sm text-white truncate">
+                  {player.username}
+                  {player.user_id === currentUserId && (
+                    <span className="ml-2 text-[10px] text-emerald-400">TOI</span>
+                  )}
+                </div>
+                <div className="text-[10px] text-slate-400">
+                  {rank.name} • {player.total_runs} runs
+                </div>
+              </div>
+
+              <div className="text-right shrink-0">
+                <div className="font-black text-amber-300">
+                  {player.current_lp} LP
+                </div>
+                <div className="text-[10px] text-slate-500">
+                  {player.unique_champions} champions
+                </div>
+              </div>
+
+              <ChevronRight className="w-4 h-4 text-slate-500" />
+            </button>
+          );
+        })
+      )}
+    </div>
+  );
+}
+
 // ==========================================
 // ONGLET HISTORIQUE
 // ==========================================
@@ -3805,8 +4074,19 @@ if (authSession && authProfile && cloudGameStateError) {
                 className={`px-4 py-2 rounded-xl transition-all ${
                   activeTab === 'rules' ? theme.primaryBtn : 'text-slate-400 hover:text-white'
                 }`}
-              >
+                          >
                 Règles
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('community')}
+                className={`px-4 py-2 rounded-xl transition-all ${
+                  activeTab === 'community'
+                    ? theme.primaryBtn
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Classement
               </button>
             </nav>
 
@@ -3847,7 +4127,12 @@ if (authSession && authProfile && cloudGameStateError) {
             {activeTab === 'achievements' && <AchievementsTab runState={runState} dexState={dexState} theme={theme} />}
             {activeTab === 'rank' && <RankTab runState={runState} theme={theme} />}
             {activeTab === 'history' && <HistoryTab games={runState.games} theme={theme} />}
-            {activeTab === 'rules' && <RulesTab theme={theme} />}
+            {activeTab === 'community' && (
+              <CommunityTab
+                theme={theme}
+                currentUserId={authSession?.user?.id}
+              />
+            )}
           </>
         )}
       </main>
