@@ -1347,7 +1347,8 @@ if (killedEnemies.length === 5 && isWin) {
                   ? 'bg-emerald-950/80 border-emerald-400 text-emerald-300'
                   : `${theme.subCardBg} ${theme.subBorder} text-slate-400`
               }`}
-                          Victoire {isStreakBonusEligible ? '(+20 LP Bonus)' : ''}
+            >
+              Victoire {isStreakBonusEligible ? '(+20 LP Bonus)' : ''}
             </button>
         
             <button
@@ -1395,6 +1396,7 @@ if (killedEnemies.length === 5 && isWin) {
                     {meta.icon} {meta.name}
                     <button type="button" onClick={() => handleRemoveKilledEnemy(id)} className="hover:text-white">
                       <X className="w-3.5 h-3.5" />
+                        </button>
                 
                   </span>
                 );
@@ -1425,6 +1427,7 @@ if (killedEnemies.length === 5 && isWin) {
                   >
                     <ChampionPortrait champion={champ} sizeClass="w-5 h-5" textClass="text-xs" />
                     <span>{champ.name}</span>
+                              </button>
               
                 ))}
               </div>
@@ -1466,6 +1469,7 @@ if (killedEnemies.length === 5 && isWin) {
                 }`}
               >
                 {useAegis && <Check className="w-3 h-3 stroke-[3]" />}
+                 </button>
               </span>
         
 
@@ -1491,6 +1495,7 @@ if (killedEnemies.length === 5 && isWin) {
                 }`}
               >
                 {useAgilityCloak && <Check className="w-3 h-3 stroke-[3]" />}
+                            </button>
               </span>
         
           </div>
@@ -1583,6 +1588,7 @@ if (killedEnemies.length === 5 && isWin) {
                     >
                       <span>{meta.icon}</span>
                       <span>{meta.name}</span>
+                            </button>
                 
                   );
                 })}
@@ -1632,7 +1638,7 @@ if (killedEnemies.length === 5 && isWin) {
           className={`w-full py-4 ${theme.primaryBtn} font-black text-xs uppercase rounded-2xl shadow-xl transition-all`}
         >
           Valider et résoudre le match
-    
+            </button>
       </form>
     </>
   );
