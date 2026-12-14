@@ -20,7 +20,9 @@ import {
   signInWithEmail,
   signInWithGoogle,
   signOut,
-  getMyProfile,
+   getMyProfile,
+  getMyGameState,
+  saveMyGameState,
   setMyUsername
 } from './lib/cloudApi.js';
 
