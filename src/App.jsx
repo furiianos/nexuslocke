@@ -2783,7 +2783,14 @@ export default function App() {
   
   const [authSession, setAuthSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
-
+const [authProfile, setAuthProfile] = useState(null);
+const [authError, setAuthError] = useState('');
+const [authMessage, setAuthMessage] = useState('');
+const [authEmail, setAuthEmail] = useState('');
+const [authPassword, setAuthPassword] = useState('');
+const [authUsername, setAuthUsername] = useState('');
+const [authMode, setAuthMode] = useState('login');
+const [authLoading, setAuthLoading] = useState(false);
   useEffect(() => {
     if (!isCloudConfigured || !supabase) {
       setAuthReady(true);
