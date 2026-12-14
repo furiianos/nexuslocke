@@ -3314,6 +3314,85 @@ const [authLoading, setAuthLoading] = useState(false);
       </div>
     );
   }
+
+  if (!authSession) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-8 space-y-5 shadow-2xl">
+          <div className="text-center space-y-2">
+            <h1 className="text-3xl font-black">NexusLocke</h1>
+            <p className="text-sm text-slate-400">
+              Connecte-toi pour retrouver ton profil de joueur.
+            </p>
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setAuthMode('login')}
+              className={`flex-1 rounded-xl p-3 font-bold ${authMode === 'login' ? 'bg-cyan-700' : 'bg-slate-800'}`}
+            >
+              Connexion
+            </button>
+            <button
+              type="button"
+              onClick={() => setAuthMode('signup')}
+              className={`flex-1 rounded-xl p-3 font-bold ${authMode === 'signup' ? 'bg-cyan-700' : 'bg-slate-800'}`}
+            >
+              Inscription
+            </button>
+          </div>
+
+          <input
+            type="email"
+            value={authEmail}
+            onChange={(e) => setAuthEmail(e.target.value)}
+            placeholder="Adresse e-mail"
+            className="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-white"
+          />
+
+          <input
+            type="password"
+            value={authPassword}
+            onChange={(e) => setAuthPassword(e.target.value)}
+            placeholder="Mot de passe"
+            className="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-white"
+          />
+
+          {authError && (
+            <p className="text-sm text-red-400">{authError}</p>
+          )}
+
+          {authMessage && (
+            <p className="text-sm text-emerald-400">{authMessage}</p>
+          )}
+
+          <button
+            type="button"
+            disabled={authLoading}
+            onClick={authMode === 'login' ? handleEmailLogin : handleEmailSignup}
+            className="w-full rounded-xl bg-cyan-700 hover:bg-cyan-600 disabled:opacity-50 p-3 font-black"
+          >
+            {authLoading ? 'Chargement...' : authMode === 'login' ? 'Se connecter' : 'Créer mon compte'}
+          </button>
+
+          <div className="flex items-center gap-3 text-slate-500 text-xs">
+            <div className="h-px bg-slate-700 flex-1" />
+            OU
+            <div className="h-px bg-slate-700 flex-1" />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            className="w-full rounded-xl bg-white text-slate-900 hover:bg-slate-200 p-3 font-black"
+          >
+            Continuer avec Google
+          </button>
+        </div>
+      </div>
+    );
+  }
 if (!activePlayer) {
     return (
       <div className={`min-h-screen ${theme.pageBg} text-slate-100 flex flex-col items-center justify-center p-6 transition-colors`}>
