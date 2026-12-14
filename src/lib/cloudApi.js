@@ -31,6 +31,21 @@ export async function signInWithGoogle() {
 export async function signOut() {
   return requireCloud().auth.signOut();
 }
+export async function getMyProfile(userId) {
+  const client = requireCloud();
+
+  return client
+    .from('profiles')
+    .select('id, username, avatar_url')
+    .eq('id', userId)
+    .single();
+}
+
+export async function setMyUsername(username) {
+  return requireCloud().rpc('set_my_username', {
+    p_username: username.trim(),
+  });
+}
 
 export async function getPublicLeaderboard(orderBy = 'total_runs', limit = 50) {
   const allowed = new Set(['total_runs', 'max_lp', 'unique_champions']);
