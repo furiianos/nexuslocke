@@ -2797,6 +2797,7 @@ const [authLoading, setAuthLoading] = useState(false);
   useEffect(() => {
     if (!authSession?.user?.id) {
       setAuthProfile(null);
+      setActivePlayer(null);
       setAuthProfileReady(true);
       return;
     }
@@ -2812,8 +2813,9 @@ const [authLoading, setAuthLoading] = useState(false);
         if (error) throw error;
         if (cancelled) return;
 
-        setAuthProfile(data);
-        setAuthUsername(data?.username || '');
+      setAuthProfile(data);
+setAuthUsername(data?.username || '');
+setActivePlayer(data?.username || null);
       } catch (error) {
         if (cancelled) return;
         console.error('Erreur de chargement du profil :', error);
