@@ -61,8 +61,8 @@ export async function getOnlinePlayers() {
  * puis consomme l'objet et ajoute le champion dans une seule transaction.
  */
 export async function useNeekoTail({ opponentId, championId }) {
-  return requireCloud().rpc('use_neeko_tail', {
-    p_opponent_id: opponentId,
-    p_champion_id: championId,
-  });
+ return requireCloud().rpc('use_neeko_tail', {
+  p_opponent_id: opponentId,
+  p_champion_id_text: championId,
+});
 }
