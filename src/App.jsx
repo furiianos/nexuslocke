@@ -2791,6 +2791,40 @@ const [authPassword, setAuthPassword] = useState('');
 const [authUsername, setAuthUsername] = useState('');
 const [authMode, setAuthMode] = useState('login');
 const [authLoading, setAuthLoading] = useState(false);
+  
+  useEffect(() => {
+    if (!authSession?.user?.id) {
+      setAuthProfile(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadProfile = async () => {
+      setAuthError('');
+
+      try {
+        const { data, error } = await getMyProfile(authSession.user.id);
+
+        if (error) throw error;
+        if (cancelled) return;
+
+        setAuthProfile(data);
+        setAuthUsername(data?.username || '');
+      } catch (error) {
+        if (cancelled) return;
+        console.error('Erreur de chargement du profil :', error);
+        setAuthError('Impossible de charger ton profil. Réessaie.');
+      }
+    };
+
+    loadProfile();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authSession]);
+
   useEffect(() => {
     if (!isCloudConfigured || !supabase) {
       setAuthReady(true);
