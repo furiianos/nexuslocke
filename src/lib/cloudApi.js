@@ -63,6 +63,6 @@ export async function getOnlinePlayers() {
 export async function useNeekoTail({ opponentId, championId }) {
  return requireCloud().rpc('use_neeko_tail', {
   p_opponent_id: opponentId,
-  p_champion_id_text: championId,
+  p_champion_id: championId,
 });
 }
