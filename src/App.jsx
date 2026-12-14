@@ -3545,11 +3545,10 @@ if (authSession && authProfile && cloudGameStateError) {
           onClick={handleLogout}
           className="w-full rounded-xl bg-cyan-700 p-3 font-black"
         >
-          Retour à la connexion
+            Retour à la connexion
           </button>
-    
+        </div>
       </div>
-    </div>
   );
 }
     if (authSession && authProfileReady && !authProfile) {
