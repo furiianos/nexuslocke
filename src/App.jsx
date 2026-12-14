@@ -2780,6 +2780,42 @@ function RulesTab({ theme }) {
 // COMPOSANT PRINCIPAL APP
 // ==========================================
 export default function App() {
+  
+  const [authSession, setAuthSession] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    if (!isCloudConfigured || !supabase) {
+      setAuthReady(true);
+      return;
+    }
+
+    let mounted = true;
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!mounted) return;
+
+      if (error) {
+        console.error('Erreur de récupération de session :', error);
+      }
+
+      setAuthSession(data.session);
+      setAuthReady(true);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthSession(session);
+      setAuthReady(true);
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
   const [activePlayer, setActivePlayer] = useState(() => {
     const saved = readStorageItem(ACTIVE_PROFILE_KEY);
     return PLAYER_PROFILES.includes(saved) ? saved : null;
