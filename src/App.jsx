@@ -3570,7 +3570,7 @@ if (authSession && authProfile && cloudGameStateError) {
             className="w-full rounded-xl bg-cyan-700 hover:bg-cyan-600 p-3 font-black"
           >
             Retour à la connexion
-      
+       </button>
         </div>
       </div>
     );
