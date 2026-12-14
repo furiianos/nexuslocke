@@ -3411,6 +3411,28 @@ if (authSession && !authProfileReady) {
     </div>
   );
 }
+    if (authSession && authProfileReady && !authProfile) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-slate-900 border border-red-500/40 rounded-3xl p-8 space-y-4 text-center">
+          <h1 className="text-2xl font-black">Profil indisponible</h1>
+          <p className="text-sm text-slate-300">
+            Impossible de charger ton profil joueur. Vérifie ta connexion puis reconnecte-toi.
+          </p>
+          {authError && (
+            <p className="text-sm text-red-400">{authError}</p>
+          )}
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full rounded-xl bg-cyan-700 hover:bg-cyan-600 p-3 font-black"
+          >
+            Retour à la connexion
+          </button>
+        </div>
+      </div>
+    );
+  }
   if (authSession && authProfile && !authProfile.username) {
     return (
       <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
