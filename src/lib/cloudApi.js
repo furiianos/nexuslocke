@@ -41,6 +41,32 @@ export async function getMyProfile(userId) {
     .single();
 }
 
+export async function getMyGameState(userId) {
+  const client = requireCloud();
+
+  return client
+    .from('player_game_state')
+    .select('run_state, dex_state, updated_at')
+    .eq('user_id', userId)
+    .maybeSingle();
+}
+
+export async function saveMyGameState({ userId, runState, dexState }) {
+  const client = requireCloud();
+
+  return client
+    .from('player_game_state')
+    .upsert(
+      {
+        user_id: userId,
+        run_state: runState,
+        dex_state: dexState,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id' }
+    );
+}
+
 export async function setMyUsername(username) {
   return requireCloud().rpc('set_my_username', {
     p_username: username.trim(),
