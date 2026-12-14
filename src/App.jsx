@@ -3454,7 +3454,7 @@ if (authSession && !authProfileReady) {
       </div>
     );
   }
-if (!activePlayer) {
+
      return (
     <div className={`min-h-screen ${theme.pageBg} text-slate-100 flex flex-col transition-colors`}>
       <header className={`${theme.headerBg} border-b ${theme.border} p-4 shadow-md`}>
@@ -3467,8 +3467,7 @@ if (!activePlayer) {
 >
   Déconnexion ({authProfile?.username})
 </button>
-              ← Profil ({activePlayer})
-            </button>
+             
             <span className={`text-xs font-black border px-3 py-1 rounded-xl ${theme.badgeBg}`}>
               {RANKS[runState.rankIndex]?.badge} {RANKS[runState.rankIndex]?.name} • {runState.lp} LP
             </span>
