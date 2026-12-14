@@ -2784,6 +2784,7 @@ export default function App() {
   const [authSession, setAuthSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
 const [authProfile, setAuthProfile] = useState(null);
+const [authProfileReady, setAuthProfileReady] = useState(false);
 const [authError, setAuthError] = useState('');
 const [authMessage, setAuthMessage] = useState('');
 const [authEmail, setAuthEmail] = useState('');
@@ -2792,20 +2793,22 @@ const [authUsername, setAuthUsername] = useState('');
 const [authMode, setAuthMode] = useState('login');
 const [authLoading, setAuthLoading] = useState(false);
   
+
   useEffect(() => {
     if (!authSession?.user?.id) {
       setAuthProfile(null);
+      setAuthProfileReady(true);
       return;
     }
 
     let cancelled = false;
+    setAuthProfileReady(false);
 
     const loadProfile = async () => {
       setAuthError('');
 
       try {
         const { data, error } = await getMyProfile(authSession.user.id);
-
         if (error) throw error;
         if (cancelled) return;
 
@@ -2815,6 +2818,8 @@ const [authLoading, setAuthLoading] = useState(false);
         if (cancelled) return;
         console.error('Erreur de chargement du profil :', error);
         setAuthError('Impossible de charger ton profil. Réessaie.');
+      } finally {
+        if (!cancelled) setAuthProfileReady(true);
       }
     };
 
@@ -2824,6 +2829,8 @@ const [authLoading, setAuthLoading] = useState(false);
       cancelled = true;
     };
   }, [authSession]);
+  
+
 
   
   const handleEmailLogin = async () => {
@@ -3388,6 +3395,56 @@ const [authLoading, setAuthLoading] = useState(false);
             className="w-full rounded-xl bg-white text-slate-900 hover:bg-slate-200 p-3 font-black"
           >
             Continuer avec Google
+          </button>
+        </div>
+      </div>
+    );
+  }
+if (authSession && !authProfileReady) {
+  return (
+    <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
+      <p>Chargement de ton profil joueur...</p>
+    </div>
+  );
+}
+  if (authSession && authProfile && !authProfile.username) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-8 space-y-5">
+          <h1 className="text-3xl font-black text-center">Bienvenue sur NexusLocke !</h1>
+
+          <p className="text-sm text-slate-300 text-center">
+            Choisis ton pseudo de joueur. Il sera unique et associé définitivement à ton compte.
+          </p>
+
+          <input
+            type="text"
+            value={authUsername}
+            onChange={(e) => setAuthUsername(e.target.value)}
+            maxLength={16}
+            placeholder="Ton pseudo (3 à 16 caractères)"
+            className="w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-white"
+          />
+
+          <p className="text-xs text-slate-400">
+            Lettres, chiffres et underscore (_) uniquement.
+          </p>
+
+          {authError && (
+            <p className="text-sm text-red-400">{authError}</p>
+          )}
+
+          {authMessage && (
+            <p className="text-sm text-emerald-400">{authMessage}</p>
+          )}
+
+          <button
+            type="button"
+            onClick={handleUsernameSave}
+            disabled={authLoading || !/^[A-Za-z0-9_]{3,16}$/.test(authUsername)}
+            className="w-full rounded-xl bg-cyan-700 hover:bg-cyan-600 disabled:opacity-40 p-3 font-black"
+          >
+            {authLoading ? 'Enregistrement...' : 'Valider mon pseudo'}
           </button>
         </div>
       </div>
