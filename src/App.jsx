@@ -1819,16 +1819,11 @@ const [neekoChampionId, setNeekoChampionId] = useState('');
     }
   }, [aliveRoster, rerollTargetId, trade1Id, trade2Id]);
 
- useEffect(() => {
-  if (!eligiblePoolChamps.some((c) => c.id === mainCharTargetId)) {
-    setMainCharTargetId(eligiblePoolChamps[0]?.id || '');
-  }
-}, [eligiblePoolChamps, mainCharTargetId]);
-    }
+  useEffect(() => {
     if (!eligiblePoolChamps.some((c) => c.id === mainCharTargetId)) {
       setMainCharTargetId(eligiblePoolChamps[0]?.id || '');
     }
-  }, [eligiblePoolChamps, neekoTargetId, mainCharTargetId]);
+  }, [eligiblePoolChamps, mainCharTargetId]);
 
   const handleHatchPrismaticEgg = () => {
     if ((inventory.prismaticEgg || 0) <= 0 || eggProgress < 5) return;
@@ -2024,64 +2019,118 @@ const [neekoChampionId, setNeekoChampionId] = useState('');
   }
 };
 
-const handleUseNeekoTail = () => {
-  if ((inventory.neekoTail || 0) <= 0 || !neekoPlayerId || !neekoChampionId) {
+
+const handleUseNeekoTail = async () => {
+  if (
+    (inventory.neekoTail || 0) <= 0 ||
+    !neekoPlayerId ||
+    !neekoChampionId ||
+    neekoLoading
+  ) {
     return;
   }
 
-  const targetPlayer = neekoPlayers.find(
-    (player) => player.user_id === neekoPlayerId
-  );
+  setNeekoLoading(true);
+  setNeekoError('');
 
-  const sourceChampion = targetPlayer?.roster?.find(
-    (champ) =>
-      champ.id === neekoChampionId &&
-      Number(champ.lives) > 0
-  );
+  try {
+    // Relire les rosters au moment exact de la copie.
+    const { data, error } = await getCommunityPlayers();
+    if (error) throw error;
 
-  if (!sourceChampion) {
-    setActionMsg('Ce champion n’est plus disponible dans le roster actif.');
-    return;
-  }
+    const latestPlayers = (data || []).filter(
+      (player) =>
+        player.user_id !== currentUserId &&
+        player.username &&
+        (player.roster || []).some(
+          (champ) => Number(champ.lives) > 0
+        )
+    );
 
-  if (excludedPoolIds.has(sourceChampion.id)) {
-    setActionMsg('Tu possèdes déjà ce champion ou il est indisponible.');
-    return;
-  }
+    setNeekoPlayers(latestPlayers);
 
-  const chosen = findChampionById(sourceChampion.id);
+    const targetPlayer = latestPlayers.find(
+      (player) => player.user_id === neekoPlayerId
+    );
 
-  // Roster complet : l'objet ne sera consommé qu'après confirmation.
-  if (aliveRoster.length >= 6) {
-    onTriggerSwapModal(
-      chosen,
-      '🦊 Queue de Neeko',
-      null,
-      { consumeItemKey: 'neekoTail' }
+    const sourceChampion = targetPlayer?.roster?.find(
+      (champ) =>
+        champ.id === neekoChampionId &&
+        Number(champ.lives) > 0
+    );
+
+    if (!sourceChampion) {
+      setActionMsg(
+        'Ce champion n’est plus vivant dans le roster de ce joueur. Sélectionne un autre champion.'
+      );
+      setNeekoChampionId('');
+      return;
+    }
+
+    if (excludedPoolIds.has(sourceChampion.id)) {
+      setActionMsg(
+        'Tu possèdes déjà ce champion ou il est indisponible.'
+      );
+      setNeekoChampionId('');
+      return;
+    }
+
+    const chosen = findChampionById(sourceChampion.id);
+
+    if (!chosen?.id) {
+      setActionMsg('Champion introuvable dans le catalogue.');
+      return;
+    }
+
+    // Si les six places actives sont occupées,
+    // attendre la confirmation du remplacement.
+    if (aliveRoster.length >= 6) {
+      onTriggerSwapModal(
+        chosen,
+        '🦊 Queue de Neeko',
+        null,
+        { consumeItemKey: 'neekoTail' }
+      );
+
+      setNeekoOpen(false);
+      return;
+    }
+
+    // Copie directe si une place active est disponible.
+    setRunState((prev) => ({
+      ...prev,
+      inventory: {
+        ...prev.inventory,
+        neekoTail: Math.max(
+          0,
+          (prev.inventory.neekoTail || 0) - 1
+        )
+      },
+      roster: [
+        ...prev.roster,
+        {
+          id: chosen.id,
+          lives: 1,
+          wins: 0,
+          captured: true
+        }
+      ]
+    }));
+
+    registerDexCapture(chosen.id);
+
+    setActionMsg(
+      `🦊 Queue de Neeko : ${chosen.name} a été copié depuis le roster de ${targetPlayer.username} !`
     );
 
     setNeekoOpen(false);
-    return;
+  } catch (error) {
+    setNeekoError(
+      error.message || 'Impossible de vérifier le roster adverse.'
+    );
+  } finally {
+    setNeekoLoading(false);
   }
-
-  setRunState((prev) => ({
-    ...prev,
-    inventory: {
-      ...prev.inventory,
-      neekoTail: Math.max(0, (prev.inventory.neekoTail || 0) - 1)
-    },
-    roster: [
-      ...prev.roster,
-      { id: chosen.id, lives: 1, wins: 0, captured: true }
-    ]
-  }));
-
-  registerDexCapture(chosen.id);
-  setActionMsg(
-    `🦊 Queue de Neeko : ${chosen.name} a été copié depuis le roster de ${targetPlayer.username} !`
-  );
-
-  setNeekoOpen(false);
 };
 
   const handleUsePandoraBox = () => {
