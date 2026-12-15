@@ -9,7 +9,7 @@ import {
   Search,
   Target, 
   Compass,
-  Check,
+  Check, 
   Palette,
   RotateCcw
 } from 'lucide-react';
