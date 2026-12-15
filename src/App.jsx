@@ -22,7 +22,8 @@ import {
    getMyGameState,
   saveMyGameState,
   setMyUsername,
-  getCommunityLeaderboard
+  getCommunityLeaderboard,
+  getCommunityPlayers
 } from './lib/cloudApi.js';
 
 import { supabase, isCloudConfigured } from './lib/supabase.js';
@@ -3262,6 +3263,9 @@ const [cloudGameStateError, setCloudGameStateError] = useState('');
 
   const [postMatchLoreEvent, setPostMatchLoreEvent] = useState(null);
   const [postMatchRivalOpen, setPostMatchRivalOpen] = useState(false);
+  const [communityPlayers, setCommunityPlayers] = useState([]);
+const [communityPlayersLoading, setCommunityPlayersLoading] = useState(false);
+const [communityPlayersError, setCommunityPlayersError] = useState('');
   const [saveFeedback, setSaveFeedback] = useState('');
   const [restartConfirmOpen, setRestartConfirmOpen] = useState(false);
 
@@ -3269,6 +3273,48 @@ const [cloudGameStateError, setCloudGameStateError] = useState('');
   const [rivalRolledPlayer, setRivalRolledPlayer] = useState('');
   const [rivalOutcomeMsg, setRivalOutcomeMsg] = useState('');
 
+  useEffect(() => {
+  if (!authSession?.user?.id) {
+    setCommunityPlayers([]);
+    return;
+  }
+
+  let cancelled = false;
+
+  const loadCommunityPlayers = async () => {
+    setCommunityPlayersLoading(true);
+    setCommunityPlayersError('');
+
+    try {
+      const { data, error } = await getCommunityPlayers();
+      if (error) throw error;
+
+      if (!cancelled) {
+        setCommunityPlayers(
+          (data || []).filter(
+            (player) =>
+              player.user_id !== authSession.user.id &&
+              player.username
+          )
+        );
+      }
+    } catch (error) {
+      if (!cancelled) {
+        setCommunityPlayersError(
+          error.message || 'Impossible de charger les joueurs.'
+        );
+      }
+    } finally {
+      if (!cancelled) setCommunityPlayersLoading(false);
+    }
+  };
+
+  loadCommunityPlayers();
+
+  return () => {
+    cancelled = true;
+  };
+}, [authSession?.user?.id]);
 useEffect(() => {
   setRivalPresentPlayers(
     PLAYER_PROFILES.filter((p) => p !== activePlayer)
