@@ -4539,7 +4539,7 @@ if (authSession && authProfile && cloudGameStateError) {
   </div>
 )}
             </div>
-
+            </div>
             {rivalRolledPlayer && (
               <div className={`${theme.subCardBg} border ${theme.subBorder} rounded-2xl p-3.5 space-y-3 text-xs`}>
                 <div className={`font-bold ${theme.accentText}`}>
@@ -4668,5 +4668,5 @@ if (authSession && authProfile && cloudGameStateError) {
         </div>
       )}
     </div>
-  )}
+  );
 }
