@@ -4668,5 +4668,5 @@ if (authSession && authProfile && cloudGameStateError) {
         </div>
       )}
     </div>
-  );
+  )}
 }
