@@ -1217,12 +1217,12 @@ if (killedEnemies.length === 5 && isWin) {
       let finalRoster = [...updatedRoster];
 
       // CORRECTION : Intégration systématique du champion capturé
-      if (capturedChamp && !finalRoster.some((c) => c.id === capturedChamp.id) && finalRoster.length < 6) {
+      if (capturedChamp && !finalRoster.some((c) => c.id === capturedChamp.id) && finalRoster.filter((c) => c.lives > 0).length < 6) {
         finalRoster.push({ id: capturedChamp.id, lives: 1, wins: 0, captured: true });
       }
 
       // Intégration du champion offert en promotion si présent et place disponible
-      if (promoBonusChamp && !finalRoster.some((c) => c.id === promoBonusChamp.id) && finalRoster.length < 6) {
+      if (promoBonusChamp && !finalRoster.some((c) => c.id === promoBonusChamp.id) && finalRoster.filter((c) => c.lives > 0).length < 6) {
         finalRoster.push({ id: promoBonusChamp.id, lives: 1, wins: 0, captured: true });
       }
 
