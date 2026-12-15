@@ -2115,52 +2115,49 @@ const handleUseNeekoTail = async () => {
       return;
     }
 
-    // Vérification finale dans la mise à jour réelle du state.
-    let copySucceeded = false;
+     // Vérification finale avec l'état le plus récent.
+    const currentState = runStateRef.current;
+    const currentInventory = currentState.inventory || {};
+    const currentRoster = currentState.roster || [];
 
-    setRunState((prev) => {
-      const prevInventory = prev.inventory || {};
-      const alreadyOwned = (prev.roster || []).some(
-        (champ) => champ.id === chosen.id
-      );
-      const aliveCount = (prev.roster || []).filter(
-        (champ) => Number(champ.lives) > 0
-      ).length;
+    const alreadyOwned = currentRoster.some(
+      (champ) => champ.id === chosen.id
+    );
 
-      if (
-        (prevInventory.neekoTail || 0) <= 0 ||
-        alreadyOwned ||
-        aliveCount >= 6
-      ) {
-        return prev;
-      }
+    const aliveCount = currentRoster.filter(
+      (champ) => Number(champ.lives) > 0
+    ).length;
 
-      copySucceeded = true;
-
-      return {
-        ...prev,
-        inventory: {
-          ...prevInventory,
-          neekoTail: prevInventory.neekoTail - 1
-        },
-        roster: [
-          ...(prev.roster || []),
-          {
-            id: chosen.id,
-            lives: 1,
-            wins: 0,
-            captured: true
-          }
-        ]
-      };
-    });
-
-    if (!copySucceeded) {
+    if (
+      (currentInventory.neekoTail || 0) <= 0 ||
+      alreadyOwned ||
+      aliveCount >= 6
+    ) {
       setActionMsg(
         'Ton roster ou ton inventaire a changé. Vérifie ton roster avant de réessayer.'
       );
       return;
     }
+
+    const nextState = {
+      ...currentState,
+      inventory: {
+        ...currentInventory,
+        neekoTail: currentInventory.neekoTail - 1
+      },
+      roster: [
+        ...currentRoster,
+        {
+          id: chosen.id,
+          lives: 1,
+          wins: 0,
+          captured: true
+        }
+      ]
+    };
+
+    runStateRef.current = nextState;
+    setRunState(nextState);
 
     registerDexCapture(chosen.id);
 
