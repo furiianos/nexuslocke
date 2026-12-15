@@ -3601,46 +3601,6 @@ const handleResolveLoreChoice = (choice) => {
   setPostMatchLoreEvent(null);
 };
 
-  const result = postMatchLoreEvent.resolve(choice);
-
-  setRunState((prev) => ({
-    ...prev,
-    inventory: result.item
-      ? {
-          ...prev.inventory,
-          [result.item]: (prev.inventory[result.item] || 0) + 1
-        }
-      : prev.inventory,
-    games: [
-      {
-        gameNumber: nextGameNumber,
-        roundType: 'lore',
-        isEvent: true,
-        eventTitle: postMatchLoreEvent.title,
-        eventChoice: choice,
-        championId: null,
-        championName: 'Événement Lore',
-        championIcon: '📜',
-        isWin: null,
-        lpDelta: 0
-      },
-      ...prev.games
-    ]
-  }));
-
-  setDexState((prev) => ({
-    ...prev,
-    stats: {
-      ...prev.stats,
-      maxRoundReached: Math.max(
-        prev.stats?.maxRoundReached || 0,
-        nextGameNumber
-      )
-    }
-  }));
-
-  setPostMatchLoreEvent(null);
-};
   const handleFinishGame = (summary, capturedChamp, promoBonusChamp = null) => {
     setModalSummary(summary);
 
