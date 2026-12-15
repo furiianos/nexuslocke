@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   AlertTriangle,
   X,
@@ -1754,6 +1754,8 @@ function RosterTab({ runState, getDisobedienceInfo, theme }) {
 // ==========================================
 function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCapture, onTriggerSwapModal, currentUserId, theme }) {
   const { inventory, consecutiveLosses, isRunActive, roster, bench, eggProgress } = runState;
+    const runStateRef = useRef(runState);
+  runStateRef.current = runState;
   const antoine = getAntoineBackpackStatus(consecutiveLosses, isRunActive);
 
   const [starterChoicePool, setStarterChoicePool] = useState([]);
@@ -2020,6 +2022,7 @@ const [neekoChampionId, setNeekoChampionId] = useState('');
 };
 
 
+
 const handleUseNeekoTail = async () => {
   if (
     (inventory.neekoTail || 0) <= 0 ||
@@ -2034,7 +2037,6 @@ const handleUseNeekoTail = async () => {
   setNeekoError('');
 
   try {
-    // Relire les rosters au moment exact de la copie.
     const { data, error } = await getCommunityPlayers();
     if (error) throw error;
 
@@ -2067,7 +2069,22 @@ const handleUseNeekoTail = async () => {
       return;
     }
 
-    if (excludedPoolIds.has(sourceChampion.id)) {
+    // Relire l'état personnel après le chargement réseau.
+    const latestOwnState = runStateRef.current;
+    const latestInventory = latestOwnState.inventory || {};
+    const latestRoster = latestOwnState.roster || [];
+    const latestBench = latestOwnState.bench || [];
+
+    if ((latestInventory.neekoTail || 0) <= 0) {
+      setActionMsg('Tu ne possèdes plus de Queue de Neeko.');
+      return;
+    }
+
+    const latestExcludedIds = new Set(deadChampIdsSet);
+    latestRoster.forEach((champ) => latestExcludedIds.add(champ.id));
+    latestBench.forEach((champ) => latestExcludedIds.add(champ.id));
+
+    if (latestExcludedIds.has(sourceChampion.id)) {
       setActionMsg(
         'Tu possèdes déjà ce champion ou il est indisponible.'
       );
@@ -2082,9 +2099,11 @@ const handleUseNeekoTail = async () => {
       return;
     }
 
-    // Si les six places actives sont occupées,
-    // attendre la confirmation du remplacement.
-    if (aliveRoster.length >= 6) {
+    const latestAliveCount = latestRoster.filter(
+      (champ) => Number(champ.lives) > 0
+    ).length;
+
+    if (latestAliveCount >= 6) {
       onTriggerSwapModal(
         chosen,
         '🦊 Queue de Neeko',
@@ -2096,26 +2115,52 @@ const handleUseNeekoTail = async () => {
       return;
     }
 
-    // Copie directe si une place active est disponible.
-    setRunState((prev) => ({
-      ...prev,
-      inventory: {
-        ...prev.inventory,
-        neekoTail: Math.max(
-          0,
-          (prev.inventory.neekoTail || 0) - 1
-        )
-      },
-      roster: [
-        ...prev.roster,
-        {
-          id: chosen.id,
-          lives: 1,
-          wins: 0,
-          captured: true
-        }
-      ]
-    }));
+    // Vérification finale dans la mise à jour réelle du state.
+    let copySucceeded = false;
+
+    setRunState((prev) => {
+      const prevInventory = prev.inventory || {};
+      const alreadyOwned = (prev.roster || []).some(
+        (champ) => champ.id === chosen.id
+      );
+      const aliveCount = (prev.roster || []).filter(
+        (champ) => Number(champ.lives) > 0
+      ).length;
+
+      if (
+        (prevInventory.neekoTail || 0) <= 0 ||
+        alreadyOwned ||
+        aliveCount >= 6
+      ) {
+        return prev;
+      }
+
+      copySucceeded = true;
+
+      return {
+        ...prev,
+        inventory: {
+          ...prevInventory,
+          neekoTail: prevInventory.neekoTail - 1
+        },
+        roster: [
+          ...(prev.roster || []),
+          {
+            id: chosen.id,
+            lives: 1,
+            wins: 0,
+            captured: true
+          }
+        ]
+      };
+    });
+
+    if (!copySucceeded) {
+      setActionMsg(
+        'Ton roster ou ton inventaire a changé. Vérifie ton roster avant de réessayer.'
+      );
+      return;
+    }
 
     registerDexCapture(chosen.id);
 
@@ -2132,6 +2177,7 @@ const handleUseNeekoTail = async () => {
     setNeekoLoading(false);
   }
 };
+
 
   const handleUsePandoraBox = () => {
     if ((inventory.pandoraBox || 0) <= 0 || aliveRoster.length === 0) return;
