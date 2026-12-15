@@ -3520,8 +3520,35 @@ const nextRoundType =
     : 'normal';
   
  
+
 useEffect(() => {
   if (!isLoreRound || postMatchLoreEvent) return;
+
+  const ev =
+    LORE_EVENTS[Math.floor(Math.random() * LORE_EVENTS.length)] ||
+    LORE_EVENTS[0];
+
+  setPostMatchLoreEvent(ev);
+}, [isLoreRound, nextGameNumber, postMatchLoreEvent]);
+
+useEffect(() => {
+  if (
+    !cloudGameStateReady ||
+    !runState.isRunActive ||
+    !isRivalRound ||
+    postMatchRivalOpen
+  ) {
+    return;
+  }
+
+  setPostMatchRivalOpen(true);
+}, [
+  cloudGameStateReady,
+  runState.isRunActive,
+  isRivalRound,
+  nextGameNumber,
+  postMatchRivalOpen
+]);
 
   const ev =
     LORE_EVENTS[Math.floor(Math.random() * LORE_EVENTS.length)] ||
@@ -4586,31 +4613,9 @@ if (authSession && authProfile && cloudGameStateError) {
 return (
   <button
     key={`${champ.id}-${index}`}
-    type="button"
-    disabled={Number(champ.lives) <= 0}
-    onClick={() => setRivalEnemyChampionId(champ.id)}
-    className={`rounded-xl border p-2 flex items-center gap-2 text-left ${
-      rivalEnemyChampionId === champ.id
-        ? theme.selectedCard
-        : `${theme.subBorder} ${theme.cardBg}`
-    } ${Number(champ.lives) <= 0 ? 'opacity-40 cursor-not-allowed' : ''}`}
-  >
-    <span className="text-lg">
-      {champion?.icon || '❔'}
-    </span>
-    <div className="min-w-0">
-      <div className="text-xs font-bold text-white truncate">
-        {champion?.name || champ.id}
-      </div>
-      <div className="text-[10px] text-slate-400">
-        {Number(champ.lives) > 0 ? 'Vivant' : 'Éliminé'}
-        {' · '}
-        {champ.wins || 0} victoire(s)
-      </div>
-    </div>
-  </button>
-);
-        })}
+     </button>
+  );
+          })}
     </div>
   ) : (
     <p className="text-xs text-slate-400">
