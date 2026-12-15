@@ -3731,8 +3731,14 @@ setRivalEnemyChampionId('');
 setRivalOutcomeMsg('');
 };
   
+
 const handleResolveRivalMatch = (isWin) => {
-  if (!rivalRolledPlayer || !rivalOwnChampionId || !rivalEnemyChampionId) {
+  if (
+    !rivalRolledPlayer ||
+    !rivalOwnChampionId ||
+    !rivalEnemyChampionId ||
+    rivalOutcomeMsg
+  ) {
     return;
   }
 
@@ -3752,44 +3758,39 @@ const handleResolveRivalMatch = (isWin) => {
   const ownMeta = findChampionById(ownChampion.id);
   const enemyMeta = findChampionById(enemyChampion.id);
 
+  const nextWins = (ownChampion.wins || 0) + (isWin ? 1 : 0);
+
   const bonusItemKey = isWin ? pickWeightedItem() : null;
+  const thirdWinRewardKey =
+    isWin && nextWins % 3 === 0 ? pickWeightedItem() : null;
+
   const gainedItems = [];
 
-  if (isWin) {
+  if (bonusItemKey) {
     gainedItems.push(formatItemRewardLabel(bonusItemKey));
+  }
+
+  if (thirdWinRewardKey) {
+    gainedItems.push(
+      `${formatItemRewardLabel(thirdWinRewardKey)} (3 victoires avec ${ownMeta.name})`
+    );
   }
 
   setRunState((prev) => {
     const nextInventory = { ...prev.inventory };
 
-    if (isWin) {
-      nextInventory[bonusItemKey] =
-        (nextInventory[bonusItemKey] || 0) +
-        getItemRewardAmount(bonusItemKey);
-    }
+    [bonusItemKey, thirdWinRewardKey].forEach((key) => {
+      if (!key) return;
 
-    const nextRoster = prev.roster.map((champ) => {
-      if (champ.id !== rivalOwnChampionId) return champ;
-
-      const nextWins = (champ.wins || 0) + (isWin ? 1 : 0);
-
-      if (isWin && nextWins % 3 === 0) {
-        const rewardKey = pickWeightedItem();
-
-        nextInventory[rewardKey] =
-          (nextInventory[rewardKey] || 0) +
-          getItemRewardAmount(rewardKey);
-
-        gainedItems.push(
-          `${formatItemRewardLabel(rewardKey)} (3 victoires avec ${ownMeta.name})`
-        );
-      }
-
-      return {
-        ...champ,
-        wins: nextWins
-      };
+      nextInventory[key] =
+        (nextInventory[key] || 0) + getItemRewardAmount(key);
     });
+
+    const nextRoster = prev.roster.map((champ) =>
+      champ.id === rivalOwnChampionId
+        ? { ...champ, wins: nextWins }
+        : champ
+    );
 
     const rivalSummary = {
       gameNumber: nextGameNumber,
@@ -3816,12 +3817,13 @@ const handleResolveRivalMatch = (isWin) => {
 
   registerDexMatchResult(isWin, nextGameNumber);
 
-    setRivalOutcomeMsg(
+  setRivalOutcomeMsg(
     isWin
       ? `🏆 Victoire contre ${rivalRolledPlayer.username} avec ${ownMeta.name} !`
       : `⚔️ Défaite contre ${rivalRolledPlayer.username} avec ${ownMeta.name}. Ton champion survit !`
   );
 };
+
 
     if (!authReady) {
     return (
@@ -4614,8 +4616,6 @@ if (authSession && authProfile && cloudGameStateError) {
       </div>
     </button>
   );
-})}
-
           })}
     </div>
   ) : (
