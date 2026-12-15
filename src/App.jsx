@@ -2104,11 +2104,15 @@ const handleUseNeekoTail = async () => {
     ).length;
 
     if (latestAliveCount >= 6) {
-      onTriggerSwapModal(
+          onTriggerSwapModal(
         chosen,
         '🦊 Queue de Neeko',
         null,
-        { consumeItemKey: 'neekoTail' }
+        {
+          consumeItemKey: 'neekoTail',
+          neekoSourcePlayerId: neekoPlayerId,
+          neekoSourceChampionId: neekoChampionId
+        }
       );
 
       setNeekoOpen(false);
@@ -3535,6 +3539,8 @@ setAuthUsername('');
   }, [themeKey]);
 
  const [runState, setRunState] = useState(createEmptyRunState);
+  const runStateRef = useRef(runState);
+runStateRef.current = runState;
 const [dexState, setDexState] = useState(createEmptyDexState);
   const [cloudGameStateReady, setCloudGameStateReady] = useState(false);
 const [cloudGameStateError, setCloudGameStateError] = useState('');
@@ -3968,16 +3974,117 @@ const handleResolveLoreChoice = (choice) => {
     }
        };
 
-  const handleConfirmRosterSwap = (replacedChampId) => {
-    if (!pendingSwap) return;
-    
+ 
+const handleConfirmRosterSwap = async (replacedChampId) => {
+  if (!pendingSwap) return;
+
+  const swap = pendingSwap;
+
+  try {
+    // Pour Neeko, vérifier à nouveau le roster adverse au moment
+    // exact où le joueur confirme le remplacement.
+    if (swap.neekoSourcePlayerId && swap.neekoSourceChampionId) {
+      const { data, error } = await getCommunityPlayers();
+      if (error) throw error;
+
+      const sourcePlayer = (data || []).find(
+        (player) => player.user_id === swap.neekoSourcePlayerId
+      );
+
+      const sourceChampion = sourcePlayer?.roster?.find(
+        (champ) =>
+          champ.id === swap.neekoSourceChampionId &&
+          Number(champ.lives) > 0
+      );
+
+      if (!sourceChampion) {
+        setPendingSwap(null);
+        setSaveFeedback(
+          'La copie est annulée : ce champion n’est plus vivant dans le roster adverse.'
+        );
+        return;
+      }
+    }
+
+    // Relire ton propre état après la vérification réseau.
+    const latestState = runStateRef.current;
+    const latestRoster = latestState.roster || [];
+    const latestInventory = latestState.inventory || {};
+
+    const replacedChampion = latestRoster.find(
+      (champ) =>
+        champ.id === replacedChampId &&
+        Number(champ.lives) > 0
+    );
+
+    if (!replacedChampion) {
+      setPendingSwap(null);
+      setSaveFeedback(
+        'Remplacement annulé : le champion sélectionné n’est plus vivant dans ton roster.'
+      );
+      return;
+    }
+
     if (
-  pendingSwap.consumeItemKey &&
-  (runState.inventory[pendingSwap.consumeItemKey] || 0) <= 0
-) {
-  setPendingSwap(null);
-  return;
-}
+      swap.consumeItemKey &&
+      (latestInventory[swap.consumeItemKey] || 0) <= 0
+    ) {
+      setPendingSwap(null);
+      setSaveFeedback('Remplacement annulé : tu ne possèdes plus cet objet.');
+      return;
+    }
+
+    const alreadyInRoster = latestRoster.some(
+      (champ) => champ.id === swap.incomingChamp.id
+    );
+
+    if (alreadyInRoster) {
+      setPendingSwap(null);
+      setSaveFeedback('Remplacement annulé : tu possèdes déjà ce champion.');
+      return;
+    }
+
+    const nextInventory = { ...latestInventory };
+
+    if (swap.consumeItemKey) {
+      nextInventory[swap.consumeItemKey] = Math.max(
+        0,
+        (nextInventory[swap.consumeItemKey] || 0) - 1
+      );
+    }
+
+    if (swap.bonusItems) {
+      swap.bonusItems.forEach((key) => {
+        nextInventory[key] = (nextInventory[key] || 0) + 1;
+      });
+    }
+
+    const nextState = {
+      ...latestState,
+      roster: latestRoster
+        .filter((champ) => champ.id !== replacedChampId)
+        .concat({
+          id: swap.incomingChamp.id,
+          lives: 1,
+          wins: 0,
+          captured: true
+        }),
+      inventory: nextInventory
+    };
+
+    runStateRef.current = nextState;
+    setRunState(nextState);
+
+    registerDexCapture(swap.incomingChamp.id);
+    setPendingSwap(null);
+  } catch (error) {
+    setPendingSwap(null);
+    setSaveFeedback(
+      error.message || 'Impossible de vérifier le roster adverse. Réessaie.'
+    );
+  }
+};
+
 
     setRunState((prev) => {
       const alreadyInRoster = prev.roster.some((c) => c.id === pendingSwap.incomingChamp.id);
