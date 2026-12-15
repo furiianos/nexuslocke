@@ -3812,13 +3812,12 @@ const handleResolveRivalMatch = (isWin) => {
 
   registerDexMatchResult(isWin, nextGameNumber);
 
-  setRivalOutcomeMsg(
+    setRivalOutcomeMsg(
     isWin
       ? `🏆 Victoire contre ${rivalRolledPlayer.username} avec ${ownMeta.name} !`
       : `⚔️ Défaite contre ${rivalRolledPlayer.username} avec ${ownMeta.name}. Ton champion survit !`
   );
 };
-  };
 
     if (!authReady) {
     return (
@@ -4593,17 +4592,6 @@ if (authSession && authProfile && cloudGameStateError) {
       : `${theme.subBorder} ${theme.cardBg}`
   } ${Number(champ.lives) <= 0 ? 'opacity-40 cursor-not-allowed' : ''}`}
 >
-  <span className="text-lg">{champion?.icon || '❔'}</span>
-  <div className="min-w-0">
-    <div className="text-xs font-bold text-white truncate">
-      {champion?.name || champ.id}
-    </div>
-    <div className="text-[10px] text-slate-400">
-      {Number(champ.lives) > 0 ? 'Vivant' : 'Éliminé'}
-      {' · '}
-      {champ.wins || 0} victoire(s)
-    </div>
-  </div>
 </button>
             <span className="text-lg">
               {champion?.icon || '❔'}
@@ -4634,7 +4622,7 @@ if (authSession && authProfile && cloudGameStateError) {
                 type="button"
                 onClick={() => handleResolveRivalMatch(true)}
                 disabled={!rivalOwnChampionId || !rivalEnemyChampionId}
-                className=" disabled:opacity-40"
+               className="flex-1 rounded-xl bg-emerald-700 hover:bg-emerald-600 p-3 text-xs font-black disabled:opacity-40 disabled:cursor-not-allowed"
               >
                       Victoire (+1 Objet)
                     </button>
@@ -4642,7 +4630,7 @@ if (authSession && authProfile && cloudGameStateError) {
                       type="button"
                       onClick={() => handleResolveRivalMatch(false)}
                       disabled={!rivalOwnChampionId || !rivalEnemyChampionId}
-                      className=" disabled:opacity-40"
+                     className="flex-1 rounded-xl bg-red-800 hover:bg-red-700 p-3 text-xs font-black disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       Défaite (Champion sauf)
                     </button>
