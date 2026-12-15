@@ -1752,7 +1752,7 @@ function RosterTab({ runState, getDisobedienceInfo, theme }) {
 // ==========================================
 // ONGLET INVENTAIRE
 // ==========================================
-function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCapture, onTriggerSwapModal, theme }) {
+function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCapture, onTriggerSwapModal, currentUserId, theme }) {
   const { inventory, consecutiveLosses, isRunActive, roster, bench, eggProgress } = runState;
   const antoine = getAntoineBackpackStatus(consecutiveLosses, isRunActive);
 
@@ -1765,7 +1765,12 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
   const [rerollTargetId, setRerollTargetId] = useState('');
   const [trade1Id, setTrade1Id] = useState('');
   const [trade2Id, setTrade2Id] = useState('');
-  const [neekoTargetId, setNeekoTargetId] = useState('');
+  const [neekoPlayers, setNeekoPlayers] = useState([]);
+const [neekoLoading, setNeekoLoading] = useState(false);
+const [neekoOpen, setNeekoOpen] = useState(false);
+const [neekoError, setNeekoError] = useState('');
+const [neekoPlayerId, setNeekoPlayerId] = useState('');
+const [neekoChampionId, setNeekoChampionId] = useState('');
   const [mainCharSearch, setMainCharSearch] = useState('');
   const [mainCharTargetId, setMainCharTargetId] = useState('');
 
@@ -1814,9 +1819,11 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
     }
   }, [aliveRoster, rerollTargetId, trade1Id, trade2Id]);
 
-  useEffect(() => {
-    if (!eligiblePoolChamps.some((c) => c.id === neekoTargetId)) {
-      setNeekoTargetId(eligiblePoolChamps[0]?.id || '');
+ useEffect(() => {
+  if (!eligiblePoolChamps.some((c) => c.id === mainCharTargetId)) {
+    setMainCharTargetId(eligiblePoolChamps[0]?.id || '');
+  }
+}, [eligiblePoolChamps, mainCharTargetId]);
     }
     if (!eligiblePoolChamps.some((c) => c.id === mainCharTargetId)) {
       setMainCharTargetId(eligiblePoolChamps[0]?.id || '');
@@ -1983,27 +1990,99 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
     setActionMsg(`🔀 Échange 2 pour 1 : ${name1} & ${name2} remplacés par ${replacement.name} !`);
   };
 
-  const handleUseNeekoTail = () => {
-    if ((inventory.neekoTail || 0) <= 0 || !neekoTargetId) return;
-    const chosen = findChampionById(neekoTargetId);
-    if (aliveRoster.length >= 6) {
-      setRunState((prev) => ({
-        ...prev,
-        inventory: { ...prev.inventory, neekoTail: Math.max(0, prev.inventory.neekoTail - 1) }
-      }));
-      onTriggerSwapModal(chosen, '🦊 Queue de Neeko');
-      return;
-    }
-    setRunState((prev) => ({
-      ...prev,
-      inventory: { ...prev.inventory, neekoTail: Math.max(0, prev.inventory.neekoTail - 1) },
-      roster: prev.roster.some((c) => c.id === chosen.id)
-        ? prev.roster
-        : [...prev.roster, { id: chosen.id, lives: 1, wins: 0, captured: true }]
-    }));
-    registerDexCapture(chosen.id);
-    setActionMsg(`🦊 Queue de Neeko : ${chosen.name} a été copié dans ton roster !`);
-  };
+ const handleOpenNeekoSelector = async () => {
+  if ((inventory.neekoTail || 0) <= 0) return;
+
+  setNeekoLoading(true);
+  setNeekoError('');
+  setNeekoPlayers([]);
+  setNeekoPlayerId('');
+  setNeekoChampionId('');
+
+  try {
+    const { data, error } = await getCommunityPlayers();
+    if (error) throw error;
+
+    const players = (data || []).filter(
+      (player) =>
+        player.user_id !== currentUserId &&
+        player.username &&
+        (player.roster || []).some(
+          (champ) => Number(champ.lives) > 0
+        )
+    );
+
+    setNeekoPlayers(players);
+    setNeekoOpen(true);
+  } catch (error) {
+    setNeekoError(
+      error.message || 'Impossible de charger les rosters.'
+    );
+    setNeekoOpen(true);
+  } finally {
+    setNeekoLoading(false);
+  }
+};
+
+const handleUseNeekoTail = () => {
+  if ((inventory.neekoTail || 0) <= 0 || !neekoPlayerId || !neekoChampionId) {
+    return;
+  }
+
+  const targetPlayer = neekoPlayers.find(
+    (player) => player.user_id === neekoPlayerId
+  );
+
+  const sourceChampion = targetPlayer?.roster?.find(
+    (champ) =>
+      champ.id === neekoChampionId &&
+      Number(champ.lives) > 0
+  );
+
+  if (!sourceChampion) {
+    setActionMsg('Ce champion n’est plus disponible dans le roster actif.');
+    return;
+  }
+
+  if (excludedPoolIds.has(sourceChampion.id)) {
+    setActionMsg('Tu possèdes déjà ce champion ou il est indisponible.');
+    return;
+  }
+
+  const chosen = findChampionById(sourceChampion.id);
+
+  // Roster complet : l'objet ne sera consommé qu'après confirmation.
+  if (aliveRoster.length >= 6) {
+    onTriggerSwapModal(
+      chosen,
+      '🦊 Queue de Neeko',
+      null,
+      { consumeItemKey: 'neekoTail' }
+    );
+
+    setNeekoOpen(false);
+    return;
+  }
+
+  setRunState((prev) => ({
+    ...prev,
+    inventory: {
+      ...prev.inventory,
+      neekoTail: Math.max(0, (prev.inventory.neekoTail || 0) - 1)
+    },
+    roster: [
+      ...prev.roster,
+      { id: chosen.id, lives: 1, wins: 0, captured: true }
+    ]
+  }));
+
+  registerDexCapture(chosen.id);
+  setActionMsg(
+    `🦊 Queue de Neeko : ${chosen.name} a été copié depuis le roster de ${targetPlayer.username} !`
+  );
+
+  setNeekoOpen(false);
+};
 
   const handleUsePandoraBox = () => {
     if ((inventory.pandoraBox || 0) <= 0 || aliveRoster.length === 0) return;
@@ -2257,32 +2336,144 @@ function InventoryTab({ runState, setRunState, deadChampIdsSet, registerDexCaptu
         </div>
       )}
 
-      {/* QUEUE DE NEEKO */}
-      {(inventory.neekoTail || 0) > 0 && (
-        <div className={`${theme.cardBg} border border-cyan-500/40 rounded-2xl p-4 space-y-3`}>
-          <div className="text-xs font-black uppercase text-cyan-300">🦊 Utiliser une Queue de Neeko</div>
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={neekoTargetId}
-              onChange={(e) => setNeekoTargetId(e.target.value)}
-              className={`${theme.subCardBg} border ${theme.subBorder} rounded-xl px-3 py-2 text-xs text-white font-bold`}
-            >
-              {eligiblePoolChamps.map((c) => (
-                <option key={c.id} value={c.id} className="bg-slate-900">
-                  {c.icon} {c.name} ({c.role})
-                </option>
+      
+{/* QUEUE DE NEEKO */}
+{(inventory.neekoTail || 0) > 0 && (
+  <div className={`${theme.cardBg} border border-cyan-500/40 rounded-2xl p-4 space-y-3`}>
+    <div className="text-xs font-black uppercase text-cyan-300">
+      🦊 Utiliser une Queue de Neeko
+    </div>
+
+    {!neekoOpen ? (
+      <button
+        type="button"
+        onClick={handleOpenNeekoSelector}
+        disabled={neekoLoading}
+        className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase disabled:opacity-50"
+      >
+        {neekoLoading ? 'Chargement...' : 'Inspecter les joueurs'}
+      </button>
+    ) : (
+      <div className="space-y-3">
+        {neekoLoading ? (
+          <p className="text-xs text-slate-400">
+            Actualisation des rosters...
+          </p>
+        ) : neekoError ? (
+          <p className="text-xs text-red-400">{neekoError}</p>
+        ) : neekoPlayers.length === 0 ? (
+          <p className="text-xs text-slate-400">
+            Aucun autre joueur ne possède de champion vivant dans son roster.
+          </p>
+        ) : (
+          <>
+            <div className="text-[11px] font-black uppercase text-slate-400">
+              1. Choisir un joueur à inspecter
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {neekoPlayers.map((player) => (
+                <button
+                  key={player.user_id}
+                  type="button"
+                  onClick={() => {
+                    setNeekoPlayerId(player.user_id);
+                    setNeekoChampionId('');
+                  }}
+                  className={`px-3 py-2 rounded-xl border text-xs font-bold ${
+                    neekoPlayerId === player.user_id
+                      ? theme.selectedCard
+                      : `${theme.subCardBg} ${theme.subBorder} text-slate-300`
+                  }`}
+                >
+                  {player.username}
+                </button>
               ))}
-            </select>
-            <button
-              type="button"
-              onClick={handleUseNeekoTail}
-              className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase"
-            >
-              Copier le champion allié
+            </div>
+
+            {neekoPlayerId && (() => {
+              const selectedPlayer = neekoPlayers.find(
+                (player) => player.user_id === neekoPlayerId
+              );
+
+              const availableChampions = (
+                selectedPlayer?.roster || []
+              ).filter(
+                (champ) =>
+                  Number(champ.lives) > 0 &&
+                  !excludedPoolIds.has(champ.id)
+              );
+
+              return (
+                <div className="space-y-2">
+                  <div className="text-[11px] font-black uppercase text-slate-400">
+                    2. Roster actif de {selectedPlayer?.username}
+                  </div>
+
+                  {availableChampions.length === 0 ? (
+                    <p className="text-xs text-slate-400">
+                      Aucun champion vivant disponible à copier.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2">
+                      {availableChampions.map((champ) => {
+                        const meta = findChampionById(champ.id);
+                        const selected = neekoChampionId === champ.id;
+
+                        return (
+                          <button
+                            key={champ.id}
+                            type="button"
+                            onClick={() => setNeekoChampionId(champ.id)}
+                            className={`p-2 rounded-xl border text-left flex items-center gap-2 ${
+                              selected
+                                ? theme.selectedCard
+                                : `${theme.subCardBg} ${theme.subBorder}`
+                            }`}
+                          >
+                            <span className="text-lg">{meta.icon}</span>
+                            <span className="text-xs font-bold text-white">
+                              {meta.name}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </>
+        )}
+
+        <div className="flex flex-wrap gap-2 pt-1">
+          <button
+            type="button"
+            onClick={handleUseNeekoTail}
+            disabled={!neekoPlayerId || !neekoChampionId || neekoLoading}
+            className="flex-1 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Copier ce champion
           </button>
-          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setNeekoOpen(false);
+              setNeekoPlayerId('');
+              setNeekoChampionId('');
+              setNeekoError('');
+            }}
+            className={`px-4 py-2 rounded-xl ${theme.subCardBg} border ${theme.subBorder} text-xs font-bold text-slate-300`}
+          >
+            Annuler
+          </button>
         </div>
-      )}
+      </div>
+    )}
+  </div>
+)}
+
 
       {/* ŒUF PRISMATIQUE */}
       {(inventory.prismaticEgg || 0) > 0 && (
@@ -3687,6 +3878,14 @@ const handleResolveLoreChoice = (choice) => {
 
   const handleConfirmRosterSwap = (replacedChampId) => {
     if (!pendingSwap) return;
+    
+    if (
+  pendingSwap.consumeItemKey &&
+  (runState.inventory[pendingSwap.consumeItemKey] || 0) <= 0
+) {
+  setPendingSwap(null);
+  return;
+}
 
     setRunState((prev) => {
       const alreadyInRoster = prev.roster.some((c) => c.id === pendingSwap.incomingChamp.id);
@@ -3697,6 +3896,13 @@ const handleResolveLoreChoice = (choice) => {
             .concat({ id: pendingSwap.incomingChamp.id, lives: 1, wins: 0, captured: true });
 
       const nextInv = { ...prev.inventory };
+
+      if (pendingSwap.consumeItemKey) {
+  nextInv[pendingSwap.consumeItemKey] = Math.max(
+    0,
+    (nextInv[pendingSwap.consumeItemKey] || 0) - 1
+  );
+}
       if (pendingSwap.bonusItems) {
         pendingSwap.bonusItems.forEach((k) => {
           nextInv[k] = (nextInv[k] || 0) + 1;
@@ -4234,9 +4440,15 @@ if (authSession && authProfile && cloudGameStateError) {
                 setRunState={setRunState}
                 deadChampIdsSet={deadChampIdsSet}
                 registerDexCapture={registerDexCapture}
-                onTriggerSwapModal={(champ, source, bonus) =>
-                  setPendingSwap({ incomingChamp: champ, sourceLabel: source, bonusItems: bonus })
-                }
+                 currentUserId={authSession?.user?.id}
+               onTriggerSwapModal={(champ, source, bonus, options = {}) =>
+  setPendingSwap({
+    incomingChamp: champ,
+    sourceLabel: source,
+    bonusItems: bonus,
+    ...options
+  })
+}
                 theme={theme}
               />
             )}
