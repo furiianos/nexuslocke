@@ -4580,9 +4580,35 @@ if (authSession && authProfile && cloudGameStateError) {
           (c) => c.id === champ.id
         );
 
-        return (
-         <button
-  key={`${champ.id}-${index}`}
+        
+return (
+  <button
+    key={`${champ.id}-${index}`}
+    type="button"
+    disabled={Number(champ.lives) <= 0}
+    onClick={() => setRivalEnemyChampionId(champ.id)}
+    className={`rounded-xl border p-2 flex items-center gap-2 text-left ${
+      rivalEnemyChampionId === champ.id
+        ? theme.selectedCard
+        : `${theme.subBorder} ${theme.cardBg}`
+    } ${Number(champ.lives) <= 0 ? 'opacity-40 cursor-not-allowed' : ''}`}
+  >
+    <span className="text-lg">
+      {champion?.icon || '❔'}
+    </span>
+    <div className="min-w-0">
+      <div className="text-xs font-bold text-white truncate">
+        {champion?.name || champ.id}
+      </div>
+      <div className="text-[10px] text-slate-400">
+        {Number(champ.lives) > 0 ? 'Vivant' : 'Éliminé'}
+        {' · '}
+        {champ.wins || 0} victoire(s)
+      </div>
+    </div>
+  </button>
+);
+
   type="button"
   disabled={Number(champ.lives) <= 0}
   onClick={() => setRivalEnemyChampionId(champ.id)}
@@ -4636,7 +4662,7 @@ if (authSession && authProfile && cloudGameStateError) {
                     </button>
                   </div>
                 ) : (
-                  <div className="space-y-3 pt-1 disabled:opacity-40">
+                   <div className="space-y-3 pt-1">
                     <div className={`font-bold ${theme.accentText}`}>{rivalOutcomeMsg}</div>
                     <button
                       type="button"
