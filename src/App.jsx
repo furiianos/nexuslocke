@@ -3269,9 +3269,9 @@ const [communityPlayersError, setCommunityPlayersError] = useState('');
   const [saveFeedback, setSaveFeedback] = useState('');
   const [restartConfirmOpen, setRestartConfirmOpen] = useState(false);
 
-  const [rivalPresentPlayers, setRivalPresentPlayers] = useState(() => PLAYER_PROFILES.filter((p) => p !== activePlayer));
-  const [rivalRolledPlayer, setRivalRolledPlayer] = useState('');
-  const [rivalOutcomeMsg, setRivalOutcomeMsg] = useState('');
+ const [rivalPresentPlayers, setRivalPresentPlayers] = useState([]);
+const [rivalRolledPlayer, setRivalRolledPlayer] = useState(null);
+const [rivalOutcomeMsg, setRivalOutcomeMsg] = useState('');
 
   useEffect(() => {
   if (!authSession?.user?.id) {
@@ -3315,11 +3315,7 @@ const [communityPlayersError, setCommunityPlayersError] = useState('');
     cancelled = true;
   };
 }, [authSession?.user?.id]);
-useEffect(() => {
-  setRivalPresentPlayers(
-    PLAYER_PROFILES.filter((p) => p !== activePlayer)
-  );
-}, [activePlayer]);
+
 useEffect(() => {
   const userId = authSession?.user?.id;
 
@@ -3697,7 +3693,20 @@ const handleResolveLoreChoice = (choice) => {
     setPendingSwap(null);
   };
 
-  const handleRollRivalInPopup = () => {
+const handleRollRivalInPopup = () => {
+  const candidates = communityPlayers.filter((player) =>
+    rivalPresentPlayers.includes(player.user_id)
+  );
+
+  if (candidates.length === 0) return;
+
+  const picked = candidates[
+    Math.floor(Math.random() * candidates.length)
+  ];
+
+  setRivalRolledPlayer(picked);
+  setRivalOutcomeMsg('');
+};
     const candidates = rivalPresentPlayers.filter((p) => p !== activePlayer);
     if (candidates.length === 0) return;
     const picked = candidates[Math.floor(Math.random() * candidates.length)];
@@ -3714,9 +3723,9 @@ const handleResolveLoreChoice = (choice) => {
           [bonusItemKey]: (prev.inventory[bonusItemKey] || 0) + getItemRewardAmount(bonusItemKey)
         }
       }));
-      setRivalOutcomeMsg(`🏆 Victoire contre ${rivalRolledPlayer} ! Vous gagnez : ${formatItemRewardLabel(bonusItemKey)}`);
+      setRivalOutcomeMsg(`🏆 Victoire contre ${rivalRolledPlayer.username} ! Vous gagnez : ${formatItemRewardLabel(bonusItemKey)}`);
     } else {
-      setRivalOutcomeMsg(`⚔️ Défaite contre ${rivalRolledPlayer}. Votre champion survit sans subir de blessure !`);
+      setRivalOutcomeMsg(`⚔️ Défaite contre ${rivalRolledPlayer.username}. Votre champion survit sans subir de blessure !`);
     }
   };
 
@@ -4381,33 +4390,93 @@ if (authSession && authProfile && cloudGameStateError) {
             <div className="space-y-1.5">
               <div className="text-[11px] font-bold uppercase text-slate-300">Joueurs présents :</div>
               <div className="flex flex-wrap gap-1.5">
-                {PLAYER_PROFILES.map((p) => {
-                  const checked = rivalPresentPlayers.includes(p);
-                  return (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() =>
-                        setRivalPresentPlayers((prev) =>
-                          prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]
-                        )
-                      }
-                      className={`px-2.5 py-1 rounded-xl border text-xs font-bold ${
-                        checked ? theme.selectedCard : `${theme.subCardBg} ${theme.subBorder} text-slate-400`
-                      }`}
-                    >
-                      {p}
-                    </button>
-                  );
-                })}
-              </div>
+               {communityPlayersLoading ? (
+  <p className="text-xs text-slate-400">
+    Chargement des joueurs...
+  </p>
+) : communityPlayersError ? (
+  <p className="text-xs text-red-400">
+    {communityPlayersError}
+  </p>
+) : communityPlayers.length === 0 ? (
+  <p className="text-xs text-slate-400">
+    Aucun autre joueur inscrit pour le moment.
+  </p>
+) : (
+  <div className="flex flex-wrap gap-1.5">
+    {communityPlayers.map((player) => {
+      const checked = rivalPresentPlayers.includes(player.user_id);
+
+      return (
+        <button
+          key={player.user_id}
+          type="button"
+          onClick={() =>
+            setRivalPresentPlayers((prev) =>
+              prev.includes(player.user_id)
+                ? prev.filter((id) => id !== player.user_id)
+                : [...prev, player.user_id]
+            )
+          }
+          className={`px-2.5 py-1 rounded-xl border text-xs font-bold ${
+            checked
+              ? theme.selectedCard
+              : `${theme.subCardBg} ${theme.subBorder} text-slate-400`
+          }`}
+        >
+          {player.username}
+        </button>
+      );
+    })}
+  </div>
+)}
             </div>
 
             {rivalRolledPlayer && (
               <div className={`${theme.subCardBg} border ${theme.subBorder} rounded-2xl p-3.5 space-y-3 text-xs`}>
                 <div className={`font-bold ${theme.accentText}`}>
-                  Rival tiré : <span className="text-white font-black">{rivalRolledPlayer}</span>
+                 Rival tiré : <span className="text-white font-black">{rivalRolledPlayer.username}</span>
                 </div>
+                <div className="space-y-2">
+  <div className="text-[10px] font-black uppercase text-slate-400">
+    Roster adverse
+  </div>
+
+  {rivalRolledPlayer.roster?.length > 0 ? (
+    <div className="grid grid-cols-2 gap-2">
+      {rivalRolledPlayer.roster.map((champ, index) => {
+        const champion = ALL_CHAMPIONS.find(
+          (c) => c.id === champ.id
+        );
+
+        return (
+          <div
+            key={`${champ.id}-${index}`}
+            className={`rounded-xl border ${theme.subBorder} ${theme.cardBg} p-2 flex items-center gap-2`}
+          >
+            <span className="text-lg">
+              {champion?.icon || '❔'}
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-white truncate">
+                {champion?.name || champ.id}
+              </div>
+              <div className="text-[10px] text-slate-400">
+                {Number(champ.lives) > 0 ? 'Vivant' : 'Éliminé'}
+                {' · '}
+                {champ.wins || 0} victoire(s)
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  ) : (
+    <p className="text-xs text-slate-400">
+      Ce joueur n'a pas encore de roster enregistré.
+    </p>
+  )}
+</div>
                 {!rivalOutcomeMsg ? (
                   <div className="flex gap-2 pt-1">
                     <button
