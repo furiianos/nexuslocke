@@ -4628,7 +4628,6 @@ if (authSession && authProfile && cloudGameStateError) {
     </p>
   )}
 </div>
-</div>
                 {!rivalOutcomeMsg ? (
                  <div className="flex gap-2 pt-1">
                 <button
