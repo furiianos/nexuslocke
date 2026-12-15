@@ -4574,55 +4574,60 @@ if (authSession && authProfile && cloudGameStateError) {
 </div>
                 </div>
               
-                <div className="space-y-2">
-  <div className="text-[10px] font-black uppercase text-slate-400">
-    Roster adverse
-  </div>
-
-
-{rivalRolledPlayer.roster.map((champ, index) => {
-  const champion = ALL_CHAMPIONS.find(
-    (c) => c.id === champ.id
-  );
-  const selected = rivalEnemyChampionId === champ.id;
-  const isAlive = Number(champ.lives) > 0;
-
-  return (
-    <button
-      key={`${champ.id}-${index}`}
-      type="button"
-      disabled={!isAlive}
-      onClick={() => setRivalEnemyChampionId(champ.id)}
-      className={`rounded-xl border p-2 flex items-center gap-2 text-left ${
-        selected
-          ? theme.selectedCard
-          : `${theme.subBorder} ${theme.cardBg}`
-      } ${
-        !isAlive ? 'opacity-40 cursor-not-allowed' : ''
-      }`}
-    >
-      <span className="text-lg">
-        {champion?.icon || '❔'}
-      </span>
-      <div className="min-w-0">
-        <div className="text-xs font-bold text-white truncate">
-          {champion?.name || champ.id}
-        </div>
-        <div className="text-[10px] text-slate-400">
-          {isAlive ? 'Vivant' : 'Éliminé'}
-          {' · '}
-          {champ.wins || 0} victoire(s)
-        </div>
+               
+<div className="space-y-2">
+  {rivalRolledPlayer.roster?.length > 0 ? (
+    <>
+      <div className="text-[10px] font-black uppercase text-slate-400">
+        Roster adverse
       </div>
-    </button>
-  );
-          })}
-    </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        {rivalRolledPlayer.roster.map((champ, index) => {
+          const champion = ALL_CHAMPIONS.find(
+            (c) => c.id === champ.id
+          );
+          const selected = rivalEnemyChampionId === champ.id;
+          const isAlive = Number(champ.lives) > 0;
+
+          return (
+            <button
+              key={`${champ.id}-${index}`}
+              type="button"
+              disabled={!isAlive}
+              onClick={() => setRivalEnemyChampionId(champ.id)}
+              className={`rounded-xl border p-2 flex items-center gap-2 text-left ${
+                selected
+                  ? theme.selectedCard
+                  : `${theme.subBorder} ${theme.cardBg}`
+              } ${
+                !isAlive ? 'opacity-40 cursor-not-allowed' : ''
+              }`}
+            >
+              <span className="text-lg">
+                {champion?.icon || '❔'}
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-white truncate">
+                  {champion?.name || champ.id}
+                </div>
+                <div className="text-[10px] text-slate-400">
+                  {isAlive ? 'Vivant' : 'Éliminé'}
+                  {' · '}
+                  {champ.wins || 0} victoire(s)
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </>
   ) : (
     <p className="text-xs text-slate-400">
       Ce joueur n'a pas encore de roster enregistré.
     </p>
   )}
+</div>
 </div>
                 {!rivalOutcomeMsg ? (
                  <div className="flex gap-2 pt-1">
