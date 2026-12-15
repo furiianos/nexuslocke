@@ -88,6 +88,10 @@ export async function getCommunityLeaderboard() {
 
   return client.rpc('get_community_leaderboard');
 }
+export async function getCommunityPlayers() {
+  const client = requireCloud();
+  return client.rpc('get_community_players');
+}
 
 
 export async function getPlayerRoster(userId) {
