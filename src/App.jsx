@@ -3269,10 +3269,11 @@ const [communityPlayersError, setCommunityPlayersError] = useState('');
   const [saveFeedback, setSaveFeedback] = useState('');
   const [restartConfirmOpen, setRestartConfirmOpen] = useState(false);
 
- const [rivalPresentPlayers, setRivalPresentPlayers] = useState([]);
+const [rivalPresentPlayers, setRivalPresentPlayers] = useState([]);
 const [rivalRolledPlayer, setRivalRolledPlayer] = useState(null);
+const [rivalOwnChampionId, setRivalOwnChampionId] = useState('');
+const [rivalEnemyChampionId, setRivalEnemyChampionId] = useState('');
 const [rivalOutcomeMsg, setRivalOutcomeMsg] = useState('');
-
   useEffect(() => {
   if (!authSession?.user?.id) {
     setCommunityPlayers([]);
@@ -3520,6 +3521,25 @@ const nextRoundType =
   
   useEffect(() => {
   if (!isLoreRound || postMatchLoreEvent) return;
+   
+    useEffect(() => {
+  if (
+    !cloudGameStateReady ||
+    !runState.isRunActive ||
+    !isRivalRound ||
+    postMatchRivalOpen
+  ) {
+    return;
+  }
+
+  setPostMatchRivalOpen(true);
+}, [
+  cloudGameStateReady,
+  runState.isRunActive,
+  isRivalRound,
+  nextGameNumber,
+  postMatchRivalOpen
+]);
 
   const ev =
     LORE_EVENTS[Math.floor(Math.random() * LORE_EVENTS.length)] ||
@@ -3659,10 +3679,7 @@ const handleResolveLoreChoice = (choice) => {
         sourceLabel: `👑 Champion Offert (Promotion ${summary.promotedRankName || 'Rang Superior'})`
       });
     }
-     if (isRivalRound) {
-      setPostMatchRivalOpen(true);
-    }
-  };
+       };
 
   const handleConfirmRosterSwap = (replacedChampId) => {
     if (!pendingSwap) return;
@@ -3705,28 +3722,102 @@ const handleRollRivalInPopup = () => {
   ];
 
   setRivalRolledPlayer(picked);
-  setRivalOutcomeMsg('');
+setRivalOwnChampionId('');
+setRivalEnemyChampionId('');
+setRivalOutcomeMsg('');
 };
-    const candidates = rivalPresentPlayers.filter((p) => p !== activePlayer);
-    if (candidates.length === 0) return;
-    const picked = candidates[Math.floor(Math.random() * candidates.length)];
-    setRivalRolledPlayer(picked);
-  };
+  
+const handleResolveRivalMatch = (isWin) => {
+  if (!rivalRolledPlayer || !rivalOwnChampionId || !rivalEnemyChampionId) {
+    return;
+  }
 
-  const handleResolveRivalMatch = (isWin) => {
+  const ownChampion = runState.roster.find(
+    (champ) => champ.id === rivalOwnChampionId && champ.lives > 0
+  );
+
+  const enemyChampion = rivalRolledPlayer.roster?.find(
+    (champ) => champ.id === rivalEnemyChampionId && Number(champ.lives) > 0
+  );
+
+  if (!ownChampion || !enemyChampion) {
+    setRivalOutcomeMsg('Un des champions sélectionnés n’est plus disponible.');
+    return;
+  }
+
+  const ownMeta = findChampionById(ownChampion.id);
+  const enemyMeta = findChampionById(enemyChampion.id);
+
+  const bonusItemKey = isWin ? pickWeightedItem() : null;
+  const gainedItems = [];
+
+  if (isWin) {
+    gainedItems.push(formatItemRewardLabel(bonusItemKey));
+  }
+
+  setRunState((prev) => {
+    const nextInventory = { ...prev.inventory };
+
     if (isWin) {
-      const bonusItemKey = pickWeightedItem();
-      setRunState((prev) => ({
-        ...prev,
-        inventory: {
-          ...prev.inventory,
-          [bonusItemKey]: (prev.inventory[bonusItemKey] || 0) + getItemRewardAmount(bonusItemKey)
-        }
-      }));
-      setRivalOutcomeMsg(`🏆 Victoire contre ${rivalRolledPlayer.username} ! Vous gagnez : ${formatItemRewardLabel(bonusItemKey)}`);
-    } else {
-      setRivalOutcomeMsg(`⚔️ Défaite contre ${rivalRolledPlayer.username}. Votre champion survit sans subir de blessure !`);
+      nextInventory[bonusItemKey] =
+        (nextInventory[bonusItemKey] || 0) +
+        getItemRewardAmount(bonusItemKey);
     }
+
+    const nextRoster = prev.roster.map((champ) => {
+      if (champ.id !== rivalOwnChampionId) return champ;
+
+      const nextWins = (champ.wins || 0) + (isWin ? 1 : 0);
+
+      if (isWin && nextWins % 3 === 0) {
+        const rewardKey = pickWeightedItem();
+
+        nextInventory[rewardKey] =
+          (nextInventory[rewardKey] || 0) +
+          getItemRewardAmount(rewardKey);
+
+        gainedItems.push(
+          `${formatItemRewardLabel(rewardKey)} (3 victoires avec ${ownMeta.name})`
+        );
+      }
+
+      return {
+        ...champ,
+        wins: nextWins
+      };
+    });
+
+    const rivalSummary = {
+      gameNumber: nextGameNumber,
+      roundType: 'rival',
+      championId: rivalOwnChampionId,
+      championName: ownMeta.name,
+      championIcon: ownMeta.icon,
+      rivalUsername: rivalRolledPlayer.username,
+      rivalChampionId: rivalEnemyChampionId,
+      rivalChampionName: enemyMeta.name,
+      isWin,
+      lpDelta: 0,
+      gainedItems,
+      isRivalDuel: true
+    };
+
+    return {
+      ...prev,
+      roster: nextRoster,
+      inventory: nextInventory,
+      games: [rivalSummary, ...prev.games]
+    };
+  });
+
+  registerDexMatchResult(isWin, nextGameNumber);
+
+  setRivalOutcomeMsg(
+    isWin
+      ? `🏆 Victoire contre ${rivalRolledPlayer.username} avec ${ownMeta.name} !`
+      : `⚔️ Défaite contre ${rivalRolledPlayer.username} avec ${ownMeta.name}. Ton champion survit !`
+  );
+};
   };
 
     if (!authReady) {
@@ -4100,8 +4191,19 @@ if (authSession && authProfile && cloudGameStateError) {
               </button>
             </nav>
 
-            {activeTab === 'game' && (
-              <GameFormTab
+         {activeTab === 'game' && (
+  isRivalRound ? (
+    <div className={`${theme.cardBg} border ${theme.border} rounded-3xl p-8 text-center space-y-3`}>
+      <div className="text-3xl">⚔️</div>
+      <h2 className="text-lg font-black text-white">
+        Round Rival
+      </h2>
+      <p className="text-sm text-slate-400">
+        Ce round se déroule dans la fenêtre de duel. Aucun combat classique n'est à saisir.
+      </p>
+    </div>
+  ) : (
+  <GameFormTab
                 runState={runState}
                 setRunState={setRunState}
                 nextGameNumber={nextGameNumber}
@@ -4115,8 +4217,9 @@ if (authSession && authProfile && cloudGameStateError) {
                 theme={theme}
                 onRequestRestartRun={() => setRestartConfirmOpen(true)}
                 onOpenInventory={() => setActiveTab('inventory')}
-              />
-            )}
+            />
+  )
+)}
 
             {activeTab === 'roster' && <RosterTab runState={runState} getDisobedienceInfo={getDisobedienceInfo} theme={theme} />}
 
@@ -4436,7 +4539,36 @@ if (authSession && authProfile && cloudGameStateError) {
               <div className={`${theme.subCardBg} border ${theme.subBorder} rounded-2xl p-3.5 space-y-3 text-xs`}>
                 <div className={`font-bold ${theme.accentText}`}>
                  Rival tiré : <span className="text-white font-black">{rivalRolledPlayer.username}</span>
+                  <div className="space-y-2">
+  <div className="text-[10px] font-black uppercase text-slate-400">
+    Ton champion
+  </div>
+
+  <div className="grid grid-cols-2 gap-2">
+    {runState.roster
+      .filter((champ) => champ.lives > 0)
+      .map((champ) => {
+        const meta = findChampionById(champ.id);
+        const selected = rivalOwnChampionId === champ.id;
+
+        return (
+          <button
+            key={champ.id}
+            type="button"
+            onClick={() => setRivalOwnChampionId(champ.id)}
+            className={`p-2 rounded-xl border text-left flex items-center gap-2 ${
+              selected ? theme.selectedCard : `${theme.cardBg} ${theme.subBorder}`
+            }`}
+          >
+            <span className="text-lg">{meta.icon}</span>
+            <span className="text-xs font-bold text-white">{meta.name}</span>
+          </button>
+        );
+      })}
+  </div>
+</div>
                 </div>
+              
                 <div className="space-y-2">
   <div className="text-[10px] font-black uppercase text-slate-400">
     Roster adverse
@@ -4450,10 +4582,29 @@ if (authSession && authProfile && cloudGameStateError) {
         );
 
         return (
-          <div
-            key={`${champ.id}-${index}`}
-            className={`rounded-xl border ${theme.subBorder} ${theme.cardBg} p-2 flex items-center gap-2`}
-          >
+         <button
+  key={`${champ.id}-${index}`}
+  type="button"
+  disabled={Number(champ.lives) <= 0}
+  onClick={() => setRivalEnemyChampionId(champ.id)}
+  className={`rounded-xl border p-2 flex items-center gap-2 text-left ${
+    rivalEnemyChampionId === champ.id
+      ? theme.selectedCard
+      : `${theme.subBorder} ${theme.cardBg}`
+  } ${Number(champ.lives) <= 0 ? 'opacity-40 cursor-not-allowed' : ''}`}
+>
+  <span className="text-lg">{champion?.icon || '❔'}</span>
+  <div className="min-w-0">
+    <div className="text-xs font-bold text-white truncate">
+      {champion?.name || champ.id}
+    </div>
+    <div className="text-[10px] text-slate-400">
+      {Number(champ.lives) > 0 ? 'Vivant' : 'Éliminé'}
+      {' · '}
+      {champ.wins || 0} victoire(s)
+    </div>
+  </div>
+</button>
             <span className="text-lg">
               {champion?.icon || '❔'}
             </span>
@@ -4478,24 +4629,26 @@ if (authSession && authProfile && cloudGameStateError) {
   )}
 </div>
                 {!rivalOutcomeMsg ? (
-                  <div className="flex gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => handleResolveRivalMatch(true)}
-                      className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black uppercase"
-                    >
+                 <div className="flex gap-2 pt-1">
+                <button
+                type="button"
+                onClick={() => handleResolveRivalMatch(true)}
+                disabled={!rivalOwnChampionId || !rivalEnemyChampionId}
+                className=" disabled:opacity-40"
+              >
                       Victoire (+1 Objet)
                     </button>
                     <button
                       type="button"
                       onClick={() => handleResolveRivalMatch(false)}
-                      className={`flex-1 py-2.5 rounded-xl ${theme.cardBg} border ${theme.subBorder} text-slate-200 font-black uppercase`}
+                      disabled={!rivalOwnChampionId || !rivalEnemyChampionId}
+                      className=" disabled:opacity-40"
                     >
                       Défaite (Champion sauf)
                     </button>
                   </div>
                 ) : (
-                  <div className="space-y-3 pt-1">
+                  <div className="space-y-3 pt-1 disabled:opacity-40">
                     <div className={`font-bold ${theme.accentText}`}>{rivalOutcomeMsg}</div>
                     <button
                       type="button"
