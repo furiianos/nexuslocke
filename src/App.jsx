@@ -732,7 +732,44 @@ function getDisobedienceRules(aliveCount) {
   if (aliveCount <= 5) return { maxPlays: 4, windowSize: 7, isInfinite: false };
   return { maxPlays: 3, windowSize: 5, isInfinite: false };
 }
+function getRoundSchedule(games, startRound, count = 10) {
+  const latestCapture = games.find(
+    (game) => game.roundType === 'capture' || game.roundType === 'arena_capture'
+  );
 
+  let nextCaptureRound = 1;
+
+  if (latestCapture) {
+    if (latestCapture.gameNumber === 1) {
+      nextCaptureRound = 2;
+    } else if (latestCapture.gameNumber === 2) {
+      nextCaptureRound = 3;
+    } else {
+      nextCaptureRound = latestCapture.gameNumber + 3;
+    }
+  }
+
+  const rounds = [];
+
+  for (let roundNum = startRound; roundNum < startRound + count; roundNum++) {
+    const isRival = roundNum >= 10 && roundNum % 10 === 0;
+    const isLore = !isRival && roundNum >= 5 && roundNum % 10 === 5;
+    const isCapture = !isRival && !isLore && roundNum >= nextCaptureRound;
+
+    rounds.push({
+      roundNum,
+      isLore,
+      isRival,
+      isCap: isCapture
+    });
+
+    if (isCapture) {
+      nextCaptureRound = roundNum + 3;
+    }
+  }
+
+  return rounds;
+}
 function getChampionStatsFromGames(champId, games) {
   let wins = 0;
   let losses = 0;
@@ -1600,16 +1637,10 @@ function RosterTab({ runState, getDisobedienceInfo, theme }) {
   const deadChampions = roster.filter((c) => c.lives <= 0);
   const nextGameNumber = games.length + 1;
 
-  const upcomingRounds = useMemo(() => {
-    const list = [];
-    for (let r = nextGameNumber; r < nextGameNumber + 10; r++) {
-      const isLore = r >= 5 && r % 10 === 5;
-      const isRival = r >= 10 && r % 10 === 0;
-      const isCap = r === 1 || r === 2 || r % 3 === 0;
-      list.push({ roundNum: r, isLore, isRival, isCap });
-    }
-    return list;
-  }, [nextGameNumber]);
+  const upcomingRounds = useMemo(
+  () => getRoundSchedule(games, nextGameNumber, 10),
+  [games, nextGameNumber]
+);
 
   return (
     <div className="space-y-6">
