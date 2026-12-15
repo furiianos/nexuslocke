@@ -2946,6 +2946,11 @@ function HistoryTab({ games, theme }) {
   {g.isEvent
     ? `Lore — ${g.eventTitle} (choix ${g.eventChoice})`
     : g.roundType}
+  {g.isEvent && g.eventResult && (
+  <div className="text-[10px] text-violet-300 mt-1">
+    {g.eventResult}
+  </div>
+)}
 </div>
             </div>
           </div>
@@ -3551,6 +3556,50 @@ setRunState(freshRun);
   }, [activePlayer]);
 const handleResolveLoreChoice = (choice) => {
   if (!postMatchLoreEvent) return;
+
+  const result = postMatchLoreEvent.resolve(choice);
+  const lpDelta = result.lpChange || 0;
+
+  setRunState((prev) => ({
+    ...prev,
+    lp: Math.min(100, Math.max(0, prev.lp + lpDelta)),
+    inventory: result.item
+      ? {
+          ...prev.inventory,
+          [result.item]: (prev.inventory[result.item] || 0) + 1
+        }
+      : prev.inventory,
+    games: [
+      {
+        gameNumber: nextGameNumber,
+        roundType: 'lore',
+        isEvent: true,
+        eventTitle: postMatchLoreEvent.title,
+        eventChoice: choice,
+        eventResult: result.text || '',
+        championId: null,
+        championName: 'Événement Lore',
+        championIcon: '📜',
+        isWin: null,
+        lpDelta
+      },
+      ...prev.games
+    ]
+  }));
+
+  setDexState((prev) => ({
+    ...prev,
+    stats: {
+      ...prev.stats,
+      maxRoundReached: Math.max(
+        prev.stats?.maxRoundReached || 0,
+        nextGameNumber
+      )
+    }
+  }));
+
+  setPostMatchLoreEvent(null);
+};
 
   const result = postMatchLoreEvent.resolve(choice);
 
