@@ -3521,34 +3521,9 @@ const nextRoundType =
   
  
 
+
 useEffect(() => {
   if (!isLoreRound || postMatchLoreEvent) return;
-
-  const ev =
-    LORE_EVENTS[Math.floor(Math.random() * LORE_EVENTS.length)] ||
-    LORE_EVENTS[0];
-
-  setPostMatchLoreEvent(ev);
-}, [isLoreRound, nextGameNumber, postMatchLoreEvent]);
-
-useEffect(() => {
-  if (
-    !cloudGameStateReady ||
-    !runState.isRunActive ||
-    !isRivalRound ||
-    postMatchRivalOpen
-  ) {
-    return;
-  }
-
-  setPostMatchRivalOpen(true);
-}, [
-  cloudGameStateReady,
-  runState.isRunActive,
-  isRivalRound,
-  nextGameNumber,
-  postMatchRivalOpen
-]);
 
   const ev =
     LORE_EVENTS[Math.floor(Math.random() * LORE_EVENTS.length)] ||
@@ -4602,19 +4577,45 @@ if (authSession && authProfile && cloudGameStateError) {
     Roster adverse
   </div>
 
-  {rivalRolledPlayer.roster?.length > 0 ? (
-    <div className="grid grid-cols-2 gap-2">
-      {rivalRolledPlayer.roster.map((champ, index) => {
-        const champion = ALL_CHAMPIONS.find(
-          (c) => c.id === champ.id
-        );
 
-        
-return (
-  <button
-    key={`${champ.id}-${index}`}
-     </button>
+{rivalRolledPlayer.roster.map((champ, index) => {
+  const champion = ALL_CHAMPIONS.find(
+    (c) => c.id === champ.id
   );
+  const selected = rivalEnemyChampionId === champ.id;
+  const isAlive = Number(champ.lives) > 0;
+
+  return (
+    <button
+      key={`${champ.id}-${index}`}
+      type="button"
+      disabled={!isAlive}
+      onClick={() => setRivalEnemyChampionId(champ.id)}
+      className={`rounded-xl border p-2 flex items-center gap-2 text-left ${
+        selected
+          ? theme.selectedCard
+          : `${theme.subBorder} ${theme.cardBg}`
+      } ${
+        !isAlive ? 'opacity-40 cursor-not-allowed' : ''
+      }`}
+    >
+      <span className="text-lg">
+        {champion?.icon || '❔'}
+      </span>
+      <div className="min-w-0">
+        <div className="text-xs font-bold text-white truncate">
+          {champion?.name || champ.id}
+        </div>
+        <div className="text-[10px] text-slate-400">
+          {isAlive ? 'Vivant' : 'Éliminé'}
+          {' · '}
+          {champ.wins || 0} victoire(s)
+        </div>
+      </div>
+    </button>
+  );
+})}
+
           })}
     </div>
   ) : (
