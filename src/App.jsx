@@ -3427,19 +3427,26 @@ const registerDexMatchResult = useCallback((isWin, roundNumber) => {
   }, [runState.roster]);
 
   const nextGameNumber = runState.games.length + 1;
-  const isArenaMode = runState.lp >= 100;
-  const isLoreRound = nextGameNumber >= 5 && nextGameNumber % 10 === 5;
-  const isRivalRound = nextGameNumber >= 10 && nextGameNumber % 10 === 0;
-  const isCaptureRound = nextGameNumber === 1 || nextGameNumber === 2 || nextGameNumber % 3 === 0;
+const isArenaMode = runState.lp >= 100;
 
-  const nextRoundType =
-    isArenaMode && isCaptureRound
-      ? 'arena_capture'
-      : isArenaMode
-      ? 'arena'
-      : isCaptureRound
-      ? 'capture'
-      : 'normal';
+const scheduledRound = getRoundSchedule(
+  runState.games,
+  nextGameNumber,
+  1
+)[0];
+
+const isLoreRound = scheduledRound.isLore;
+const isRivalRound = scheduledRound.isRival;
+const isCaptureRound = scheduledRound.isCap;
+
+const nextRoundType =
+  isArenaMode && isCaptureRound
+    ? 'arena_capture'
+    : isArenaMode
+    ? 'arena'
+    : isCaptureRound
+    ? 'capture'
+    : 'normal';
 
   const getRoundLabel = useCallback((roundType) => {
     if (roundType === 'arena_capture') return '🔥👑 Round Arène + Capture';
