@@ -2922,7 +2922,11 @@ function HistoryTab({ games, theme }) {
         <div
           key={idx}
           className={`p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-3 ${
-            g.isWin ? 'bg-emerald-950/20 border-emerald-500/40' : 'bg-red-950/20 border-red-500/40'
+            g.isEvent
+  ? 'bg-violet-950/20 border-violet-500/40'
+  : g.isWin
+  ? 'bg-emerald-950/20 border-emerald-500/40'
+  : 'bg-red-950/20 border-red-500/40'
           }`}
         >
           <div className="flex items-center gap-3">
@@ -2931,13 +2935,17 @@ function HistoryTab({ games, theme }) {
               <div className="font-black text-xs text-white">
                 Game #{g.gameNumber} — {g.championName}
               </div>
-              <div className="text-[10px] font-bold text-slate-400">{g.roundType}</div>
+             <div className="text-[10px] font-bold text-slate-400">
+  {g.isEvent
+    ? `Lore — ${g.eventTitle} (choix ${g.eventChoice})`
+    : g.roundType}
+</div>
             </div>
           </div>
 
           <div className="text-right">
             <div className={`font-black text-xs ${g.isWin ? 'text-emerald-400' : 'text-red-400'}`}>
-              {g.isWin ? 'VICTOIRE' : 'DÉFAITE'}
+             {g.isEvent ? 'ÉVÉNEMENT' : g.isWin ? 'VICTOIRE' : 'DÉFAITE'}
             </div>
             <div className="text-[10px] text-slate-400 font-bold">
               {g.lpDelta >= 0 ? `+${g.lpDelta} LP` : `${g.lpDelta} LP`}
@@ -3440,15 +3448,28 @@ const isRivalRound = scheduledRound.isRival;
 const isCaptureRound = scheduledRound.isCap;
 
 const nextRoundType =
-  isArenaMode && isCaptureRound
+  isLoreRound
+    ? 'lore'
+    : isArenaMode && isCaptureRound
     ? 'arena_capture'
     : isArenaMode
     ? 'arena'
     : isCaptureRound
     ? 'capture'
     : 'normal';
+  
+  useEffect(() => {
+  if (!isLoreRound || postMatchLoreEvent) return;
+
+  const ev =
+    LORE_EVENTS[Math.floor(Math.random() * LORE_EVENTS.length)] ||
+    LORE_EVENTS[0];
+
+  setPostMatchLoreEvent(ev);
+}, [isLoreRound, nextGameNumber, postMatchLoreEvent]);
 
   const getRoundLabel = useCallback((roundType) => {
+    if (roundType === 'lore') return '📜 Round Lore';
     if (roundType === 'arena_capture') return '🔥👑 Round Arène + Capture';
     if (roundType === 'arena') return '👑 Round Arène (Promotion)';
     if (roundType === 'capture') return '🎯 Round Capture';
@@ -3514,7 +3535,49 @@ setRunState(freshRun);
     setSaveFeedback('Nouvelle run initialisée : choisis ton Starter !');
     setTimeout(() => setSaveFeedback(''), 3500);
   }, [activePlayer]);
+const handleResolveLoreChoice = (choice) => {
+  if (!postMatchLoreEvent) return;
 
+  const result = postMatchLoreEvent.resolve(choice);
+
+  setRunState((prev) => ({
+    ...prev,
+    inventory: result.item
+      ? {
+          ...prev.inventory,
+          [result.item]: (prev.inventory[result.item] || 0) + 1
+        }
+      : prev.inventory,
+    games: [
+      {
+        gameNumber: nextGameNumber,
+        roundType: 'lore',
+        isEvent: true,
+        eventTitle: postMatchLoreEvent.title,
+        eventChoice: choice,
+        championId: null,
+        championName: 'Événement Lore',
+        championIcon: '📜',
+        isWin: null,
+        lpDelta: 0
+      },
+      ...prev.games
+    ]
+  }));
+
+  setDexState((prev) => ({
+    ...prev,
+    stats: {
+      ...prev.stats,
+      maxRoundReached: Math.max(
+        prev.stats?.maxRoundReached || 0,
+        nextGameNumber
+      )
+    }
+  }));
+
+  setPostMatchLoreEvent(null);
+};
   const handleFinishGame = (summary, capturedChamp, promoBonusChamp = null) => {
     setModalSummary(summary);
 
@@ -3531,13 +3594,7 @@ setRunState(freshRun);
         sourceLabel: `👑 Champion Offert (Promotion ${summary.promotedRankName || 'Rang Superior'})`
       });
     }
-
-    if (isLoreRound) {
-      const ev = LORE_EVENTS[Math.floor(Math.random() * LORE_EVENTS.length)] || LORE_EVENTS[0];
-      setPostMatchLoreEvent(ev);
-    }
-
-    if (isRivalRound) {
+     if (isRivalRound) {
       setPostMatchRivalOpen(true);
     }
   };
@@ -4221,32 +4278,14 @@ if (authSession && authProfile && cloudGameStateError) {
             <div className="grid grid-cols-1 gap-2.5">
               <button
                 type="button"
-                onClick={() => {
-                  const res = postMatchLoreEvent.resolve('A');
-                  if (res.item) {
-                    setRunState((p) => ({
-                      ...p,
-                      inventory: { ...p.inventory, [res.item]: (p.inventory[res.item] || 0) + 1 }
-                    }));
-                  }
-                  setPostMatchLoreEvent(null);
-                }}
+                onClick={() => handleResolveLoreChoice('A')}
                 className={`p-3.5 rounded-2xl ${theme.subCardBg} hover:opacity-90 border ${theme.subBorder} hover:border-white/50 text-xs font-bold text-left text-slate-100`}
               >
                 Option A : {postMatchLoreEvent.choiceA}
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  const res = postMatchLoreEvent.resolve('B');
-                  if (res.item) {
-                    setRunState((p) => ({
-                      ...p,
-                      inventory: { ...p.inventory, [res.item]: (p.inventory[res.item] || 0) + 1 }
-                    }));
-                  }
-                  setPostMatchLoreEvent(null);
-                }}
+                onClick={() => handleResolveLoreChoice('B')}
                 className={`p-3.5 rounded-2xl ${theme.subCardBg} hover:opacity-90 border ${theme.subBorder} hover:border-white/50 text-xs font-bold text-left text-slate-100`}
               >
                 Option B : {postMatchLoreEvent.choiceB}
