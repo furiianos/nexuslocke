@@ -4084,41 +4084,7 @@ const handleConfirmRosterSwap = async (replacedChampId) => {
     );
   }
 };
-
-
-    setRunState((prev) => {
-      const alreadyInRoster = prev.roster.some((c) => c.id === pendingSwap.incomingChamp.id);
-      const nextRoster = alreadyInRoster
-        ? prev.roster
-        : prev.roster
-            .filter((c) => c.id !== replacedChampId)
-            .concat({ id: pendingSwap.incomingChamp.id, lives: 1, wins: 0, captured: true });
-
-      const nextInv = { ...prev.inventory };
-
-      if (pendingSwap.consumeItemKey) {
-  nextInv[pendingSwap.consumeItemKey] = Math.max(
-    0,
-    (nextInv[pendingSwap.consumeItemKey] || 0) - 1
-  );
-}
-      if (pendingSwap.bonusItems) {
-        pendingSwap.bonusItems.forEach((k) => {
-          nextInv[k] = (nextInv[k] || 0) + 1;
-        });
-      }
-
-      return {
-        ...prev,
-        roster: nextRoster,
-        inventory: nextInv
-      };
-    });
-
-    registerDexCapture(pendingSwap.incomingChamp.id);
-    setPendingSwap(null);
-  };
-
+     
 const handleRollRivalInPopup = () => {
   const candidates = communityPlayers.filter((player) =>
     rivalPresentPlayers.includes(player.user_id)
