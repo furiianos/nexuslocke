@@ -1066,7 +1066,8 @@ function GameFormTab({
 
     const activeChamp = findChampionById(selectedChampId);
     const isWin = result === 'win';
-    const isArenaRound = nextRoundType.startsWith('arena');
+   const isArenaRound = nextRoundType.startsWith('arena');
+    const isRivalRound = nextRoundType === 'rival';
 
     const nextConsecutiveWins = isWin ? (consecutiveWins || 0) + 1 : 0;
     const nextConsecutiveLosses = !isWin ? (consecutiveLosses || 0) + 1 : 0;
@@ -1074,7 +1075,13 @@ function GameFormTab({
     const streakBonus = isWin && nextConsecutiveWins >= 3 ? 20 : 0;
     const baseLpWin = isWin && useAegis ? 40 : 20;
 
-    const lpDelta = isWin ? baseLpWin + streakBonus : isArenaRound ? -20 : 0;
+   const lpDelta = isRivalRound
+  ? 0
+  : isWin
+  ? baseLpWin + streakBonus
+  : isArenaRound
+  ? -20
+  : 0;
     let nextLp = Math.min(100, Math.max(0, lp + lpDelta));
     let nextRankIndex = rankIndex;
     let promotedRankName = null;
@@ -3435,7 +3442,6 @@ const registerDexMatchResult = useCallback((isWin, roundNumber) => {
   }, [runState.roster]);
 
   const nextGameNumber = runState.games.length + 1;
-const isArenaMode = runState.lp >= 100;
 
 const scheduledRound = getRoundSchedule(
   runState.games,
@@ -3447,12 +3453,19 @@ const isLoreRound = scheduledRound.isLore;
 const isRivalRound = scheduledRound.isRival;
 const isCaptureRound = scheduledRound.isCap;
 
+// La Promotion attend un round Standard ou Capture.
+// Elle ne peut jamais se déclencher sur Lore ou Rival.
+const isPromotionRound =
+  runState.lp >= 100 && !isLoreRound && !isRivalRound;
+
 const nextRoundType =
   isLoreRound
     ? 'lore'
-    : isArenaMode && isCaptureRound
+    : isRivalRound
+    ? 'rival'
+    : isPromotionRound && isCaptureRound
     ? 'arena_capture'
-    : isArenaMode
+    : isPromotionRound
     ? 'arena'
     : isCaptureRound
     ? 'capture'
@@ -3470,6 +3483,7 @@ const nextRoundType =
 
   const getRoundLabel = useCallback((roundType) => {
     if (roundType === 'lore') return '📜 Round Lore';
+    if (roundType === 'rival') return '⚔️ Round Rival';
     if (roundType === 'arena_capture') return '🔥👑 Round Arène + Capture';
     if (roundType === 'arena') return '👑 Round Arène (Promotion)';
     if (roundType === 'capture') return '🎯 Round Capture';
