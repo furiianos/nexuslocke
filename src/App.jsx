@@ -7,7 +7,7 @@ import {
   Dices,
   Skull, 
   Search,
-  Target, 
+  Target,  
   Compass,
   Check, 
   Palette,
