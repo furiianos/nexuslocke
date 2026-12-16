@@ -659,11 +659,12 @@ function createEmptyRunState() {
       pandoraBox: 0,
       mainCharacterSyndrome: 0
     },
-    eggProgress: 0,
-       consecutiveLosses: 0,
+       eggProgress: 0,
+    consecutiveLosses: 0,
     consecutiveWins: 0,
     darkAntoineUnlocked: false,
-   ,
+    games: [],
+    betweenRoundActions: [],
     rankIndex: 0,
     lp: 0
   };
