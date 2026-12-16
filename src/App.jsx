@@ -5,7 +5,7 @@ import {
   Package,
   ChevronRight,
   Dices,
-  Skull,
+  Skull, 
   Search,
   Target, 
   Compass,
