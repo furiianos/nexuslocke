@@ -4034,15 +4034,25 @@ const handleConfirmRosterSwap = async (replacedChampId) => {
       return;
     }
 
-    const alreadyInRoster = latestRoster.some(
-      (champ) => champ.id === swap.incomingChamp.id
-    );
+   
+    const latestBench = latestState.bench || [];
 
-    if (alreadyInRoster) {
+    const alreadyOwned =
+      latestRoster.some(
+        (champ) => champ.id === swap.incomingChamp.id
+      ) ||
+      latestBench.some(
+        (champ) => champ.id === swap.incomingChamp.id
+      );
+
+    if (alreadyOwned) {
       setPendingSwap(null);
-      setSaveFeedback('Remplacement annulé : tu possèdes déjà ce champion.');
+      setSaveFeedback(
+        'Remplacement annulé : ce champion est déjà dans ton roster ou ta bench.'
+      );
       return;
     }
+
 
     const nextInventory = { ...latestInventory };
 
