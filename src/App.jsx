@@ -929,7 +929,7 @@ function DarkAntoineReveal({ onClose }) {
         <div className="mx-auto mb-6 h-px w-48 bg-gradient-to-r from-transparent via-slate-400 to-transparent" />
 
         <p className="mb-8 text-sm font-bold tracking-widest text-slate-400 sm:text-base">
-          TROIS DÉFAITES. UNE SEULE CONSÉQUENCE.
+          TROIS DÉFAITES CONSECUTIVES. UNE SEULE CONSÉQUENCE.
           <br />
           LE MONDE NE SERA PLUS LE MÊME.
         </p>
@@ -938,7 +938,7 @@ function DarkAntoineReveal({ onClose }) {
           onClick={onClose}
           className="rounded-xl border border-slate-400/60 bg-gradient-to-r from-gray-800 to-slate-700 px-8 py-4 text-sm font-black uppercase tracking-widest text-white shadow-[0_0_25px_rgba(148,163,184,0.25)] transition hover:scale-105 hover:from-gray-700 hover:to-slate-600"
         >
-          Affronter les ténèbres
+          Affronter les ténèbres sous la capuche
         </button>
       </div>
     </div>
