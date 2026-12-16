@@ -663,7 +663,7 @@ function createEmptyRunState() {
        consecutiveLosses: 0,
     consecutiveWins: 0,
     darkAntoineUnlocked: false,
-    games: [],
+   ,
     rankIndex: 0,
     lp: 0
   };
@@ -728,6 +728,9 @@ function normalizeRunState(raw) {
     consecutiveWins: Math.max(0, safeInt(raw.consecutiveWins, 0)),
     darkAntoineUnlocked: Boolean(raw.darkAntoineUnlocked),
     games: Array.isArray(raw.games) ? raw.games : [],
+        betweenRoundActions: Array.isArray(raw.betweenRoundActions)
+      ? raw.betweenRoundActions
+      : [],
     rankIndex: Math.min(RANKS.length - 1, Math.max(0, safeInt(raw.rankIndex, 0))),
     lp: Math.min(100, Math.max(0, safeInt(raw.lp, 0)))
   };
@@ -4004,8 +4007,9 @@ useEffect(() => {
           consecutiveLosses: 0,
       consecutiveWins: 0,
       darkAntoineUnlocked: false,
-      games: [],
-      rankIndex: 0,
+    games: [],
+    betweenRoundActions: [],
+    rankIndex: 0,
       lp: 0
     }));
     registerDexCapture(champId);
