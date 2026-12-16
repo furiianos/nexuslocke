@@ -3563,6 +3563,8 @@ const [rivalRolledPlayer, setRivalRolledPlayer] = useState(null);
 const [rivalOwnChampionId, setRivalOwnChampionId] = useState('');
 const [rivalEnemyChampionId, setRivalEnemyChampionId] = useState('');
 const [rivalOutcomeMsg, setRivalOutcomeMsg] = useState('');
+  const [rivalOutcomeRewards, setRivalOutcomeRewards] = useState([]);
+  
   useEffect(() => {
   if (!authSession?.user?.id) {
     setCommunityPlayers([]);
@@ -3820,16 +3822,6 @@ useEffect(() => {
 
   setPostMatchLoreEvent(ev);
 }, [isLoreRound, nextGameNumber, postMatchLoreEvent]);
-
-useEffect(() => {
-  if (
-    !cloudGameStateReady ||
-    !runState.isRunActive ||
-    !isRivalRound ||
-    postMatchRivalOpen
-  ) {
-    return;
-  }
 
   setPostMatchRivalOpen(true);
 }, [
@@ -4110,99 +4102,83 @@ const handleRollRivalInPopup = () => {
 setRivalOwnChampionId('');
 setRivalEnemyChampionId('');
 setRivalOutcomeMsg('');
+  setRivalOutcomeRewards([]);
 };
   
 
-const handleResolveRivalMatch = (isWin) => {
-  if (
-    !rivalRolledPlayer ||
-    !rivalOwnChampionId ||
-    !rivalEnemyChampionId ||
-    rivalOutcomeMsg
-  ) {
-    return;
-  }
 
-  const ownChampion = runState.roster.find(
-    (champ) => champ.id === rivalOwnChampionId && champ.lives > 0
-  );
+const handleResolveLoreChoice = (choice) => {
+  if (!postMatchLoreEvent) return;
 
-  const enemyChampion = rivalRolledPlayer.roster?.find(
-    (champ) => champ.id === rivalEnemyChampionId && Number(champ.lives) > 0
-  );
-
-  if (!ownChampion || !enemyChampion) {
-    setRivalOutcomeMsg('Un des champions sélectionnés n’est plus disponible.');
-    return;
-  }
-
-  const ownMeta = findChampionById(ownChampion.id);
-  const enemyMeta = findChampionById(enemyChampion.id);
-
-  const nextWins = (ownChampion.wins || 0) + (isWin ? 1 : 0);
-
-  const bonusItemKey = isWin ? pickWeightedItem() : null;
-  const thirdWinRewardKey =
-    isWin && nextWins % 3 === 0 ? pickWeightedItem() : null;
-
+  const result = postMatchLoreEvent.resolve(choice);
+  const lpDelta = result.lpChange || 0;
   const gainedItems = [];
 
-  if (bonusItemKey) {
-    gainedItems.push(formatItemRewardLabel(bonusItemKey));
+  if (result.item) {
+    gainedItems.push(formatItemRewardLabel(result.item));
   }
 
-  if (thirdWinRewardKey) {
-    gainedItems.push(
-      `${formatItemRewardLabel(thirdWinRewardKey)} (3 victoires avec ${ownMeta.name})`
-    );
+  const isFiveRoundReward = nextGameNumber % 5 === 0;
+
+  if (isFiveRoundReward) {
+    gainedItems.push('Échange 2 pour 1 (Bonus tous les 5 rounds)');
   }
 
   setRunState((prev) => {
     const nextInventory = { ...prev.inventory };
 
-    [bonusItemKey, thirdWinRewardKey].forEach((key) => {
-      if (!key) return;
+    if (result.item) {
+      nextInventory[result.item] =
+        (nextInventory[result.item] || 0) + 1;
+    }
 
-      nextInventory[key] =
-        (nextInventory[key] || 0) + getItemRewardAmount(key);
-    });
-
-    const nextRoster = prev.roster.map((champ) =>
-      champ.id === rivalOwnChampionId
-        ? { ...champ, wins: nextWins }
-        : champ
-    );
-
-    const rivalSummary = {
-      gameNumber: nextGameNumber,
-      roundType: 'rival',
-      championId: rivalOwnChampionId,
-      championName: ownMeta.name,
-      championIcon: ownMeta.icon,
-      rivalUsername: rivalRolledPlayer.username,
-      rivalChampionId: rivalEnemyChampionId,
-      rivalChampionName: enemyMeta.name,
-      isWin,
-      lpDelta: 0,
-      gainedItems,
-      isRivalDuel: true
-    };
+    if (isFiveRoundReward) {
+      nextInventory.trade2for1 =
+        (nextInventory.trade2for1 || 0) + 1;
+    }
 
     return {
       ...prev,
-      roster: nextRoster,
+      lp: Math.min(100, Math.max(0, prev.lp + lpDelta)),
       inventory: nextInventory,
-      games: [rivalSummary, ...prev.games]
+      games: [
+        {
+          gameNumber: nextGameNumber,
+          roundType: 'lore',
+          isEvent: true,
+          eventTitle: postMatchLoreEvent.title,
+          eventChoice: choice,
+          eventResult: result.text || '',
+          championId: null,
+          championName: 'Événement Lore',
+          championIcon: '📜',
+          isWin: null,
+          lpDelta,
+          gainedItems
+        },
+        ...prev.games
+      ]
     };
   });
 
-  registerDexMatchResult(isWin, nextGameNumber);
+  setDexState((prev) => ({
+    ...prev,
+    stats: {
+      ...prev.stats,
+      maxRoundReached: Math.max(
+        prev.stats?.maxRoundReached || 0,
+        nextGameNumber
+      )
+    }
+  }));
 
-  setRivalOutcomeMsg(
-    isWin
-      ? `🏆 Victoire contre ${rivalRolledPlayer.username} avec ${ownMeta.name} !`
-      : `⚔️ Défaite contre ${rivalRolledPlayer.username} avec ${ownMeta.name}. Ton champion survit !`
-  );
+  if (gainedItems.length > 0) {
+    setSaveFeedback(
+      `Récompenses du round ${nextGameNumber} : ${gainedItems.join(' • ')}`
+    );
+  }
+
+  setPostMatchLoreEvent(null);
 };
 
 
@@ -4587,6 +4563,20 @@ if (authSession && authProfile && cloudGameStateError) {
       <p className="text-sm text-slate-400">
         Ce round se déroule dans la fenêtre de duel. Aucun combat classique n'est à saisir.
       </p>
+            <button
+        type="button"
+        onClick={() => {
+          setRivalRolledPlayer(null);
+          setRivalOwnChampionId('');
+          setRivalEnemyChampionId('');
+          setRivalOutcomeMsg('');
+          setRivalOutcomeRewards([]);
+          setPostMatchRivalOpen(true);
+        }}
+        className={`w-full py-3 rounded-xl ${theme.primaryBtn} font-black uppercase text-xs`}
+      >
+        ⚔️ Lancer le Round Rival #{nextGameNumber}
+      </button>
     </div>
   ) : (
   <GameFormTab
@@ -4963,14 +4953,18 @@ if (authSession && authProfile && cloudGameStateError) {
               
                
 <div className="space-y-2">
-  {rivalRolledPlayer.roster?.length > 0 ? (
+ {(rivalRolledPlayer.roster || []).filter(
+  (champ) => Number(champ.lives) > 0
+).length > 0 ? (
     <>
       <div className="text-[10px] font-black uppercase text-slate-400">
         Roster adverse
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        {rivalRolledPlayer.roster.map((champ, index) => {
+       {(rivalRolledPlayer.roster || [])
+  .filter((champ) => Number(champ.lives) > 0)
+  .map((champ, index) => {
           const champion = ALL_CHAMPIONS.find(
             (c) => c.id === champ.id
           );
@@ -4999,8 +4993,6 @@ if (authSession && authProfile && cloudGameStateError) {
                   {champion?.name || champ.id}
                 </div>
                 <div className="text-[10px] text-slate-400">
-                  {isAlive ? 'Vivant' : 'Éliminé'}
-                  {' · '}
                   {champ.wins || 0} victoire(s)
                 </div>
               </div>
@@ -5036,12 +5028,28 @@ if (authSession && authProfile && cloudGameStateError) {
                   </div>
                 ) : (
                    <div className="space-y-3 pt-1">
-                    <div className={`font-bold ${theme.accentText}`}>{rivalOutcomeMsg}</div>
+                   <div className={`font-bold ${theme.accentText}`}>
+  {rivalOutcomeMsg}
+</div>
+
+{rivalOutcomeRewards.length > 0 && (
+  <div className={`${theme.subCardBg} border ${theme.border} rounded-xl p-3 space-y-2`}>
+    <div className={`text-[11px] font-black uppercase ${theme.accentText}`}>
+      Récompenses obtenues
+    </div>
+    <ul className="space-y-1 text-xs text-slate-200">
+      {rivalOutcomeRewards.map((item, index) => (
+        <li key={index}>🎁 {item}</li>
+      ))}
+    </ul>
+  </div>
+)}
                     <button
                       type="button"
                       onClick={() => {
                         setPostMatchRivalOpen(false);
                         setRivalOutcomeMsg('');
+                        setRivalOutcomeRewards([]);
                       }}
                       className={`w-full py-2.5 rounded-xl ${theme.primaryBtn} font-black uppercase`}
                     >
