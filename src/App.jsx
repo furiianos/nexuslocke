@@ -216,6 +216,21 @@ const REGION_THEMES = {
     selectedCard: 'border-amber-300 bg-violet-950/90 ring-2 ring-violet-400/50'
   }
 };
+const DARK_ANTOINE_THEME = {
+  id: 'darkAntoine',
+  name: 'Dark Antoine',
+  icon: '💀',
+  pageBg: 'bg-[#050505]',
+  headerBg: 'bg-[#090909]',
+  cardBg: 'bg-[#111111]',
+  subCardBg: 'bg-[#080808]',
+  border: 'border-slate-500/50',
+  subBorder: 'border-[#292929]',
+  accentText: 'text-slate-300',
+  badgeBg: 'bg-[#202020] border-slate-500/60 text-slate-100',
+  primaryBtn: 'bg-gradient-to-r from-gray-700 to-slate-600 hover:from-gray-600 hover:to-slate-500 border border-slate-400/70 text-white shadow-[0_0_16px_rgba(148,163,184,0.2)]',
+  selectedCard: 'border-slate-300 bg-[#252525] ring-2 ring-slate-400/40'
+};
 
 const THEME_STORAGE_KEY = 'nexuslocke_region_theme_v1';
 
@@ -645,8 +660,9 @@ function createEmptyRunState() {
       mainCharacterSyndrome: 0
     },
     eggProgress: 0,
-    consecutiveLosses: 0,
+       consecutiveLosses: 0,
     consecutiveWins: 0,
+    darkAntoineUnlocked: false,
     games: [],
     rankIndex: 0,
     lp: 0
@@ -708,8 +724,9 @@ function normalizeRunState(raw) {
       mainCharacterSyndrome: Math.max(0, safeInt(inv.mainCharacterSyndrome, 0))
     },
     eggProgress: Math.max(0, safeInt(raw.eggProgress, 0)),
-    consecutiveLosses: Math.max(0, safeInt(raw.consecutiveLosses, 0)),
+   consecutiveLosses: Math.max(0, safeInt(raw.consecutiveLosses, 0)),
     consecutiveWins: Math.max(0, safeInt(raw.consecutiveWins, 0)),
+    darkAntoineUnlocked: Boolean(raw.darkAntoineUnlocked),
     games: Array.isArray(raw.games) ? raw.games : [],
     rankIndex: Math.min(RANKS.length - 1, Math.max(0, safeInt(raw.rankIndex, 0))),
     lp: Math.min(100, Math.max(0, safeInt(raw.lp, 0)))
@@ -878,9 +895,61 @@ function ChampionPortrait({ champion, sizeClass = 'w-11 h-11', textClass = 'text
   );
 }
 
+function DarkAntoineReveal({ onClose }) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setVisible(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return (
+    <div
+      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-black transition-opacity duration-1000 ${
+        visible ? 'bg-opacity-95 opacity-100' : 'bg-opacity-0 opacity-0'
+      }`}
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(148,163,184,0.18),_transparent_65%)]" />
+
+      <div
+        className={`relative mx-4 max-w-lg text-center transition-all duration-1000 ${
+          visible ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-8 scale-75 opacity-0'
+        }`}
+      >
+        <div className="mb-5 text-7xl animate-pulse">💀</div>
+
+        <div className="mb-3 text-xs font-black uppercase tracking-[0.5em] text-slate-400">
+          Une présence obscure s'éveille
+        </div>
+
+        <h1 className="mb-4 text-4xl font-black uppercase tracking-wider text-slate-100 drop-shadow-[0_0_20px_rgba(148,163,184,0.8)] sm:text-6xl">
+          Dark Antoine
+        </h1>
+
+        <div className="mx-auto mb-6 h-px w-48 bg-gradient-to-r from-transparent via-slate-400 to-transparent" />
+
+        <p className="mb-8 text-sm font-bold tracking-widest text-slate-400 sm:text-base">
+          TROIS DÉFAITES. UNE SEULE CONSÉQUENCE.
+          <br />
+          LE MONDE NE SERA PLUS LE MÊME.
+        </p>
+
+        <button
+          onClick={onClose}
+          className="rounded-xl border border-slate-400/60 bg-gradient-to-r from-gray-800 to-slate-700 px-8 py-4 text-sm font-black uppercase tracking-widest text-white shadow-[0_0_25px_rgba(148,163,184,0.25)] transition hover:scale-105 hover:from-gray-700 hover:to-slate-600"
+        >
+          Affronter les ténèbres
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ==========================================
 // ONGLET SAISIE DE PARTIE
 // ==========================================
+
+
 function GameFormTab({
   runState,
   setRunState,
@@ -890,7 +959,8 @@ function GameFormTab({
   getDisobedienceInfo,
   registerDexCapture,
   registerDexMatchResult,
-  onFinishGame,
+    onFinishGame,
+  onDarkAntoine,
   deadChampIdsSet,
   theme,
   onRequestRestartRun,
@@ -1070,8 +1140,10 @@ function GameFormTab({
    const isArenaRound = nextRoundType.startsWith('arena');
     const isRivalRound = nextRoundType === 'rival';
 
-    const nextConsecutiveWins = isWin ? (consecutiveWins || 0) + 1 : 0;
+        const nextConsecutiveWins = isWin ? (consecutiveWins || 0) + 1 : 0;
     const nextConsecutiveLosses = !isWin ? (consecutiveLosses || 0) + 1 : 0;
+    const unlockDarkAntoine =
+      !runState.darkAntoineUnlocked && nextConsecutiveLosses >= 3;
 
     const streakBonus = isWin && nextConsecutiveWins >= 3 ? 20 : 0;
     const baseLpWin = isWin && useAegis ? 40 : 20;
@@ -1233,12 +1305,16 @@ if (killedEnemies.length === 5 && isWin) {
         eggProgress: nextEggProgress,
         consecutiveWins: nextConsecutiveWins,
         consecutiveLosses: nextConsecutiveLosses,
+        darkAntoineUnlocked: prev.darkAntoineUnlocked || unlockDarkAntoine,
         games: [summary, ...games],
         lp: nextLp,
         rankIndex: nextRankIndex
       };
     });
-
+    
+    if (unlockDarkAntoine) {
+      onDarkAntoine();
+    }
     setKilledEnemies([]);
     setUseAegis(false);
     setUseAgilityCloak(false);
@@ -3202,6 +3278,7 @@ function CommunityTab({ theme, currentUserId }) {
 // ==========================================
 // ONGLET HISTORIQUE
 // ==========================================
+
 function HistoryTab({ games, theme }) {
   if (!games || games.length === 0) {
     return (
@@ -3212,50 +3289,111 @@ function HistoryTab({ games, theme }) {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-2.5">
-      {games.map((g, idx) => (
-        <div
-          key={idx}
-          className={`p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-3 ${
-            g.isEvent
-  ? 'bg-violet-950/20 border-violet-500/40'
-  : g.isWin
-  ? 'bg-emerald-950/20 border-emerald-500/40'
-  : 'bg-red-950/20 border-red-500/40'
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            <span className="text-xl">{g.championIcon}</span>
-            <div>
-              <div className="font-black text-xs text-white">
-                Game #{g.gameNumber} — {g.championName}
-              </div>
-             <div className="text-[10px] font-bold text-slate-400">
-  {g.isEvent
-    ? `Lore — ${g.eventTitle} (choix ${g.eventChoice})`
-    : g.roundType}
-  {g.isEvent && g.eventResult && (
-  <div className="text-[10px] text-violet-300 mt-1">
-    {g.eventResult}
-  </div>
-)}
-</div>
-            </div>
-          </div>
+    <div className="max-w-3xl mx-auto space-y-3">
+      {games.map((g, idx) => {
+        const rewards = [
+          ...(g.gainedItems || []),
+          ...(g.capturedChamp
+            ? [`Champion capturé : ${g.capturedChamp.name}`]
+            : [])
+        ];
 
-          <div className="text-right">
-            <div className={`font-black text-xs ${g.isWin ? 'text-emerald-400' : 'text-red-400'}`}>
-             {g.isEvent ? 'ÉVÉNEMENT' : g.isWin ? 'VICTOIRE' : 'DÉFAITE'}
+        return (
+          <div
+            key={idx}
+            className={`p-4 rounded-2xl border space-y-3 ${
+              g.isEvent
+                ? 'bg-violet-950/20 border-violet-500/40'
+                : g.isWin
+                ? 'bg-emerald-950/20 border-emerald-500/40'
+                : 'bg-red-950/20 border-red-500/40'
+            }`}
+          >
+            <div className="flex flex-wrap justify-between items-start gap-3">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">{g.championIcon}</span>
+                <div>
+                  <div className="font-black text-xs text-white">
+                    Round #{g.gameNumber} — {g.championName}
+                  </div>
+                  <div className="text-[10px] font-bold text-slate-400">
+                    {g.isEvent
+                      ? `Lore — ${g.eventTitle} (choix ${g.eventChoice})`
+                      : g.roundType}
+                  </div>
+                  {g.isEvent && g.eventResult && (
+                    <div className="text-[10px] text-violet-300 mt-1">
+                      {g.eventResult}
+                    </div>
+                  )}
+                  {g.isRivalDuel && (
+                    <div className="text-[10px] text-slate-300 mt-1">
+                      Adversaire : {g.rivalUsername} — {g.rivalChampionName}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="text-right">
+                <div className={`font-black text-xs ${
+                  g.isEvent
+                    ? 'text-violet-300'
+                    : g.isWin
+                    ? 'text-emerald-400'
+                    : 'text-red-400'
+                }`}>
+                  {g.isEvent
+                    ? 'ÉVÉNEMENT'
+                    : g.isWin
+                    ? 'VICTOIRE'
+                    : 'DÉFAITE'}
+                </div>
+                <div className="text-[10px] text-slate-400 font-bold">
+                  {g.lpDelta >= 0 ? `+${g.lpDelta}` : g.lpDelta} LP
+                </div>
+              </div>
             </div>
-            <div className="text-[10px] text-slate-400 font-bold">
-              {g.lpDelta >= 0 ? `+${g.lpDelta} LP` : `${g.lpDelta} LP`}
-            </div>
+
+            {rewards.length > 0 && (
+              <div className={`${theme.subCardBg} border ${theme.subBorder} rounded-xl p-3 space-y-1.5`}>
+                <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300">
+                  🎁 Récompenses obtenues
+                </div>
+                {rewards.map((item, rewardIdx) => (
+                  <div key={rewardIdx} className="text-xs text-slate-200 flex items-start gap-2">
+                    <span className="text-emerald-400">+</span>
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {g.usedItems?.length > 0 && (
+              <div className={`${theme.subCardBg} border ${theme.subBorder} rounded-xl p-3 space-y-1.5`}>
+                <div className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+                  📦 Objets consommés
+                </div>
+                {g.usedItems.map((item, itemIdx) => (
+                  <div key={itemIdx} className="text-xs text-slate-300 flex items-start gap-2">
+                    <span className="text-amber-400">−</span>
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {rewards.length === 0 && (!g.usedItems || g.usedItems.length === 0) && (
+              <div className="text-[10px] text-slate-500 italic">
+                Aucune récompense ni objet consommé enregistré.
+              </div>
+            )}
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
+
 
 // ==========================================
 // ONGLET RÈGLES COMPLET
@@ -3532,13 +3670,15 @@ setAuthUsername('');
     return REGION_THEMES[savedTheme] ? savedTheme : 'shadowIsles';
   });
 
-  const theme = REGION_THEMES[themeKey] || REGION_THEMES.shadowIsles;
-
-  useEffect(() => {
+    useEffect(() => {
     writeStorageItem(THEME_STORAGE_KEY, themeKey);
   }, [themeKey]);
 
- const [runState, setRunState] = useState(createEmptyRunState);
+  const [runState, setRunState] = useState(createEmptyRunState);
+
+  const theme = runState.darkAntoineUnlocked
+    ? DARK_ANTOINE_THEME
+    : REGION_THEMES[themeKey] || REGION_THEMES.shadowIsles;
   const runStateRef = useRef(runState);
 runStateRef.current = runState;
 const [dexState, setDexState] = useState(createEmptyDexState);
@@ -3548,6 +3688,7 @@ const [cloudGameStateError, setCloudGameStateError] = useState('');
   const [activeTab, setActiveTab] = useState('game');
 
   const [modalSummary, setModalSummary] = useState(null);
+    const [darkAntoineModalOpen, setDarkAntoineModalOpen] = useState(false);
   const [pendingSwap, setPendingSwap] = useState(null);
 
   const [postMatchLoreEvent, setPostMatchLoreEvent] = useState(null);
@@ -4652,6 +4793,7 @@ if (authSession && authProfile && cloudGameStateError) {
                 registerDexCapture={registerDexCapture}
                 registerDexMatchResult={registerDexMatchResult}
                 onFinishGame={handleFinishGame}
+                onDarkAntoine={() => setDarkAntoineModalOpen(true)}
                 deadChampIdsSet={deadChampIdsSet}
                 theme={theme}
                 onRequestRestartRun={() => setRestartConfirmOpen(true)}
@@ -5117,13 +5259,19 @@ if (authSession && authProfile && cloudGameStateError) {
                       className={`w-full py-2.5 rounded-xl ${theme.primaryBtn} font-black uppercase`}
                     >
                       Terminer le Round Rival
-                    </button>
+                                       </button>
                   </div>
                 )}
               </div>
             )}
           </div>
         </div>
+      )}
+
+      {darkAntoineModalOpen && (
+        <DarkAntoineReveal
+          onClose={() => setDarkAntoineModalOpen(false)}
+        />
       )}
     </div>
   );
