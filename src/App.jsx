@@ -4001,8 +4001,9 @@ useEffect(() => {
       starterPool: [],
       roster: [{ id: champId, lives: 1, wins: 0, captured: true }],
       bench: [],
-      consecutiveLosses: 0,
+          consecutiveLosses: 0,
       consecutiveWins: 0,
+      darkAntoineUnlocked: false,
       games: [],
       rankIndex: 0,
       lp: 0
