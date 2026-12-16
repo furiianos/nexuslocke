@@ -3822,17 +3822,7 @@ useEffect(() => {
 
   setPostMatchLoreEvent(ev);
 }, [isLoreRound, nextGameNumber, postMatchLoreEvent]);
-
-  setPostMatchRivalOpen(true);
-}, [
-  cloudGameStateReady,
-  runState.isRunActive,
-  isRivalRound,
-  nextGameNumber,
-  postMatchRivalOpen
-]);
-
-
+ 
   const getRoundLabel = useCallback((roundType) => {
     if (roundType === 'lore') return '📜 Round Lore';
     if (roundType === 'rival') return '⚔️ Round Rival';
@@ -3901,52 +3891,6 @@ setRunState(freshRun);
     setSaveFeedback('Nouvelle run initialisée : choisis ton Starter !');
     setTimeout(() => setSaveFeedback(''), 3500);
   }, [activePlayer]);
-const handleResolveLoreChoice = (choice) => {
-  if (!postMatchLoreEvent) return;
-
-  const result = postMatchLoreEvent.resolve(choice);
-  const lpDelta = result.lpChange || 0;
-
-  setRunState((prev) => ({
-    ...prev,
-    lp: Math.min(100, Math.max(0, prev.lp + lpDelta)),
-    inventory: result.item
-      ? {
-          ...prev.inventory,
-          [result.item]: (prev.inventory[result.item] || 0) + 1
-        }
-      : prev.inventory,
-    games: [
-      {
-        gameNumber: nextGameNumber,
-        roundType: 'lore',
-        isEvent: true,
-        eventTitle: postMatchLoreEvent.title,
-        eventChoice: choice,
-        eventResult: result.text || '',
-        championId: null,
-        championName: 'Événement Lore',
-        championIcon: '📜',
-        isWin: null,
-        lpDelta
-      },
-      ...prev.games
-    ]
-  }));
-
-  setDexState((prev) => ({
-    ...prev,
-    stats: {
-      ...prev.stats,
-      maxRoundReached: Math.max(
-        prev.stats?.maxRoundReached || 0,
-        nextGameNumber
-      )
-    }
-  }));
-
-  setPostMatchLoreEvent(null);
-};
 
   const handleFinishGame = (summary, capturedChamp, promoBonusChamp = null) => {
     setModalSummary(summary);
@@ -4105,6 +4049,125 @@ setRivalOutcomeMsg('');
   setRivalOutcomeRewards([]);
 };
   
+
+const handleResolveRivalMatch = (isWin) => {
+  if (
+    !rivalRolledPlayer ||
+    !rivalOwnChampionId ||
+    !rivalEnemyChampionId ||
+    rivalOutcomeMsg
+  ) {
+    return;
+  }
+
+  const ownChampion = runState.roster.find(
+    (champ) =>
+      champ.id === rivalOwnChampionId &&
+      Number(champ.lives) > 0
+  );
+
+  const enemyChampion = rivalRolledPlayer.roster?.find(
+    (champ) =>
+      champ.id === rivalEnemyChampionId &&
+      Number(champ.lives) > 0
+  );
+
+  if (!ownChampion || !enemyChampion) {
+    setRivalOutcomeMsg(
+      'Un des champions sélectionnés n’est plus disponible.'
+    );
+    return;
+  }
+
+  const ownMeta = findChampionById(ownChampion.id);
+  const enemyMeta = findChampionById(enemyChampion.id);
+
+  if (!ownMeta || !enemyMeta) {
+    setRivalOutcomeMsg('Impossible de retrouver les informations des champions.');
+    return;
+  }
+
+  const nextWins = (ownChampion.wins || 0) + (isWin ? 1 : 0);
+
+  const bonusItemKey = isWin ? pickWeightedItem() : null;
+  const thirdWinRewardKey =
+    isWin && nextWins % 3 === 0
+      ? pickWeightedItem()
+      : null;
+
+  const isFiveRoundReward = nextGameNumber % 5 === 0;
+
+  const gainedItems = [];
+
+  if (bonusItemKey) {
+    gainedItems.push(formatItemRewardLabel(bonusItemKey));
+  }
+
+  if (thirdWinRewardKey) {
+    gainedItems.push(
+      `${formatItemRewardLabel(thirdWinRewardKey)} (3 victoires avec ${ownMeta.name})`
+    );
+  }
+
+  if (isFiveRoundReward) {
+    gainedItems.push(
+      'Échange 2 pour 1 (Bonus tous les 5 rounds)'
+    );
+  }
+
+  setRunState((prev) => {
+    const nextInventory = { ...prev.inventory };
+
+    [bonusItemKey, thirdWinRewardKey].forEach((key) => {
+      if (!key) return;
+
+      nextInventory[key] =
+        (nextInventory[key] || 0) + getItemRewardAmount(key);
+    });
+
+    if (isFiveRoundReward) {
+      nextInventory.trade2for1 =
+        (nextInventory.trade2for1 || 0) + 1;
+    }
+
+    const nextRoster = prev.roster.map((champ) =>
+      champ.id === rivalOwnChampionId
+        ? { ...champ, wins: nextWins }
+        : champ
+    );
+
+    const rivalSummary = {
+      gameNumber: nextGameNumber,
+      roundType: 'rival',
+      championId: rivalOwnChampionId,
+      championName: ownMeta.name,
+      championIcon: ownMeta.icon,
+      rivalUsername: rivalRolledPlayer.username,
+      rivalChampionId: rivalEnemyChampionId,
+      rivalChampionName: enemyMeta.name,
+      isWin,
+      lpDelta: 0,
+      gainedItems,
+      isRivalDuel: true
+    };
+
+    return {
+      ...prev,
+      roster: nextRoster,
+      inventory: nextInventory,
+      games: [rivalSummary, ...prev.games]
+    };
+  });
+
+  registerDexMatchResult(isWin, nextGameNumber);
+  setRivalOutcomeRewards(gainedItems);
+
+  setRivalOutcomeMsg(
+    isWin
+      ? `🏆 Victoire contre ${rivalRolledPlayer.username} avec ${ownMeta.name} !`
+      : `⚔️ Défaite contre ${rivalRolledPlayer.username} avec ${ownMeta.name}. Ton champion survit !`
+  );
+};
 
 
 const handleResolveLoreChoice = (choice) => {
