@@ -2028,44 +2028,112 @@ const [neekoChampionId, setNeekoChampionId] = useState('');
     setActionMsg(`💚 Rappel utilisé : ${meta.name} est revenu à la vie !`);
   };
 
-  const handleUseReroll = () => {
-    if ((inventory.reroll || 0) <= 0 || !rerollTargetId) return;
-    const [replacement] = pickRandomDistinct(ALL_CHAMPIONS, 1, excludedPoolIds);
-    if (!replacement) {
-      setActionMsg('Aucun nouveau champion disponible dans le pool pour le Reroll.');
-      return;
-    }
-    const oldMeta = findChampionById(rerollTargetId);
-    setRunState((prev) => ({
-      ...prev,
-      inventory: { ...prev.inventory, reroll: Math.max(0, prev.inventory.reroll - 1) },
-      roster: prev.roster.map((c) =>
-        c.id === rerollTargetId ? { id: replacement.id, lives: 1, wins: 0, captured: true } : c
-      )
-    }));
-    registerDexCapture(replacement.id);
-    setActionMsg(`🔂 Reroll 1 pour 1 : ${oldMeta.name} a été échangé contre ${replacement.name} !`);
-  };
+ 
+const handleUseReroll = () => {
+  if ((inventory.reroll || 0) <= 0 || !rerollTargetId) return;
 
-  const handleUseTrade2for1 = () => {
-    if ((inventory.trade2for1 || 0) <= 0 || !trade1Id || !trade2Id || trade1Id === trade2Id) return;
-    const [replacement] = pickRandomDistinct(ALL_CHAMPIONS, 1, excludedPoolIds);
-    if (!replacement) {
-      setActionMsg('Aucun champion disponible pour cet échange.');
-      return;
-    }
-    const name1 = findChampionById(trade1Id).name;
-    const name2 = findChampionById(trade2Id).name;
-    setRunState((prev) => ({
-      ...prev,
-      inventory: { ...prev.inventory, trade2for1: Math.max(0, prev.inventory.trade2for1 - 1) },
-      roster: prev.roster
-        .filter((c) => c.id !== trade1Id && c.id !== trade2Id)
-        .concat({ id: replacement.id, lives: 1, wins: 0, captured: true })
-    }));
-    registerDexCapture(replacement.id);
-    setActionMsg(`🔀 Échange 2 pour 1 : ${name1} & ${name2} remplacés par ${replacement.name} !`);
-  };
+  const [replacement] = pickRandomDistinct(
+    ALL_CHAMPIONS,
+    1,
+    excludedPoolIds
+  );
+
+  if (!replacement) {
+    setActionMsg('Aucun nouveau champion disponible dans le pool pour le Reroll.');
+    return;
+  }
+
+  const oldMeta = findChampionById(rerollTargetId);
+
+  setRunState((prev) => ({
+    ...prev,
+    inventory: {
+      ...prev.inventory,
+      reroll: Math.max(0, prev.inventory.reroll - 1)
+    },
+    roster: prev.roster.map((c) =>
+      c.id === rerollTargetId
+        ? { id: replacement.id, lives: 1, wins: 0, captured: true }
+        : c
+    ),
+    betweenRoundActions: [
+      ...(prev.betweenRoundActions || []),
+      {
+        type: 'reroll',
+        gameNumber: prev.games?.length || 0,
+        item: 'Reroll 1 pour 1',
+        description: `${oldMeta.name} remplacé par ${replacement.name}`,
+        championBefore: oldMeta.name,
+        championAfter: replacement.name
+      }
+    ]
+  }));
+
+  registerDexCapture(replacement.id);
+
+  setActionMsg(
+    `🔂 Reroll 1 pour 1 : ${oldMeta.name} a été échangé contre ${replacement.name} !`
+  );
+};
+
+
+ 
+const handleUseTrade2for1 = () => {
+  if (
+    (inventory.trade2for1 || 0) <= 0 ||
+    !trade1Id ||
+    !trade2Id ||
+    trade1Id === trade2Id
+  ) return;
+
+  const [replacement] = pickRandomDistinct(
+    ALL_CHAMPIONS,
+    1,
+    excludedPoolIds
+  );
+
+  if (!replacement) {
+    setActionMsg('Aucun champion disponible pour cet échange.');
+    return;
+  }
+
+  const name1 = findChampionById(trade1Id).name;
+  const name2 = findChampionById(trade2Id).name;
+
+  setRunState((prev) => ({
+    ...prev,
+    inventory: {
+      ...prev.inventory,
+      trade2for1: Math.max(0, prev.inventory.trade2for1 - 1)
+    },
+    roster: prev.roster
+      .filter((c) => c.id !== trade1Id && c.id !== trade2Id)
+      .concat({
+        id: replacement.id,
+        lives: 1,
+        wins: 0,
+        captured: true
+      }),
+    betweenRoundActions: [
+      ...(prev.betweenRoundActions || []),
+      {
+        type: 'trade2for1',
+        gameNumber: prev.games?.length || 0,
+        item: 'Échange 2 pour 1',
+        description: `${name1} et ${name2} échangés contre ${replacement.name}`,
+        championsBefore: [name1, name2],
+        championAfter: replacement.name
+      }
+    ]
+  }));
+
+  registerDexCapture(replacement.id);
+
+  setActionMsg(
+    `🔀 Échange 2 pour 1 : ${name1} & ${name2} remplacés par ${replacement.name} !`
+  );
+};
+
 
  const handleOpenNeekoSelector = async () => {
   if ((inventory.neekoTail || 0) <= 0) return;
