@@ -2252,16 +2252,17 @@ const handleUseNeekoTail = async () => {
     ).length;
 
     if (latestAliveCount >= 6) {
-          onTriggerSwapModal(
-        chosen,
-        '🦊 Queue de Neeko',
-        null,
-        {
-          consumeItemKey: 'neekoTail',
-          neekoSourcePlayerId: neekoPlayerId,
-          neekoSourceChampionId: neekoChampionId
-        }
-      );
+         onTriggerSwapModal(
+  chosen,
+  '🦊 Queue de Neeko',
+  null,
+  {
+    consumeItemKey: 'neekoTail',
+    neekoSourcePlayerId: neekoPlayerId,
+    neekoSourcePlayerName: targetPlayer.username,
+    neekoSourceChampionId: neekoChampionId
+  }
+);
 
       setNeekoOpen(false);
       return;
@@ -2291,22 +2292,33 @@ const handleUseNeekoTail = async () => {
       return;
     }
 
-    const nextState = {
-      ...currentState,
-      inventory: {
-        ...currentInventory,
-        neekoTail: currentInventory.neekoTail - 1
-      },
-      roster: [
-        ...currentRoster,
-        {
-          id: chosen.id,
-          lives: 1,
-          wins: 0,
-          captured: true
-        }
-      ]
-    };
+ const nextState = {
+  ...currentState,
+  inventory: {
+    ...currentInventory,
+    neekoTail: currentInventory.neekoTail - 1
+  },
+  roster: [
+    ...currentRoster,
+    {
+      id: chosen.id,
+      lives: 1,
+      wins: 0,
+      captured: true
+    }
+  ],
+  betweenRoundActions: [
+    ...(currentState.betweenRoundActions || []),
+    {
+      type: 'neeko',
+      gameNumber: currentState.games?.length || 0,
+      item: 'Queue de Neeko',
+      description: `${chosen.name} copié depuis le roster de ${targetPlayer.username}`,
+      championAfter: chosen.name,
+      sourcePlayer: targetPlayer.username
+    }
+  ]
+};
 
     runStateRef.current = nextState;
     setRunState(nextState);
