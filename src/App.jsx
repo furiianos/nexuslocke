@@ -2292,7 +2292,7 @@ const handleUseNeekoTail = async () => {
       return;
     }
 
-
+    const nextState = {
   ...currentState,
   inventory: {
     ...currentInventory,
