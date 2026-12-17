@@ -3363,7 +3363,7 @@ function CommunityTab({ theme, currentUserId }) {
 // ONGLET HISTORIQUE
 // ==========================================
 
-function HistoryTab({ games, theme }) {
+function HistoryTab({ games, betweenRoundActions = [], theme }) {
   if (!games || games.length === 0) {
     return (
       <div className={`${theme.cardBg} border ${theme.border} rounded-3xl p-8 text-center text-xs text-slate-400 font-bold`}>
@@ -3381,6 +3381,9 @@ function HistoryTab({ games, theme }) {
             ? [`Champion capturé : ${g.capturedChamp.name}`]
             : [])
         ];
+          const actions = (betweenRoundActions || []).filter(
+          (action) => action.gameNumber === g.gameNumber
+        );
 
         return (
           <div
@@ -3461,6 +3464,21 @@ function HistoryTab({ games, theme }) {
                   <div key={itemIdx} className="text-xs text-slate-300 flex items-start gap-2">
                     <span className="text-amber-400">−</span>
                     <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+                        {actions.length > 0 && (
+              <div className={`${theme.subCardBg} border ${theme.subBorder} rounded-xl p-3 space-y-1.5`}>
+                <div className="text-[10px] font-black uppercase tracking-wider text-sky-300">
+                  🔄 Actions entre les rounds
+                </div>
+                {actions.map((action, actionIdx) => (
+                  <div key={actionIdx} className="text-xs text-slate-200">
+                    <span className="font-bold text-sky-300">
+                      {action.item}
+                    </span>
+                    <span> — {action.description}</span>
                   </div>
                 ))}
               </div>
