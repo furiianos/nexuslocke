@@ -4926,7 +4926,13 @@ if (authSession && authProfile && cloudGameStateError) {
             {activeTab === 'dex' && <DexTab dexState={dexState} theme={theme} />}
             {activeTab === 'achievements' && <AchievementsTab runState={runState} dexState={dexState} theme={theme} />}
             {activeTab === 'rank' && <RankTab runState={runState} theme={theme} />}
-            {activeTab === 'history' && <HistoryTab games={runState.games} theme={theme} />}
+            {activeTab === 'history' && (
+          <HistoryTab
+              games={runState.games}
+            betweenRoundActions={runState.betweenRoundActions}
+            theme={theme}
+          />
+      )}
             {activeTab === 'community' && (
               <CommunityTab
                 theme={theme}
