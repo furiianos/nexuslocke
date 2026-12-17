@@ -2292,7 +2292,7 @@ const handleUseNeekoTail = async () => {
       return;
     }
 
- const nextState = {
+
   ...currentState,
   inventory: {
     ...currentInventory,
@@ -4232,7 +4232,7 @@ const handleConfirmRosterSwap = async (replacedChampId) => {
       });
     }
 
-    const nextState = {
+     const nextState = {
       ...latestState,
       roster: latestRoster
         .filter((champ) => champ.id !== replacedChampId)
@@ -4242,7 +4242,21 @@ const handleConfirmRosterSwap = async (replacedChampId) => {
           wins: 0,
           captured: true
         }),
-      inventory: nextInventory
+      inventory: nextInventory,
+      betweenRoundActions: swap.neekoSourcePlayerId
+        ? [
+            ...(latestState.betweenRoundActions || []),
+            {
+              type: 'neeko',
+              gameNumber: latestState.games?.length || 0,
+              item: 'Queue de Neeko',
+              description: `${swap.incomingChamp.name} copié depuis ${swap.neekoSourcePlayerName}, en remplacement de ${findChampionById(replacedChampId).name}`,
+              championBefore: findChampionById(replacedChampId).name,
+              championAfter: swap.incomingChamp.name,
+              sourcePlayer: swap.neekoSourcePlayerName
+            }
+          ]
+        : (latestState.betweenRoundActions || [])
     };
 
     runStateRef.current = nextState;
